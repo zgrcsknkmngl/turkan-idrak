@@ -37,7 +37,9 @@
   :root[data-tema="acik"]{--ink:#F4F0E6;--rule:#DDD5C4;--vellum:#15202D;--dim:#5C697A;--ozet:#2E3A48;--ember:#C42A31;--gold:#1E68BC;color-scheme:light}
   body{margin:0;background:var(--ink);color:var(--vellum);font-family:var(--sans);line-height:1.6}
   main{max-width:680px;margin:0 auto;padding:26px 20px 60px}
-  .geri{display:inline-block;font-size:13px;color:var(--dim);text-decoration:none;margin-bottom:26px}
+  .geri{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);text-decoration:none;margin-bottom:26px}
+  .geri .mark{width:34px;height:43px;object-fit:contain;flex:none}
+  .amblem{display:block;width:150px;height:auto;margin:6px auto 18px}
   .wordmark{font-family:var(--serif);font-weight:600;font-size:15px;color:var(--vellum)}
   .wordmark em{font-style:normal;color:var(--gold)} .wordmark i{font-style:normal;color:var(--ember)}
   .dil{font-size:12.5px;margin:0 0 22px} .dil a{color:var(--dim)}
@@ -65,9 +67,10 @@
 </head>
 <body>
 <main>
-<a class="geri" href="./">← <span class="wordmark">Türkan <em>İdrak</em> <i>Tefekkür</i></span></a>
+<a class="geri" href="./"><span class="ok">←</span><img class="mark" src="logo-seffaf.png" alt="" aria-hidden="true"><span class="wordmark">Türkan <em>İdrak</em> <i>Tefekkür</i></span></a>
 <p class="dil"><a href="#tr">Türkçe</a> · <a href="#en">English</a></p>
 <section id="tr">
+<img class="amblem" src="logo-seffaf.png" width="450" height="567" alt="Türkan İdrak Tefekkür amblemi">
 <h1>Türkan İdrak Tefekkür</h1>
 <p class="slogan">Dilde ve düşüncede renkliliğin ve üniversalitenin temsilcisi.</p>
 <p class="tarih">İki bölüm, tek kapı.</p>

@@ -1646,7 +1646,7 @@ function acilanCiz(y){
     <div class="ust"><span class="etk">${t("paylasilan_yazi")}</span><button class="kapat" data-kapat="1" aria-label="${kac(t("kapat"))}">×</button></div>
     <div class="meta"><span class="src">${kac(kaynakAdi(y.kaynak))}</span>${
       kimlikSatiri ? `<span class="kimlik">${kac(kimlikSatiri)}</span>` : ""}<span class="when">${nezaman(y.tarih)}</span></div>
-    ${y.gorsel ? `<img class="buyuk" src="${kac(y.gorsel)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+    ${gorselAdaylari(y.gorsel).length ? `<img class="buyuk" ${gorselOznitelik(gorselAdaylari(y.gorsel))} alt="" referrerpolicy="no-referrer" onerror="gorselSonraki(this)||this.remove()">` : ""}
     <h2>${kac(c ? c.baslik : y.baslik)}</h2>
     ${c ? `<p class="orig">${kac(y.baslik)}</p>` : ""}
     ${yazarAdi(y, kaynakAdi(y.kaynak)) ? `<p class="yz">${kac(yazarAdi(y, kaynakAdi(y.kaynak)))}</p>` : ""}
@@ -1911,6 +1911,55 @@ function ozetSade(baslik, ozet){
   const so = sade(o);
   return (!so || so === b || so.length < 25 || so.split(" ").length < 6) ? "" : o;   // altı kelimeden kısa "özet" bilgi vermez (ör. yalnızca kurumun adı)
 }
+/* Bazı beslemeler fotoğrafı küçücük gönderiyor: Haaretz 108, The Guardian 140, BBC 240, MercoPress 100 piksel.
+   Kartta bu boy şişince bulanıklaşıyor. Bilinen görsel sunucularında aynı fotoğrafın büyük kopyası istenir; o açılmazsa
+   sıradaki adaya, en sonda beslemenin verdiği özgün adrese dönülür. En kötü durumda bugünkü görüntü kalır.
+   WordPress'in emoji simgeleri haber fotoğrafı sayılmaz. */
+function gorselAdaylari(u){
+  u = String(u || "").trim();
+  if (!u) return [];
+  if (/\/\/s\.w\.org\/images\/core\/emoji\//i.test(u)) return [];
+  const a = [];
+  try {
+    const url = new URL(u), h = url.hostname.toLowerCase(), q = url.searchParams;
+    const ayarla = p => { const y = new URL(u); for (const k in p) y.searchParams.set(k, p[k]); return y.href; };
+    let m;
+    if (/(^|\.)haarets\.co\.il$/.test(h) && +q.get("width") > 0 && +q.get("width") < 900) {
+      const p = { width: 1200 };
+      if (+q.get("height") > 0) p.height = Math.round(+q.get("height") * 1200 / +q.get("width"));
+      a.push(ayarla(p));
+    } else if (h === "i.guim.co.uk" && (m = url.pathname.match(/^\/img\/media\/([0-9a-f]{20,})\/(\d+_\d+_\d+_\d+)\//i)) && !(+q.get("width") >= 900)) {
+      // imzalı adres değiştirilemez; aynı kırpımın hazır 1000 ve 500 piksellik kopyası istenir
+      a.push(`https://media.guim.co.uk/${m[1]}/${m[2]}/1000.jpg`, `https://media.guim.co.uk/${m[1]}/${m[2]}/500.jpg`);
+    } else if (h === "ichef.bbci.co.uk" && (m = url.pathname.match(/^\/(ace\/(?:standard|ws)|news)\/(\d{2,4})\//)) && +m[2] < 800) {
+      for (const b of [976, 800]) a.push(url.origin + url.pathname.replace(`/${m[1]}/${m[2]}/`, `/${m[1]}/${b}/`) + url.search);
+    } else if (/(^|\.)mercopress\.com$/.test(h) && (m = url.pathname.match(/^(\/data\/cache\/noticias\/\d+\/)(\d+)x(\d+)(\/.+)$/)) && +m[2] < 700) {
+      // sitenin yazı sayfasındaki boy 760x480, 0x0 özgün boy
+      a.push(url.origin + m[1] + "760x480" + m[4], url.origin + m[1] + "0x0" + m[4]);
+    } else if (/(^|\.)cdn-si-edu\.com$/.test(h) && (m = u.match(/\/(https:\/\/[^/]*smithsonianmag[^/]*\.s3\.amazonaws\.com\/.+)$/i))) {
+      a.push(m[1]);                       // imzalı küçük kopyanın içindeki özgün adres
+    } else if (/(^|\.)nautil\.us$/.test(h) && +q.get("w") > 0 && +q.get("w") < 1000) {
+      a.push(ayarla({ w: 1200 }));
+    }
+  } catch (e) {}
+  a.push(u);
+  return [...new Set(a)];
+}
+/* Görsel açılmazsa sıradaki aday denenir; aday kalmadıysa false döner ve çağıran eski davranışı sürdürür */
+function gorselSonraki(img){
+  const l = String(img.dataset.aday || "").split(" ").filter(Boolean);
+  if (!l.length) return false;
+  img.dataset.aday = l.slice(1).join(" ");
+  img.src = l[0];
+  return true;
+}
+function gorselOznitelik(ad){ return `src="${kac(ad[0])}" data-aday="${kac(ad.slice(1).join(" "))}"`; }
+function kapakHata(img){
+  if (gorselSonraki(img)) return;
+  const k = img.parentElement;
+  if (k) { k.classList.remove("tam"); k.classList.add("resimsiz"); }
+  img.remove();
+}
 function rozetHata(img){
   const r = img.closest(".rozet");
   if(r) r.outerHTML = `<span class="harf">${kac(img.dataset.h || "")}</span>`;
@@ -1925,9 +1974,10 @@ function kapakAlani(y, ad, ek){
   const zemin = simge
     ? `<div class="yer"><span class="rozet"><img src="${kac(simge)}" alt="" loading="lazy" data-h="${harf}" onerror="rozetHata(this)"></span>${kad}</div>`
     : `<div class="yer"><span class="harf">${harf}</span>${kad}</div>`;
-  const gorsel = y.gorsel
-    ? `<img class="bulanik" src="${kac(y.gorsel)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><img class="kapak" src="${kac(y.gorsel)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="kapakCercevele(this)" onerror="this.parentElement.classList.remove('tam');this.parentElement.classList.add('resimsiz');this.remove()">` : "";
-  return `<div class="kapak-alan${y.gorsel ? "" : " resimsiz"}">${zemin}${gorsel}${ek || ""}</div>`;
+  const adaylar = gorselAdaylari(y.gorsel);
+  const gorsel = adaylar.length
+    ? `<img class="bulanik" ${gorselOznitelik(adaylar)} alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="gorselSonraki(this)||this.remove()"><img class="kapak" ${gorselOznitelik(adaylar)} alt="" loading="lazy" referrerpolicy="no-referrer" onload="kapakCercevele(this)" onerror="kapakHata(this)">` : "";
+  return `<div class="kapak-alan${adaylar.length ? "" : " resimsiz"}">${zemin}${gorsel}${ek || ""}</div>`;
 }
 
 /* Yazarın adı: kaynağın kendi adı, kurum hesabı ya da genel bir imzaysa gösterilmez */

@@ -176,8 +176,8 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .rail::-webkit-scrollbar{display:none}
   .ust-serit{position:fixed;left:0;right:0;top:0;z-index:40;height:calc(56px + env(safe-area-inset-top,0px));
     padding:env(safe-area-inset-top,0px) 16px 0;display:flex;align-items:center;gap:9px;cursor:pointer;
-    background:#16427B url(dunya-gece.jpg) center 46%/cover no-repeat;
-    background-image:image-set(url(dunya-gece.webp) type("image/webp"), url(dunya-gece.jpg) type("image/jpeg"));
+    background:#16427B url(dunya-gece.jpg?v=20261129b) center 46%/cover no-repeat;
+    background-image:image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg"));
     border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.28);
     transform:translateY(-105%);transition:transform .28s ease;will-change:transform}
   .ust-serit::before{content:"";position:absolute;inset:0;pointer-events:none;
@@ -187,7 +187,7 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .ust-serit .wordmark{font-size:17px;color:#F4EFE3;text-shadow:0 1px 6px rgba(0,8,24,.75)}
   .ust-serit .wordmark em{color:#8CC6FF} .ust-serit .wordmark .tef{color:#FF6166}
   :root[data-tema="acik"] .ust-serit{background-color:#B4D3EB;
-    background-image:image-set(url(dunya-gunduz.webp) type("image/webp"), url(dunya-gunduz.jpg) type("image/jpeg"));
+    background-image:image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg"));
     border-bottom-color:rgba(15,35,64,.12);box-shadow:0 6px 18px rgba(15,35,64,.14)}
   :root[data-tema="acik"] .ust-serit::before{background:linear-gradient(90deg,rgba(244,239,227,.8) 0%,rgba(244,239,227,.35) 48%,rgba(244,239,227,0) 100%)}
   :root[data-tema="acik"] .ust-serit .wordmark{color:#0F2340;text-shadow:0 1px 6px rgba(244,239,227,.9)}
@@ -500,16 +500,16 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .masthead{background:#16427B url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAABCAIAAAAU3Xa1AAAAhUlEQVR42n2SyxHEMAhDpUq2rBS3vebtIRALZyccsMxPMmN/jq/+GpLkRrDCSNDgChJ5uhkknJHb13AGWXvPOS4vgSUXLm1uBT2JWy6i4oDOS4+EODsVvOjVKm1GNc1ILGGBFBbqxlBI8izY2vfr6Nuvq3Qeye14uyMT+x9/IIUYnstJ+wGR4Hymj1JJXgAAAABJRU5ErkJggg==) 0 0/100% 100% no-repeat;padding-bottom:0!important;overflow:hidden}
   :root[data-tema="acik"] .masthead{background:#B4D3EB url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAABCAIAAAAU3Xa1AAAAeUlEQVR42o2RUQ6AMAhD2/vf0CP467/PDxFhm4kk25rCWsa87YemIFYAbpKyJw8tGwBurKhANZvATb+aZidUTGX5SufRfEnfuavRlzYNCyGLwMU3BU89Oz5VlJVXQ4xhzsN7tYo1O9JLnXTn44v/hDuwYyyW5Ddbay4sxm1crtic1QAAAABJRU5ErkJggg==) 0 0/100% 100% no-repeat}
   .manzara{position:relative;margin:12px -18px 0;aspect-ratio:2064/512;pointer-events:none;
-    background:url(dunya-gece.jpg) 50% 100%/100% 100% no-repeat;
-    background-image:image-set(url(dunya-gece.webp) type("image/webp"), url(dunya-gece.jpg) type("image/jpeg"))}
-  :root[data-tema="acik"] .manzara{background-image:url(dunya-gunduz.jpg);background-size:100% 100%;
-    background-image:image-set(url(dunya-gunduz.webp) type("image/webp"), url(dunya-gunduz.jpg) type("image/jpeg"))}
-  :root.bayram .manzara{background-image:url(dunya-gece-bayram.jpg),url(dunya-gece.jpg);background-size:100% 100%;
+    background:url(dunya-gece.jpg?v=20261129b) 50% 100%/100% 100% no-repeat;
+    background-image:image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg"))}
+  :root[data-tema="acik"] .manzara{background-image:url(dunya-gunduz.jpg?v=20261129b);background-size:100% 100%;
+    background-image:image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg"))}
+  :root.bayram .manzara{background-image:url(dunya-gece-bayram.jpg),url(dunya-gece.jpg?v=20261129b);background-size:100% 100%;
     background-image:image-set(url(dunya-gece-bayram.webp) type("image/webp"), url(dunya-gece-bayram.jpg) type("image/jpeg")),
-                     image-set(url(dunya-gece.webp) type("image/webp"), url(dunya-gece.jpg) type("image/jpeg"))}
-  :root.bayram[data-tema="acik"] .manzara{background-image:url(dunya-gunduz-bayram.jpg),url(dunya-gunduz.jpg);background-size:100% 100%;
+                     image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg"))}
+  :root.bayram[data-tema="acik"] .manzara{background-image:url(dunya-gunduz-bayram.jpg),url(dunya-gunduz.jpg?v=20261129b);background-size:100% 100%;
     background-image:image-set(url(dunya-gunduz-bayram.webp) type("image/webp"), url(dunya-gunduz-bayram.jpg) type("image/jpeg")),
-                     image-set(url(dunya-gunduz.webp) type("image/webp"), url(dunya-gunduz.jpg) type("image/jpeg"))}
+                     image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg"))}
   /* Manzaranın altı eritilmez: denizdeki yansımalar olduğu gibi görünsün */
   .siluet,.sayaclar{display:none!important}
   .masthead .wordmark{color:#F4EFE3;text-shadow:0 1px 6px rgba(0,10,30,.35)}

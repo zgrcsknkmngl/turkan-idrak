@@ -1042,6 +1042,78 @@ function kirp(x, n) {
   return x.slice(0, n - 1).replace(/\s+\S*$/, "") + "…";
 }
 
+/* ---------- küçük görselleri büyüt ----------
+   Bazı beslemeler fotoğrafı küçücük gönderiyor: Haaretz 108, The Guardian 140, BBC 240, MercoPress 100 piksel,
+   WordPress siteleri 300 piksellik kopya. Bu küçük resim hem uygulamada hem paylaşım önizlemesinde (WhatsApp, Bluesky)
+   bulanık görünüyordu. Aynı fotoğrafın büyük kopyası denenir; gerçekten açılıp resim döndürüyorsa yazının görseli onunla
+   değiştirilir. Denenen yazı işaretlenir (gb: 1 büyütüldü, 2 büyük kopyası yok) ve bir daha denenmez. */
+function buyukAdaylar(u) {
+  u = String(u || "").trim();
+  const a = [];
+  try {
+    const url = new URL(u), h = url.hostname.toLowerCase(), q = url.searchParams;
+    const ayarla = p => { const y = new URL(u); for (const k in p) y.searchParams.set(k, p[k]); return y.href; };
+    let m;
+    if (/(^|\.)haarets\.co\.il$/.test(h) && +q.get("width") > 0 && +q.get("width") < 900) {
+      const p = { width: 1200 };
+      if (+q.get("height") > 0) p.height = Math.round(+q.get("height") * 1200 / +q.get("width"));
+      a.push(ayarla(p));
+    } else if (h === "i.guim.co.uk" && (m = url.pathname.match(/^\/img\/media\/([0-9a-f]{20,})\/(\d+_\d+_\d+_\d+)\//i)) && !(+q.get("width") >= 900)) {
+      a.push(`https://media.guim.co.uk/${m[1]}/${m[2]}/1000.jpg`, `https://media.guim.co.uk/${m[1]}/${m[2]}/500.jpg`);
+    } else if (h === "ichef.bbci.co.uk" && (m = url.pathname.match(/^\/(ace\/(?:standard|ws)|news)\/(\d{2,4})\//)) && +m[2] < 800) {
+      for (const b of [976, 800]) a.push(url.origin + url.pathname.replace(`/${m[1]}/${m[2]}/`, `/${m[1]}/${b}/`) + url.search);
+    } else if (/(^|\.)mercopress\.com$/.test(h) && (m = url.pathname.match(/^(\/data\/cache\/noticias\/\d+\/)(\d+)x(\d+)(\/.+)$/)) && +m[2] < 700) {
+      a.push(url.origin + m[1] + "760x480" + m[4], url.origin + m[1] + "0x0" + m[4]);
+    } else if (/(^|\.)cdn-si-edu\.com$/.test(h) && (m = u.match(/\/(https:\/\/[^/]*smithsonianmag[^/]*\.s3\.amazonaws\.com\/.+)$/i))) {
+      a.push(m[1]);
+    } else if (/(^|\.)nautil\.us$/.test(h) && +q.get("w") > 0 && +q.get("w") < 1000) {
+      a.push(ayarla({ w: 1200 }));
+    } else if ((m = url.pathname.match(/^(.+)-(\d{2,4})x(\d{2,4})(\.(?:jpe?g|png|webp))$/i)) && +m[2] < 600 && +m[3] < 600) {
+      a.push(url.origin + m[1] + m[4] + url.search);      // WordPress: boyut ekini atınca özgün resim
+    }
+  } catch (e) {}
+  return a.filter(x => x && x !== u);
+}
+
+async function resimMi(u) {
+  const ayar = method => ({ method, redirect: "follow", signal: AbortSignal.timeout(7000),
+    headers: { "user-agent": TARAYICI, "accept": "image/avif,image/webp,image/*,*/*;q=0.8", ...(method === "GET" ? { range: "bytes=0-2047" } : {}) } });
+  try {
+    let c = await fetch(u, ayar("HEAD"));
+    if (!c.ok) c = await fetch(u, ayar("GET"));          // HEAD'i kabul etmeyen sunucular için
+    if (!c.ok) return false;
+    try { if (c.body) await c.body.cancel(); } catch (e) {}
+    if (!/^image\//i.test(c.headers.get("content-type") || "")) return false;
+    const n = +(c.headers.get("content-length") || 0);
+    if (c.status === 200 && n > 5e6) return false;         // 5 MB'tan büyük özgün resim telefonu yorar
+    return true;
+  } catch (e) { return false; }
+}
+
+async function gorselleriBuyut(sonuc) {
+  const SINIR = 300, ES = 8;
+  const sira = [];
+  let emoji = 0;
+  for (const k of Object.values(sonuc.kaynaklar)) for (const y of (k.yazilar || [])) {
+    if (!y.gorsel) continue;
+    if (/\/\/s\.w\.org\/images\/core\/emoji\//i.test(y.gorsel)) { y.gorsel = ""; emoji++; continue; }   // WordPress emoji simgesi haber fotoğrafı değil
+    if (!y.gb && buyukAdaylar(y.gorsel).length) sira.push(y);
+  }
+  sira.sort((a, b) => zaman(b) - zaman(a));
+  const is = sira.slice(0, SINIR);
+  let i = 0, buyudu = 0, yok = 0;
+  async function isci() {
+    while (i < is.length) {
+      const y = is[i++];
+      let bulunan = "";
+      for (const a of buyukAdaylar(y.gorsel)) if (await resimMi(a)) { bulunan = a; break; }
+      if (bulunan) { y.gorsel = bulunan; y.gb = 1; buyudu++; } else { y.gb = 2; yok++; }
+    }
+  }
+  await Promise.all(Array.from({ length: ES }, isci));
+  console.log(`Küçük görseller: ${buyudu} büyütüldü, ${yok} büyük kopyası yok${emoji ? `, ${emoji} emoji simgesi kaldırıldı` : ""}${sira.length > is.length ? `, ${sira.length - is.length} sonraki taramalara kaldı` : ""}`);
+}
+
 function paylasimSayfasi(y, bilgi) {
   const baslik = y.baslik;
   const ozet = y.ozet || "";
@@ -1497,6 +1569,9 @@ function ingilizceBaslik(b) {
         const e = eskiler.get(y.id);
         if (!e) continue;
         if (!y.gorsel && e.gorsel) y.gorsel = e.gorsel;
+        // beslemedeki küçük resim yerine daha önce bulunan büyük kopya kalsın; büyük kopyası olmadığı anlaşılan yeniden denenmesin
+        if (e.gb === 1 && y.gorsel !== e.gorsel && buyukAdaylar(y.gorsel).includes(e.gorsel)) { y.gorsel = e.gorsel; y.gb = 1; }
+        else if (e.gb && y.gorsel === e.gorsel) y.gb = e.gb;
         if (!y.ozet && e.ozet) y.ozet = e.ozet;
         if (e.zng) y.zng = 1;
         if (e.zng2) y.zng2 = 1;
@@ -1607,6 +1682,8 @@ function ingilizceBaslik(b) {
     }
   }
   console.log(`Google Haberler baglantisi: ${cozuldu} cozuldu (${gorselli} gorsel), ${gnCozulen} denendi, ${bekleyen.length - cozuldu} kaldi`);
+
+  try { await gorselleriBuyut(sonuc); } catch (e) { console.log("Görsel büyütme atlandı: " + e.message); }
 
   try { numaraSirasi(sonuc); } catch (e) { console.log("Numara sırası atlandı: " + e.message); }
 

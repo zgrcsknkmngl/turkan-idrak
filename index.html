@@ -897,7 +897,7 @@ const SOZLUK = {
     kategori_bos_aciklama:"Kaynaklar her saat taranıyor; yeni yazılar geldikçe burada görünecek.",
     hic_aciklama:"İnternet bağlantını kontrol edip biraz sonra yeniden dene.",
     yeniden_dene:"Yeniden dene",
-    yenile:"Yenile", yenileniyor:"Yenileniyor…",
+    yenile:"Yenile", yenileniyor:"Yenileniyor…", yeni_yazi_n:n=>"✓ "+n+" yeni yazı", akis_guncel:"✓ Akış güncel",
     zaman:"zaman", zaman_1:"son 24 saat", zaman_7:"son 7 gün", zaman_30:"son 30 gün", zaman_0:"tümü", zaman_araligi:"zaman aralığı", zaman_k1:"24 saat", zaman_k7:"7 gün", zaman_k30:"30 gün",
     zaman_bos:a=>`Bu seçimde ${a} içinde yayımlanmış yazı yok.`, zaman_genislet:a=>`aralığı genişlet: ${a}`,
     tanitim:"Tanıtım videosu", tum_kaynaklar:"Tüm kaynaklar", kaynak_sec:"Kaynak seç", kaynak_ara:"kaynak ara…", dugme_ipucu_tamam:"anladım",
@@ -957,7 +957,7 @@ const SOZLUK = {
     kategori_bos_aciklama:"Sources are scanned every hour; new articles will appear here as they arrive.",
     hic_aciklama:"Check your internet connection and try again in a moment.",
     yeniden_dene:"Try again",
-    yenile:"Refresh", yenileniyor:"Refreshing…",
+    yenile:"Refresh", yenileniyor:"Refreshing…", yeni_yazi_n:n=>"✓ "+n+" new", akis_guncel:"✓ Up to date",
     zaman:"time", zaman_1:"last 24 hours", zaman_7:"last 7 days", zaman_30:"last 30 days", zaman_0:"all", zaman_araligi:"time range", zaman_k1:"24 hours", zaman_k7:"7 days", zaman_k30:"30 days",
     zaman_bos:a=>`Nothing in this selection from the ${a}.`, zaman_genislet:a=>`widen to the ${a}`,
     tanitim:"Intro video", tum_kaynaklar:"All sources", kaynak_sec:"Choose a source", kaynak_ara:"search sources…", dugme_ipucu_tamam:"got it",
@@ -1371,6 +1371,31 @@ async function cek(){
     paylasilaniGetir(ACILIS).then(v => { if(v && !S.acilan && !S.acilanKapandi) yaziyiAc(v); });
   }
   ciz();
+}
+
+/* Yenile düğmesi: okur yeni yazıları görmek ister. Eskiden akış arkada sessizce yenileniyor, okur sayfanın aşağısında kaldığı için
+   hiçbir şey değişmemiş sanıyordu. Şimdi: akışın başına dönülür, düğme "Yenileniyor…" der, önce küçük akış (hızlı) gelir,
+   tam arşiv arkadan iner; bitince düğmede birkaç saniye kaç yeni yazı geldiği ya da akışın güncel olduğu yazar. */
+function yenileDugmesi(metin, kapali){
+  const b = document.querySelector('button.mini[data-yeni="1"]');
+  if(b){ b.textContent = metin; b.disabled = !!kapali; }
+}
+async function elleYenile(){
+  if(S.yukleniyor) return;
+  clearTimeout(S.yenileSayac); S.yenileMesaj = "";
+  S.goster = 40;
+  scrollTo({top:0, behavior:"smooth"});
+  const once = new Set(); for(const y of S.tum.values()) once.add(y.id);
+  yenileDugmesi(t("yenileniyor"), true);
+  S.tamGeldi = false;                      // küçük akış önce gelsin, tam arşiv arkadan
+  await cek();
+  scrollTo({top:0});
+  let yeni = 0; const sayilan = new Set();
+  for(const y of S.tum.values()) if(!once.has(y.id) && !sayilan.has(y.id)){ sayilan.add(y.id); yeni++; }
+  if(!once.size) return;
+  S.yenileMesaj = yeni ? t("yeni_yazi_n", sayi(yeni)) : t("akis_guncel");
+  yenileDugmesi(S.yenileMesaj, false);
+  S.yenileSayac = setTimeout(() => { S.yenileMesaj = ""; yenileDugmesi(t("yenile"), S.yukleniyor); }, 3500);
 }
 
 /* ---------- Çeviri: okurun seçtiği dile, yalnızca istenince ---------- */
@@ -2393,7 +2418,7 @@ function cizAkis(){
   const cevrilmemis = parca.filter(topluCevrilmeli).length;
   const cevrilmis = parca.filter(y => trOf(y)).length;
   const cubuk = `<div class="cubuk">
-      <button class="mini" data-yeni="1"${S.yukleniyor?" disabled":""}>${t(S.yukleniyor?"yenileniyor":"yenile")}</button>
+      <button class="mini" data-yeni="1"${S.yukleniyor?" disabled":""}>${S.yukleniyor ? t("yenileniyor") : (S.yenileMesaj || t("yenile"))}</button>
       <span class="zaman-kutu"><button class="mini${S.zaman?" secili":""}" data-zaman-ac="1" aria-haspopup="menu" aria-expanded="false"${S.zaman?"":` aria-label="${t("zaman_araligi")}" title="${t("zaman_araligi")}"`}>${S.zaman ? t("zaman_k"+S.zaman) : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`}${S.zaman ? "" : `<span class="ok" aria-hidden="true">▾</span>`}</button><div class="zaman-menu" role="menu" hidden>${
         [1,7,30,0].map(g=>`<button role="menuitemradio" aria-checked="${S.zaman===g}" data-zaman="${g}">${t("zaman_"+g)}</button>`).join("")}</div></span>
       ${cevrilmemis ? `<button class="mini" data-toplu="1"${S.topluCeviri?" disabled":""}>${
@@ -2551,7 +2576,7 @@ document.addEventListener("click", e=>{
   if(h.dataset.kay) return kaydet(h.dataset.kay);
   if(h.dataset.cev) return yaziyiCevir(h.dataset.cev);
   if(h.dataset.orj) return orijinaliGoster(h.dataset.orj);
-  if(h.dataset.yeni) return cek();
+  if(h.dataset.yeni) return elleYenile();
   if(h.dataset.toplu) return hepsiniCevir();
   if(h.dataset.orjToplu) return orijinallereDon();
   if(h.dataset.daha){ S.goster+=40; cizAkis(); return; }

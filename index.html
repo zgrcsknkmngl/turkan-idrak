@@ -633,7 +633,7 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .acilis-var #acilis{display:block;position:fixed;inset:0;z-index:2000;overflow:hidden;background:#0a1128}
   #acilis .ac-bulanik,#acilis .ac-tuval{position:absolute;left:-8%;top:-8%;width:116%;height:116%;
     filter:blur(28px) brightness(.62) saturate(1.3)}
-  #acilis .ac-bulanik{background:url(acilis-kare.jpg) center/cover no-repeat}
+  #acilis .ac-bulanik{background:url(acilis-kare.jpg?v=20261129) center/cover no-repeat}
   #acilis .ac-tuval{opacity:0;transition:opacity .8s ease}
   #acilis.oynuyor .ac-tuval{opacity:1}
   #acilis .ac-cerceve{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -712,7 +712,7 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
 <div id="acilis">
   <div class="ac-bulanik" aria-hidden="true"></div>
   <canvas class="ac-tuval" aria-hidden="true"></canvas>
-  <div class="ac-cerceve"><video class="ac-video" playsinline preload="auto" poster="acilis-kare.jpg" aria-hidden="true"></video>
+  <div class="ac-cerceve"><video class="ac-video" playsinline preload="auto" poster="acilis-kare.jpg?v=20261129" aria-hidden="true"></video>
     <div class="ac-marka" aria-hidden="true"><span class="wordmark">Türkan <em>İdrak</em> <span class="tef">Tefekkür</span></span><span class="ac-alan">turkanidrak.com</span></div></div>
   <button class="av-dugme av-atla" type="button"></button>
   <button class="av-dugme av-ses" type="button"></button>
@@ -2791,7 +2791,8 @@ if(!SOZLUK[S.dil] && !Object.keys(S.arayuzMT).length)
 
 /* ---------- Açılış: iki anka denizden çıkar, Ayasofya'nın üstünde buluşur, göğe yükselir (4,8 sn: Fetih suresi, 48) ---------- */
 /* ---------- Açılış: acilis.mp4 (13,6 sn; 19 Kasım 2026'dan beri ankaların Ayasofya üstünde buluştuğu anda biter, havai fişek yok) ----------
-   "Türkan İdrak Tefekkür · turkanidrak.com" yazısı artık videonun içinde; video tek başına paylaşılınca da görünür, sayfa üstüne ayrıca yazmaz.
+   Video dosyasının içinde ne yazı ne ses vardır: "Türkan İdrak Tefekkür · turkanidrak.com" yazısını sayfa 11,45. saniyede videonun üstüne yazar (.ac-marka),
+   ses ayrı dosyadan gelir. Sesli ve yazılı paylaşılabilir kopya kayit.html ile hazırlanır.
    Video, kendi bulanık kopyasının önünde kırpılmadan oynar.
    Video yüklenirken de, oynatılamazsa da videonun bir karesi (acilis-kare.jpg) görünür; oynatılamazsa kısa bir an sonra uygulamaya geçilir.
    Her taze açılışta oynar; "Atla" videonun 1. saniyesinden itibaren görünür. Okur 198 dakika 9 saniye içinde dönerse video oynamaz, uygulama kaldığı yerden açılır (bkz. "Kaldığı yer"). Bitince yumuşakça uygulamaya geçer.
@@ -2901,7 +2902,7 @@ function acilisOynat(){
   v.addEventListener("ended", () => kapat(750));
   v.addEventListener("error", kareyleBitir);
   setTimeout(kareyleBitir, 3500);
-  v.src = "acilis.mp4?v=13";   // 13 saniyelik sürüm; ?v= eski önbellek kopyasının gelmesini önler
+  v.src = "acilis.mp4?v=14";   // 13 saniyelik sürüm; ?v= eski önbellek kopyasının gelmesini önler
   v.muted = true;            // video hep sessiz: ses odağı istemez, arka plandaki müziği durdurmaz
   try{ localStorage.removeItem("ti.introSessiz"); }catch(e){}   // eski tercih anahtarı artık kullanılmıyor
   v.setAttribute("muted", "");

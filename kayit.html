@@ -36,65 +36,92 @@
 <body>
 <main>
   <h1>Açılış videosu · temiz kopya</h1>
-  <p>Videoyu, sonunda beliren "Türkan İdrak Tefekkür" yazısıyla birlikte kaydeder. Her kopya yaklaşık 21 saniye sürer; bu sürede ekranı açık tutun, başka uygulamaya geçmeyin.</p>
+  <p>Videoyu, sonunda beliren "Türkan İdrak Tefekkür" yazısıyla birlikte kaydeder. Her kopya yaklaşık 16 saniye sürer; bu sürede ekranı açık tutun, başka uygulamaya geçmeyin.</p>
   <button id="yatay" type="button">Yatay kopya hazırla (16:9)</button>
   <button id="dikey" type="button">Dikey kopya hazırla (9:16)</button>
   <div id="durum"></div>
   <canvas id="onizleme" width="640" height="360"></canvas>
   <div id="baglantilar"></div>
-  <video id="v" src="acilis.mp4" playsinline preload="auto"></video>
+  <video id="v" src="acilis.mp4?v=14" playsinline preload="auto"></video>
 </main>
 <script>
 "use strict";
-/* Açılış videosunu, uygulamadaki kapanış yazısıyla birlikte kaydeder (yatay ve dikey).
-   Yazı, uygulamadakiyle aynı zamanlamada (16,3. saniye) ve aynı renklerle tuvale çizilir. */
+/* Açılış videosunu, uygulamadaki kapanış yazısı ve sesiyle birlikte kaydeder (yatay ve dikey).
+   Video sessizdir; kanat, dalga ve "Türkan İdrak Tefekkür" sesi ayrı dosyadan (acilis-ses.m4a) gelir, videoyla aynı anda başlar.
+   Yazı, uygulamadakiyle aynı zamanlamada (11,45. saniye), aynı yerde (videonun %83 yüksekliği) ve aynı renklerle tuvale çizilir. */
 const v = document.getElementById("v");
 const tuval = document.getElementById("onizleme"), g = tuval.getContext("2d");
 const kucuk = document.createElement("canvas"), gk = kucuk.getContext("2d");
 const durum = document.getElementById("durum"), baglantilar = document.getElementById("baglantilar");
 const dugmeler = [...document.querySelectorAll("button")];
-let sesBaglami = null, sesHedefi = null;
+let sesBaglami = null, sesHedefi = null, sesKazanc = null, sesTampon = null, sesKaynak = null;
 
 function sesHazirla(){
   if(sesBaglami) return;
   sesBaglami = new (window.AudioContext || window.webkitAudioContext)();
-  const kaynak = sesBaglami.createMediaElementSource(v);
   sesHedefi = sesBaglami.createMediaStreamDestination();
-  kaynak.connect(sesHedefi);
-  kaynak.connect(sesBaglami.destination);          // kaydederken ses hoparlörden de duyulsun
+  sesKazanc = sesBaglami.createGain();
+  sesKazanc.connect(sesHedefi);
+  sesKazanc.connect(sesBaglami.destination);        // kaydederken ses hoparlörden de duyulsun
 }
+async function sesYukle(){
+  if(sesTampon) return;
+  const r = await fetch("acilis-ses.m4a?v=14");
+  if(!r.ok) throw new Error("ses dosyası açılamadı");
+  const b = await r.arrayBuffer();
+  sesTampon = await new Promise((tamam, olmadi) => sesBaglami.decodeAudioData(b, tamam, olmadi));
+}
+function sesBaslat(saniye){
+  sesDurdur();
+  sesKazanc.gain.cancelScheduledValues(sesBaglami.currentTime); sesKazanc.gain.value = 1;
+  sesKaynak = sesBaglami.createBufferSource(); sesKaynak.buffer = sesTampon; sesKaynak.connect(sesKazanc);
+  sesKaynak.start(0, Math.min(Math.max(0, saniye), Math.max(0, sesTampon.duration - 0.05)));
+}
+function sesDurdur(){ try{ if(sesKaynak) sesKaynak.stop(); }catch(e){} sesKaynak = null; }
 function bicimSec(){
   const adaylar = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
   return adaylar.find(b => window.MediaRecorder && MediaRecorder.isTypeSupported(b)) || "";
 }
 const yumusat = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
-/* Kapanış yazısı: video alanının %55 yüksekliğinde, hilal ile silüet arasındaki boş gökte */
+/* Kapanış yazısı: uygulamadaki gibi videonun %83 yüksekliğinde; alttan hafif bir karartı yazıyı okunur kılar.
+   Ölçüler telefondaki görünüşe göre: ad, video genişliğinin %6,2'si; adres %2,6'sı. */
+const MARKA = 11.45;
 function yaziCiz(bx, by, bw, bh, t){
-  const a1 = yumusat((t - 16.3) / 1.1), a2 = yumusat((t - 16.65) / 1.0);
+  const a1 = yumusat((t - MARKA) / 1.1), a2 = yumusat((t - MARKA - 0.35) / 1.0);
   if(a1 <= 0) return;
-  const boy = bw * 0.07, alanBoy = bw * 0.029, bosluk = bw * 0.013;
-  const parcalar = [["Türkan ", "#F4EFE3"], ["İdrak ", "#8CC6FF"], ["Tefekkür", "#FF6166"]];
   g.save();
+  // alt karartı (sitedeki ::after): yüksekliğin %46'sı
+  const kh = bh * 0.46, ky = by + bh - kh;
+  const kg = g.createLinearGradient(0, by + bh, 0, ky);
+  kg.addColorStop(0, "rgba(8,14,34,.82)"); kg.addColorStop(0.55, "rgba(8,14,34,.45)"); kg.addColorStop(1, "rgba(8,14,34,0)");
+  g.globalAlpha = a1; g.fillStyle = kg; g.fillRect(bx, ky, bw, kh);
+  const boy = bw * 0.062, alanBoy = bw * 0.026, bosluk = bw * 0.011;
+  const parcalar = [["Türkan ", "#F4EFE3"], ["İdrak ", "#8CC6FF"], ["Tefekkür", "#FF6166"]];
   g.font = `600 ${boy}px Newsreader, Georgia, serif`;
   g.textBaseline = "alphabetic";
   const genislik = parcalar.reduce((s, [m]) => s + g.measureText(m).width, 0);
-  const blokYuk = boy * 0.95 + bosluk + alanBoy;
-  const satirY = by + bh * 0.55 - blokYuk / 2 + boy * 0.8 + (1 - a1) * bw * 0.006;
+  const blokYuk = boy + bosluk + alanBoy * 1.5;
+  const ust = by + bh * 0.83 - blokYuk / 2;
+  const olcek = 0.97 + 0.03 * a1, kayma = (1 - a1) * bw * 0.0063;
+  const satirY = ust + boy * 0.8;
+  g.save();
+  g.translate(bx + bw / 2, ust + boy / 2 + kayma); g.scale(olcek, olcek); g.translate(-(bx + bw / 2), -(ust + boy / 2));
   let x = bx + (bw - genislik) / 2;
   g.globalAlpha = a1;
-  g.filter = a1 < 1 ? `blur(${((1 - a1) * bw * 0.004).toFixed(1)}px)` : "none";
-  g.shadowColor = "rgba(8,14,34,.85)"; g.shadowBlur = bw * 0.012;
+  g.filter = a1 < 1 ? `blur(${((1 - a1) * bw * 0.0047).toFixed(1)}px)` : "none";
+  g.shadowColor = "rgba(8,14,34,.85)"; g.shadowBlur = bw * 0.014;
   for(const [m, renk] of parcalar){ g.fillStyle = renk; g.fillText(m, x, satirY); x += g.measureText(m).width; }
   g.filter = "none";
+  g.restore();
   if(a2 > 0){
     g.globalAlpha = a2;
     g.font = `500 ${alanBoy}px Inter, system-ui, sans-serif`;
     let aralik = 0;
     if("letterSpacing" in g){ aralik = alanBoy * 0.12; g.letterSpacing = aralik + "px"; }
     const m = "turkanidrak.com", w = g.measureText(m).width - aralik;
-    g.fillStyle = "#E6C46B"; g.shadowBlur = bw * 0.009;
-    g.fillText(m, bx + (bw - w) / 2, satirY + bosluk + alanBoy + (1 - a2) * bw * 0.005);
+    g.fillStyle = "#E6C46B"; g.shadowColor = "rgba(8,14,34,.9)"; g.shadowBlur = bw * 0.009;
+    g.fillText(m, bx + (bw - w) / 2, ust + boy + bosluk + alanBoy * 1.05 + (1 - a2) * bw * 0.0047);
   }
   g.restore();
 }
@@ -130,6 +157,7 @@ async function kaydet(dikey){
   try{
     sesHazirla(); await sesBaglami.resume();
     durum.textContent = "Hazırlanıyor…";
+    await sesYukle();
     try{ await Promise.all([document.fonts.load("600 64px Newsreader"), document.fonts.load("500 24px Inter")]); }catch(e){}
     if(v.readyState < 1) await new Promise((tamam, olmadi) => {
       v.addEventListener("loadedmetadata", tamam, {once:true});
@@ -147,11 +175,12 @@ async function kaydet(dikey){
     const durdu = new Promise(tamam => kayit.onstop = tamam);
     try{ if(navigator.wakeLock) kilit = await navigator.wakeLock.request("screen"); }catch(e){}
 
-    v.pause(); v.currentTime = 0; v.muted = false;
+    v.pause(); v.currentTime = 0; v.muted = true;      // video sessiz; ses ayrı dosyadan
     await new Promise(tamam => { if(v.readyState >= 2 && v.currentTime === 0) tamam(); else v.addEventListener("seeked", tamam, {once:true}); });
     kareCiz(dikey, 0, 0);
     kayit.start(250);
     await v.play();
+    sesBaslat(v.currentTime);
     await new Promise(tamam => {
       let sonBas = null;
       const dongu = () => {
@@ -161,14 +190,14 @@ async function kaydet(dikey){
           durum.textContent = `Kaydediliyor… ${Math.floor(v.currentTime)} / ${Math.round(sure)} sn`;
           requestAnimationFrame(dongu); return;
         }
-        if(sonBas === null) sonBas = performance.now();
+        if(sonBas === null){ sonBas = performance.now(); try{ sesKazanc.gain.setTargetAtTime(0, sesBaglami.currentTime + 1.2, 0.25); }catch(e){} }
         const gecen = (performance.now() - sonBas) / 1000;           // son kare yazıyla 1,2 sn kalır, 0,8 sn'de laciverte söner
         kareCiz(dikey, sure + gecen, (gecen - 1.2) / 0.8);
         if(gecen < 2.1) requestAnimationFrame(dongu); else tamam();
       };
       requestAnimationFrame(dongu);
     });
-    kayit.stop(); await durdu;
+    kayit.stop(); await durdu; sesDurdur();
 
     const uzanti = bicim.startsWith("video/mp4") ? "mp4" : "webm";
     const blob = new Blob(parcalar, {type: bicim.split(";")[0]});

@@ -1493,8 +1493,19 @@ function ceviriUyarisi(y){
   const sira = ++ceviriUyariSayaci;
   setTimeout(() => { if(sira === ceviriUyariSayaci && h.isConnected) kapat(); }, 9000);
 }
+/* Hazır çeviri (30 Kasım 2026): tarama robotu son üç günün yabancı dildeki yazılarının başlığını ve özetini her yarım saatte
+   Türkçeye çevirip akışa koyuyor ("tr" alanı). Dil Türkçeyken bu çeviri ağa gitmeden anında gelir; telefon çeviri kapısına
+   hiç sormaz. Daha eski yazılarda ve öteki dillerde eskisi gibi canlı çeviri. */
+function hazirCeviri(y, hedef){
+  if (!y || !/^tr/i.test(hedef || "") || y.tr === undefined) return null;
+  if (y.tr === "") return {baslik: y.baslik, ozet: y.ozet, dil: hedef, kd: "tr", ayni: true};   // robot yazıyı zaten Türkçe buldu
+  if (!Array.isArray(y.tr) || !y.tr[0]) return null;
+  return {baslik: y.tr[0], ozet: y.tr[1] || "", dil: hedef, kd: "", ayni: false};
+}
 async function ikisiniCevir(y){
   const hedef = S.ceviriDili;
+  const hazir = hazirCeviri(y, hedef);
+  if (hazir) return hazir;
   const tek = x => String(x || "").replace(/\s*\n+\s*/g, " ").trim();
   const baslik = cumleDuzeni(tek(y.baslik), y.ozet), ozet = tek(y.ozet);
   let b, o;
@@ -1572,15 +1583,20 @@ async function hepsiniCevir(){
   const ilk = !S.ceviriGoster;
   S.otoCeviri = true; S.ceviriGoster = true;   // bu oturumda yeni görünen yazılar da çevrilsin; bir sonraki açılış yine özgün metinle
   if(ilk) ekrandakiler().forEach(y => kartiYenile(y.id));   // daha önce çevrilmiş olanlar ağa gitmeden hemen görünsün
-  const liste = ekrandakiler().filter(topluCevrilmeli);
-  if(!liste.length){ topluDugmesi(); return; }
+  const hepsi = ekrandakiler().filter(topluCevrilmeli);
+  if(!hepsi.length){ topluDugmesi(); return; }
+  // Hazır çevirisi olanlar ağa gitmeden hemen yerleşir: çeviri kapısı yanıt vermese de bunlar çevrili görünür
+  hepsi.forEach(y => { const h = hazirCeviri(y, S.ceviriDili); if (h) { ceviriSakla(y.id, h); kartiYenile(y.id); } });
+  // Kapı az önce yanıt vermediyse iki dakika dinlenir: kaydırdıkça yeniden yüklenip uyarı tekrarlanmaz, hazır çeviriler gelmeye devam eder
+  const liste = Date.now() < (S.kapiDinlen || 0) ? [] : hepsi.filter(y => !hazirCeviri(y, S.ceviriDili));
+  if(!liste.length){ yaz("ti.ceviri2", S.ceviri); topluDugmesi(); return; }
   S.topluCeviri = true; S.topluKalan = liste.length; topluDugmesi();
   for(let i=0; i<liste.length; i+=3){
     const grup = liste.slice(i, i+3);
     try{
       const sonuc = await Promise.all(grup.map(ikisiniCevir));
       grup.forEach((y,k)=>{ ceviriSakla(y.id, sonuc[k]); kartiYenile(y.id); });
-    }catch(e){ S.otoCeviri = false; ceviriUyarisi(grup[0]); break; }   // çeviri kapısı yanıt vermezse dur, zorlama; okura söyle
+    }catch(e){ S.kapiDinlen = Date.now() + 120000; ceviriUyarisi(grup[0]); break; }   // çeviri kapısı yanıt vermezse dur, zorlama; okura söyle
     S.topluKalan = Math.max(0, liste.length-i-grup.length); topluDugmesi();
     await new Promise(r=>setTimeout(r,150));
   }

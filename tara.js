@@ -453,18 +453,37 @@ function saatiDuzelt(y, dakika) {
 const VARLIKLAR = {
   "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"',
   "&apos;": "'", "&#39;": "'", "&nbsp;": " ", "&#8217;": "’",
-  "&#8216;": "‘", "&#8220;": "“", "&#8221;": "”", "&#8211;": "–", "&#8212;": "—"
+  "&#8216;": "‘", "&#8220;": "“", "&#8221;": "”", "&#8211;": "–", "&#8212;": "—",
+  "&hellip;": "…", "&rsquo;": "’", "&lsquo;": "‘", "&ldquo;": "“", "&rdquo;": "”", "&ndash;": "–", "&mdash;": "—",
+  "&laquo;": "«", "&raquo;": "»", "&middot;": "·", "&bull;": "•", "&deg;": "°", "&euro;": "€", "&pound;": "£",
+  "&copy;": "©", "&reg;": "®", "&trade;": "™", "&iexcl;": "¡", "&iquest;": "¿",
+  "&aacute;": "á", "&eacute;": "é", "&iacute;": "í", "&oacute;": "ó", "&uacute;": "ú", "&agrave;": "à", "&egrave;": "è",
+  "&ograve;": "ò", "&acirc;": "â", "&ecirc;": "ê", "&icirc;": "î", "&ocirc;": "ô", "&ucirc;": "û", "&ntilde;": "ñ",
+  "&ccedil;": "ç", "&auml;": "ä", "&euml;": "ë", "&iuml;": "ï", "&ouml;": "ö", "&uuml;": "ü", "&szlig;": "ß"
 };
 
+/* 30 Kasım 2026: "&#x27;", "&#xe9;" gibi on altılık kodlar da çözülür (Haaretz, WSJ, Nikkei, COMEXI başlık ve özetlerinde
+   kesme işareti ve aksanlı harfler kod olarak kalıp uygulamada harf harf görünüyordu). Üç kat kodlananlar için üç tur. */
+const harf = n => { try { return String.fromCodePoint(n); } catch (e) { return " "; } };
 function coz(x) {
   let s = String(x || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
-  for (let i = 0; i < 2; i++) {          // "&amp;nbsp;" gibi iki kat kodlananlar icin iki tur
-    const y = s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
-               .replace(/&[a-z]+;|&#\d+;/gi, m => VARLIKLAR[m.toLowerCase()] || " ");
+  for (let i = 0; i < 3; i++) {          // "&amp;nbsp;" gibi kat kat kodlananlar icin birkaç tur
+    const y = s.replace(/&#x([0-9a-f]+);/gi, (_, h) => harf(parseInt(h, 16)))
+               .replace(/&#(\d+);/g, (_, n) => harf(+n))
+               .replace(/&[a-z]+;/gi, m => {
+                 if (VARLIKLAR[m]) return VARLIKLAR[m];
+                 const v = VARLIKLAR[m.toLowerCase()];
+                 return !v ? " " : /^&[A-Z]/.test(m) ? v.toUpperCase() : v;      // &Eacute; → É
+               });
     if (y === s) break;
     s = y;
   }
   return s;
+}
+// Önceki taramalardan arşive kodlu kalmış başlık, özet ve yazar adları da bir kez çözülür
+const VARLIK_IZI = /&(?:#x?[0-9a-f]+|[a-z]+);/i;
+function varlikTemizle(y) {
+  for (const a of ["baslik", "ozet", "yazar"]) if (y[a] && VARLIK_IZI.test(y[a])) y[a] = coz(y[a]).replace(/\s+/g, " ").trim();
 }
 
 /* Google Haberler yoluyla gelen yazilarda "ozet", basligin tekrari ve kaynak
@@ -1859,7 +1878,7 @@ function ingilizceBaslik(b) {
 
   // Yazilar orijinal dilinde kalir; onceki bir surumden kalan ceviri alanlari varsa temizle
   for (const k of Object.values(sonuc.kaynaklar))
-    for (const y of k.yazilar) { delete y.baslikTr; delete y.ozetTr; delete y.dil; y.ozet = ozetDuzelt(y.ozet, y.baslik); }
+    for (const y of k.yazilar) { delete y.baslikTr; delete y.ozetTr; delete y.dil; varlikTemizle(y); y.ozet = ozetDuzelt(y.ozet, y.baslik); }
 
   try { await hazirCeviriler(sonuc, onceki); } catch (e) { console.log("Hazır Türkçe çeviri atlandı: " + e.message); }
 

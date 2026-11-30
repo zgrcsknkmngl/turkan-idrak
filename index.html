@@ -398,8 +398,8 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   /* Tablet ve bilgisayarda da ekranın tamamı kullanılır (eskiden ortada 860/1240 piksellik bir sütundu) */
   /* Bilgisayar (yatay ekran): ekran üçe bölünür; üstte manzara ve başlık, altta yan yana iki kart */
   @media (orientation:landscape){
-    /* Manzara kırpılmadan, tam genişlikte ve kendi oranında. Yer kazanmak için başlık satırı manzaranın göğüne,
-       kategori satırı sudaki yansımanın üstüne biner. */
+    /* Manzara kırpılmadan, tam genişlikte ve kendi oranında. Yer kazanmak için başlık satırı manzaranın göğüne biner;
+       kategori satırı manzaranın altında durur. */
     .masthead{position:relative;padding-top:0!important}   /* manzaranın üstünde mavi şerit kalmasın */
     .masthead .bas{position:absolute;left:0;right:0;top:0;z-index:2;padding:10px 18px 0}
     .manzara{aspect-ratio:2064/512!important;height:auto;margin:0 -18px!important;background-size:100% 100%!important}
@@ -409,8 +409,8 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
       background-size:cover!important;background-position:50% 0%!important}
     .manzara::before{content:"";position:absolute;left:0;right:0;top:0;height:42%;z-index:1;
       background:linear-gradient(color-mix(in srgb,var(--ink) 72%,transparent),transparent)}
-    #katlar{position:relative;z-index:3;margin-top:-58px;min-height:58px;box-sizing:border-box;border-bottom:none;
-      background:linear-gradient(color-mix(in srgb,var(--ink) 0%,transparent),color-mix(in srgb,var(--ink) 88%,transparent))}
+    /* Kategori satırı manzaranın altında, telefondaki gibi: denize binmez (30 Kasım 2026) */
+    #katlar{position:relative;z-index:3}
     :is(#feed,#saved){display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
     :is(#feed,#saved) > :not(.entry){grid-column:1 / -1}
     :is(#feed,#saved) .entry{margin:0 0 14px}

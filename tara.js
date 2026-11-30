@@ -1114,6 +1114,37 @@ async function gorselleriBuyut(sonuc) {
   console.log(`Küçük görseller: ${buyudu} büyütüldü, ${yok} büyük kopyası yok${emoji ? `, ${emoji} emoji simgesi kaldırıldı` : ""}${sira.length > is.length ? `, ${sira.length - is.length} sonraki taramalara kaldı` : ""}`);
 }
 
+/* ---------- paylaşım önizlemesi için hafif görsel ----------
+   WhatsApp ağır görseli (büyük ihtimalle ~300 KB üstü; NYT'nin 1800×1800 kare fotoğrafı, bazı sitelerin özgün
+   kopyaları gibi) önizlemeye almıyor, yerine sitenin simgesini koyuyordu. Cloudflare'in kendi görsel dönüştürmesi
+   (turkanidrak.com/cdn-cgi/image/…) açıksa paylaşım sayfasının og:image'ı aynı fotoğrafın 1200×630, hafif bir
+   JPEG kopyası olur; WhatsApp, Bluesky ve diğerleri fotoğrafı büyük kartla gösterir. Uygulamadaki görsel değişmez.
+   Dönüştürme her taramada bir kez denenir; bir kez çalıştığı görülünce açık kabul edilir (paylasim-gorsel.json),
+   ara sıra yaşanan bir bağlantı hatası yüzünden binlerce sayfa gidip gelmesin diye. */
+let DONUSTURME = false;
+const DONUSTURME_AYAR = "width=1200,height=630,fit=cover,gravity=auto,quality=80,format=jpeg";
+async function donusturmeDurumu() {
+  if (!/^https:\/\/(www\.)?turkanidrak\.com\//.test(TABAN)) return false;
+  let onceki = false;
+  try { onceki = JSON.parse(fs.readFileSync("paylasim-gorsel.json", "utf8")).acik === true; } catch (e) {}
+  const deneme = TABAN + "cdn-cgi/image/width=40,format=jpeg/https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png";
+  let calisti = false;
+  try {
+    const c = await fetch(deneme, { redirect: "follow", signal: AbortSignal.timeout(12000), headers: { "user-agent": TARAYICI } });
+    calisti = c.ok && /^image\/jpe?g/i.test(c.headers.get("content-type") || "");
+    try { if (c.body) await c.body.cancel(); } catch (e) {}
+  } catch (e) {}
+  if (calisti && !onceki) {
+    try { fs.writeFileSync("paylasim-gorsel.json", JSON.stringify({ acik: true, tarih: new Date().toISOString() }, null, 1) + "\n"); } catch (e) {}
+  }
+  console.log(`Paylaşım görseli dönüştürme: ${calisti ? "çalışıyor" : "denemede yanıt yok"}${onceki ? " (daha önce açık bulunmuştu)" : ""}`);
+  return calisti || onceki;
+}
+function paylasimGorseli(u) {
+  if (!DONUSTURME || !/^https?:\/\//.test(u || "")) return u;
+  return TABAN + "cdn-cgi/image/" + DONUSTURME_AYAR + "/" + u;
+}
+
 function paylasimSayfasi(y, bilgi) {
   const baslik = y.baslik;
   const ozet = y.ozet || "";
@@ -1121,7 +1152,9 @@ function paylasimSayfasi(y, bilgi) {
   const kimlikSatiri = bilgi.ulke || "";
   const ozetKisa = ozet ? kisalt(ozet, 180) : "";
   const aciklama = kirp(y.kaynak + " · " + AD + (ozetKisa && !/^[\s.…]*$/.test(ozetKisa) ? " — " + ozetKisa : ""), 300);
-  const resim = /^https?:\/\//.test(y.gorsel || "") ? y.gorsel : "";
+  const ozgunResim = /^https?:\/\//.test(y.gorsel || "") ? y.gorsel : "";
+  const resim = ozgunResim ? paylasimGorseli(ozgunResim) : "";
+  const olculu = !resim || resim !== ozgunResim;      // paylas2.jpg ve dönüştürülmüş görsel 1200×630
   // Yazi akistan dustugunde de uygulamanin gosterebilmesi icin kisa kopya
   const kopya = { id: y.id, pay: y.pay, kaynak: y.kaynak, baslik: y.baslik, ozet: ozet, yazar: y.yazar || "",
                   gorsel: y.gorsel || "", link: y.link, tarih: y.tarih || "", kb: bilgi };
@@ -1137,8 +1170,8 @@ function paylasimSayfasi(y, bilgi) {
 <meta property="og:title" content="${kacis(baslik)}">
 <meta property="og:description" content="${kacis(aciklama)}">
 <meta property="og:url" content="${adres}">
-<meta property="og:image" content="${kacis(resim || TABAN + "paylas2.jpg")}">${resim ? "" : `
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`}
+<meta property="og:image" content="${kacis(resim || TABAN + "paylas2.jpg")}">${olculu ? `
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B1420">
 <link rel="icon" type="image/png" sizes="192x192" href="${TABAN}anka-192.png?v=20261129">
@@ -1704,6 +1737,7 @@ function ingilizceBaslik(b) {
   const toplam = Object.values(sonuc.kaynaklar).reduce((n, k) => n + k.yazilar.length, 0);
   console.log(`\nakis.json yazıldı — ${toplam} yazı`);
 
+  try { DONUSTURME = await donusturmeDurumu(); } catch (e) { console.log("Paylaşım görseli denemesi atlandı: " + e.message); }
   paylasimSayfalariniYaz(sonuc);
   siteDosyalari(onceki.taban || PAGES_ADRESI);
 })();

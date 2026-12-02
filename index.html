@@ -280,6 +280,11 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .serit{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin:0;padding-inline-start:3px}
   .serit .meta,:is(#feed,#saved) .entry .serit .meta{margin:0;display:flex;gap:7px;align-items:center;font-size:11.5px;white-space:nowrap;overflow:hidden;min-width:0}
   .serit .meta .src{color:var(--ember);font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  /* Kartın kırmızı kaynak adı bir düğme (2 Aralık 2026): dokununca o kaynağın yazıları listelenir; görünüşü yazıyla aynı */
+  button.src{-webkit-appearance:none;appearance:none;background:none;border:0;margin:0;padding:2px 0;font-family:inherit;line-height:inherit;
+    text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button.src:active{opacity:.6}
+  @media (hover:hover){ button.src:hover{text-decoration:underline;text-underline-offset:2px} }
   .serit .meta .yazar{display:none}
   .serit .meta .when{color:var(--dim);flex:none}
   .serit .acts{gap:0;flex:none;flex-wrap:nowrap}
@@ -1679,8 +1684,11 @@ function yaziyiKapat(){
   ciz();
 }
 function ceviriDugmesi(y){
-  if(cevrilmeli(y)) return `<button class="act" data-cev="${y.id}">${I.dil}<span>${t("cevir")}</span></button>`;
   if(trOf(y)) return `<button class="act" data-orj="${y.id}">${I.dil}<span>${t("orijinal")}</span></button>`;
+  // Çevirisi telefonda saklı ama şu an gösterilmeyen yazıda da "Çevir" görünür (2 Aralık 2026: önceden düğme hiç çıkmıyordu);
+  // dokununca saklı çeviri ağa gitmeden gelir. Yalnızca zaten okurun dilinde olan yazıda düğme yoktur.
+  const c = S.ceviri[y.id];
+  if(cevrilmeli(y) || (c && !c.ayni)) return `<button class="act" data-cev="${y.id}">${I.dil}<span>${t("cevir")}</span></button>`;
   return "";
 }
 function acilanCiz(y){
@@ -2064,7 +2072,7 @@ function kart(y){
       <a class="act" href="${kac(okumaAdresi(y))}" target="_blank" rel="noopener" data-oku="${y.id}">${I.dis}<span>${t("kaynak")}</span></a>
       <button class="act" data-pay="${y.id}">${I.pay}<span>${t("paylas")}</span></button>
     </div>`;
-  const kunye = `<div class="meta"><span class="src">${kac(ad)}</span>${
+  const kunye = `<div class="meta"><button class="src" data-kaynak-git="${kac(y.kaynak)}">${kac(ad)}</button>${
       y.yazar ? `<span class="yazar">${kac(y.yazar)}</span>` : ""
     }<span class="when">${nezaman(y.tarih)}</span></div>`;
   return `<article class="entry${S.okunan.includes(y.id)?" okundu":""}" data-yid="${kac(String(y.id||""))}">
@@ -2276,7 +2284,7 @@ function cizKategoriler(){
     const etiket = sec ? (S.gozde.has(sec) ? "★ " : "") + kaynakAdi(sec) : t("kat_"+kod);
     return `<button class="chip kaynak-sec" data-kaynak-ac="1" aria-pressed="true" aria-haspopup="dialog">${kac(etiket)}<span class="ok" aria-hidden="true">▾</span></button>`
       + (sec ? `<button class="chip kaynak-temizle" data-suz="hepsi" aria-label="${kac(t("tum_kaynaklar"))}">×</button>`
-             + `<button class="chip kaynak-yildiz" data-gozde-ekle="${kac(sec)}" aria-pressed="${S.gozde.has(sec)}" aria-label="${kac(t(S.gozde.has(sec)?"gozdede":"gozdeye_ekle"))}">${S.gozde.has(sec)?"★":"☆"}</button>` : "");
+             + `<button class="chip kaynak-yildiz" data-gozde-ekle="${kac(sec)}" aria-pressed="${S.gozde.has(sec)}" aria-label="${kac(t(S.gozde.has(sec)?"gozdede":"gozdeye_ekle"))}">${S.gozde.has(sec) ? "★ " + kac(t("gozdede")) : "☆ " + kac(t("gozdeye_ekle"))}</button>` : "");
   }).join("");
   const a = document.querySelector("#katlar .kaynak-sec");
   if (a && a.offsetLeft + a.offsetWidth > a.parentElement.clientWidth) a.parentElement.scrollLeft = a.offsetLeft - 18;
@@ -2559,7 +2567,7 @@ document.addEventListener("click", e=>{
   const tc = e.target.closest("[data-tefcevir]");
   if(tc){ tefYaziyiCevir(tc.dataset.tefcevir); return; }
   if(e.target.closest("[data-tefgeri]")){ tefKapat(); return; }
-  const h = e.target.closest("#aramaAc,[data-gozde-filtre],[data-gozde-ekle],[data-kay],[data-cev],[data-orj],[data-suz],[data-git],[data-ac],[data-sil],[data-yeni],[data-oku],[data-toplu],[data-orj-toplu],[data-daha],[data-etiket],[data-sifirla],[data-pay],[data-kat],[data-kkat],[data-kapat],#tema");
+  const h = e.target.closest("#aramaAc,[data-kaynak-git],[data-gozde-filtre],[data-gozde-ekle],[data-kay],[data-cev],[data-orj],[data-suz],[data-git],[data-ac],[data-sil],[data-yeni],[data-oku],[data-toplu],[data-orj-toplu],[data-daha],[data-etiket],[data-sifirla],[data-pay],[data-kat],[data-kkat],[data-kapat],#tema");
   if(!h) return;
   if(h.dataset.oku){
     okunduIsaretle(h.dataset.oku); const en=h.closest(".entry"); if(en) en.classList.add("okundu");
@@ -2573,6 +2581,18 @@ document.addEventListener("click", e=>{
   }
   if(h.dataset.kapat) return yaziyiKapat();
   if(h.id==="tema") return temaDegistir();
+  if(h.dataset.kaynakGit){
+    // Kartın kaynak adı: o kaynağın bütün yazıları listelenir (yanında gözdeye ekleme düğmesiyle); aynı ada yeniden dokunan bütün akışa döner
+    const ad = h.dataset.kaynakGit;
+    if (S.ekran === "feed" && S.suzgec === ad) S.suzgec = "hepsi";
+    else {
+      S.suzgec = ad;
+      if (S.kategori !== "hepsi" && turBul(ad) !== S.kategori) S.kategori = "hepsi";
+      S.etiket = "";
+      if (S.ara) { S.ara = ""; $("#q").value = ""; $("#qsil").classList.add("hide"); }
+    }
+    S.goster = 40; S.ekran = "feed"; ciz(); scrollTo({top:0}); return;
+  }
   if(h.dataset.gozdeFiltre){
     S.gozdeFiltre = !S.gozdeFiltre; if(!S.gozdeFiltre) S.suzgec = "hepsi"; S.goster = 40; S.ekran = "feed"; ciz(); scrollTo({top:0}); return;   // Gözdeler'e yeniden dokunan tüm akışa döner
   }

@@ -1674,14 +1674,10 @@ async function paylasilaniGetir(kod){
   }catch(e){ return null; }
 }
 function yaziyiAc(y){
-  S.acilan = y; S.ekran = "feed";
-  try{ history.replaceState(null, "", "?y="+encodeURIComponent(y.pay||y.id)); }catch(e){}
-  ciz(); scrollTo({top:0});
+  gez("ic", () => { S.acilan = y; S.ekran = "feed"; });
 }
 function yaziyiKapat(){
-  S.acilan = null; S.acilanKapandi = true;
-  try{ history.replaceState(null, "", location.pathname); }catch(e){}
-  ciz();
+  gez("ic", () => { S.acilan = null; S.acilanKapandi = true; }, {kaydir:false});
 }
 function ceviriDugmesi(y){
   if(trOf(y)) return `<button class="act" data-orj="${y.id}">${I.dil}<span>${t("orijinal")}</span></button>`;
@@ -1846,9 +1842,9 @@ async function tefYaziyiCevir(yol){
   S.tefCeviriAcik = true; cizTefekkur();
 }
 async function tefAc(yol, gecmiseYaz = true){
-  S.tefAcik = yol; S.ekran = "tefekkur"; S.tefCeviriAcik = false;
-  if(gecmiseYaz) try{ history.pushState({tef:yol}, "", "#" + yol.replace(/\.html$/, "")); }catch(e){}
-  ciz(); scrollTo({top:0});
+  const ac = () => { S.tefAcik = yol; S.ekran = "tefekkur"; S.tefCeviriAcik = false; };
+  if(gecmiseYaz) gez("ic", ac);
+  else { ac(); ciz(); scrollTo({top:0}); }
   if(S.tefMetin[yol] !== undefined) return;
   try{
     const sayfa = new DOMParser().parseFromString(await yedekliGetir(yol, "metin"), "text/html");
@@ -1858,14 +1854,159 @@ async function tefAc(yol, gecmiseYaz = true){
   if(S.tefAcik === yol && S.ekran === "tefekkur") cizTefekkur();
 }
 function tefKapat(){
-  if(history.state && history.state.tef) history.back();
-  else { S.tefAcik = null; cizTefekkur(); }
+  gez("ic", () => { S.tefAcik = null; });
+}
+
+/* ---------- Geri tuşu (3 Aralık 2026) ----------
+   Telefonun geri tuşu uygulamadan çıkmak yerine bir önceki ekrana döner: kaynaktan geldiği listeye, açık yazıdan akışa,
+   pencereden (kaynak seçici, dil, tanıtım videosu) altındaki ekrana. Dönülen ekran okurun bıraktığı yazıdan açılır.
+   Kategori çipleri ve alt şerit sekme gibidir: aralarındaki art arda geçişler birikmez, geri tuşu İdrak · Tümü'ye döner.
+   İdrak · Tümü'de (yüklü uygulamada) ilk geri basış okuru uygulamada tutar, ikinci basışta uygulama kapanır.
+   Tarayıcıda siteden çıkmak zorlaşmaz: orada ilk basış tutulmaz.
+   Chrome, okur dokunmadan geçmişe eklenen adımları geri tuşunda atlar (sayfalar okuru tutamasın diye). Bu yüzden adımlar yalnız
+   bir dokunuşla eklenir ve her dokunuş en çok bir adım ekler; dokunuşsuz değişikliklerde (kısayol, paylaşım bağlantısı) yalnız
+   o anki adım güncellenir. */
+const EV = {e:"feed", kat:"hepsi", s:"hepsi", gf:false, et:"", ara:"", aa:false, a:null, tef:null, pen:""};   // İdrak · Tümü
+const GORUNUM_ALANI = Object.keys(EV);
+const esitGorunum = (a, b) => !!a && !!b && GORUNUM_ALANI.every(k => (a[k] ?? EV[k]) === (b[k] ?? EV[k]));
+let adimAtildi = false, kendiGeri = false;
+const bizimAdim = s => !!s && s.ti === 1;
+const simdikiAdim = () => bizimAdim(history.state) ? history.state : null;
+const dokunusVar = () => navigator.userActivation ? navigator.userActivation.isActive : true;
+function uygulamada(){ try{ if(sessionStorage.getItem("ti.uygulama") === "1") return true; }catch(_){} return kuruluMu(); }
+function acikPencere(){
+  const acik = id => { const p = document.getElementById(id); return !!p && !p.hidden; };
+  if(acik("kaynakPencere")) return document.getElementById("kaynakPencere").dataset.gozde === "1" ? "gozde" : "kaynak";
+  if(acik("dilPencere")) return "dil";
+  if(acik("tanitimPencere")) return "tanitim";
+  return "";
+}
+function gorunum(){
+  return { e:S.ekran, kat:S.kategori, s:S.suzgec, gf:!!S.gozdeFiltre, et:S.etiket || "", ara:S.ara || "", aa:!!S.aramaAcik,
+    a: S.ekran === "feed" && S.acilan ? (S.acilan.pay || S.acilan.id) : null,
+    tef: S.ekran === "tefekkur" ? (S.tefAcik || null) : null, pen: acikPencere() };
+}
+function adresi(g){
+  if(g.tef) return location.pathname + "#" + g.tef.replace(/\.html$/, "");
+  if(g.a) return location.pathname + "?y=" + encodeURIComponent(g.a);
+  return location.pathname;
+}
+function yerDegistir(durum, adres){ try{ history.replaceState(durum, "", adres); }catch(_){} }
+/* Ekrandan ayrılmadan önce: okurun hangi yazıda olduğu bu adıma yazılır, geri dönünce oradan açılır */
+function konumuYaz(){
+  const s = simdikiAdim(); if(!s) return null;
+  const yeni = {...s, c: S.ekran === "feed" ? capaBul() : null, y: Math.round(scrollY), gs: S.goster};
+  try{ history.replaceState(yeni, ""); }catch(_){ return s; }
+  return yeni;
+}
+function konumaGit(s){
+  const c = s && s.c;
+  const el = c && c.id && S.ekran === "feed" ? document.querySelector('.entry[data-yid="' + CSS.escape(c.id) + '"]') : null;
+  if(el && el.offsetParent) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - c.ust));
+  else scrollTo(0, (s && s.y) || 0);
+}
+function adimEkle(s, tur, g){
+  adimAtildi = true;
+  try{
+    if(s.d === 0) history.replaceState(s, "", location.pathname);   // en alttaki adım hep yalın adreste: İdrak · Tümü
+    history.pushState({ti:1, d:s.d + 1, k:tur, g, o: s.d === 0 ? EV : s.g, oc:s.c, oy:s.y, ogs:s.gs}, "", adresi(g));
+  }catch(_){}
+}
+/* Bir dokunuşun ekranı değiştirmesinden sonra geçmiş ne olacak: geri mi gidilir, adım mı eklenir, adım mı güncellenir */
+function adimYaz(tur, s, yeni, once){
+  const adres = adresi(yeni);
+  if(s.d >= 1 && esitGorunum(yeni, s.o)){          // bir alttaki ekrana dönülüyor (aynı kaynak adına ikinci dokunuş, ×, ← Tefekkür…)
+    if(s.d >= 2 || !uygulamada()){ adimAtildi = true; kendiGeri = true; history.back(); return "geri"; }
+    yerDegistir({ti:1, d:1, k:"kalkan", g:yeni, o:s.o, oc:s.oc, oy:s.oy, ogs:s.ogs}, adres);   // ana ekrana dokunarak dönüldü; ilk geri basış yine tutulur
+    return {c:s.oc, y:s.oy, gs:s.ogs};
+  }
+  if(s.d >= 1 && s.g && s.g.pen){                   // pencerede seçim yapıldı: pencerenin adımı seçilen ekran olur
+    yerDegistir({ti:1, d:s.d, k:tur, g:yeni, o:s.o, oc:s.oc, oy:s.oy, ogs:s.ogs}, adres); return null;
+  }
+  if(once && esitGorunum(yeni, once)) return null;  // ekran değişmedi
+  const sekmeden = tur === "sekme" && s.k === "sekme", bosKalkan = s.k === "kalkan" && esitGorunum(s.g, EV);
+  if((s.d >= 1 && (sekmeden || bosKalkan)) || !dokunusVar()){
+    if(s.d === 0){ yerDegistir(s, adres); return null; }
+    yerDegistir({ti:1, d:s.d, k: bosKalkan ? tur : s.k, g:yeni, o:s.o, oc:s.oc, oy:s.oy, ogs:s.ogs}, adres); return null;
+  }
+  adimEkle(s, tur, yeni);
+  return null;
+}
+/* Ekranı değiştiren dokunuşlar bunun içinden geçer: tur "sekme" (kategori çipi, alt şerit) ya da "ic" (kaynak, yazı, arama…) */
+function gez(tur, degistir, ayar = {}){
+  const s = konumuYaz(), once = gorunum();
+  degistir();
+  const r = s ? adimYaz(tur, s, gorunum(), once) : null;
+  if(r === "geri") return;                          // geri dönüşü aşağıdaki popstate çizer, okuru kaldığı yazıya götürür
+  if(r && r.gs) S.goster = Math.max(40, r.gs);
+  ciz();
+  if(r) konumaGit(r);
+  else if(ayar.kaydir !== false) scrollTo({top:0});
+  if(ayar.sonra) ayar.sonra();
+}
+function gorunumuTazele(){                           // aramaya yazılan sözcük o adıma işlenir
+  const s = simdikiAdim(); if(!s || s.d === 0) return;
+  const g = gorunum(); yerDegistir({...s, g}, adresi(g));
+}
+function pencereAcildi(){
+  const s = konumuYaz(); if(!s) return;
+  const g = gorunum();
+  if(s.d >= 1 && s.g && s.g.pen){ yerDegistir({...s, g}, adresi(g)); return; }   // pencereden pencereye
+  if(!dokunusVar()) return;
+  adimEkle(s, "pencere", g);
+}
+function pencereKapandi(){                           // okur pencereyi kapattı (boşluk, ×, Esc, dil seçimi)
+  const s = simdikiAdim(); if(!s || !s.g || !s.g.pen) return;
+  const yeni = gorunum(); if(yeni.pen) return;
+  adimYaz("ic", s, yeni, null);
+}
+function pencereleriKapat(){
+  const k = document.getElementById("kaynakPencere"); if(k) k.hidden = true;
+  const d = document.getElementById("dilPencere"); if(d) d.hidden = true;
+  const v = document.getElementById("tanitimPencere"); if(v && !v.hidden) tanitimGizle();
+  zamanMenuKapat();
+}
+function gorunumuKur(g){
+  S.ekran = g.e; S.kategori = g.kat; S.suzgec = g.s; S.gozdeFiltre = !!g.gf; S.etiket = g.et || "";
+  S.ara = g.ara || ""; S.aramaAcik = !!g.aa; clearTimeout(qSayac);
+  const q = $("#q"); if(q) q.value = S.ara;
+  const qs = $("#qsil"); if(qs) qs.classList.toggle("hide", !S.ara);
+  if(g.a){
+    const y = S.tum.get(g.a) || (S.acilan && (S.acilan.pay === g.a || S.acilan.id === g.a) ? S.acilan : null) || paylasilaniBul(g.a);
+    S.acilan = y || null;
+  } else { if(S.acilan) S.acilanKapandi = true; S.acilan = null; }
+  S.tefAcik = g.tef || null;
+}
+function gorunumeDon(s, zorla){
+  pencereleriKapat();
+  const hedef = {...(s.d === 0 ? EV : s.g), pen:""};
+  if(zorla || !esitGorunum({...gorunum(), pen:""}, hedef)){   // zorla: dokunuşla geri gidildi, durum önceden değişti ama ekran çizilmedi
+    gorunumuKur(hedef);
+    S.goster = Math.max(40, s.gs || 40);
+    ciz();
+    if(hedef.tef) tefAc(hedef.tef, false);
+    konumaGit(s);
+    requestAnimationFrame(() => konumaGit(s));     // görseller yerleşince bir kez daha
+  }
 }
 addEventListener("popstate", e => {
-  const yol = e.state && e.state.tef;
-  if(yol) tefAc(yol, false);
-  else if(S.tefAcik){ S.tefAcik = null; if(S.ekran === "tefekkur") cizTefekkur(); }
+  const s = e.state, kendi = kendiGeri; kendiGeri = false;
+  if(bizimAdim(s)){ gorunumeDon(s, kendi); return; }
+  if(s && s.tef){ tefAc(s.tef, false); return; }     // önceki sürümün eklediği Tefekkür adımı
+  const h = location.hash.slice(1);
+  if(/^tefekkur-[\w-]+$/.test(h)) tefAc(h + ".html", false);
 });
+/* Ana ekranda (yüklü uygulamada) ilk geri basışı tutacak adım: okur bir yere dokununca, o dokunuş başka adım eklemediyse kurulur */
+function kalkanKur(){
+  if(adimAtildi || !uygulamada()) return;
+  const s = simdikiAdim(); if(!s || s.d !== 0 || !dokunusVar()) return;
+  const yazili = konumuYaz();
+  if(yazili) adimEkle(yazili, "kalkan", gorunum());
+}
+document.addEventListener("click", e => { if(!e.isTrusted) return; adimAtildi = false; setTimeout(kalkanKur, 0); }, true);
+try{ history.scrollRestoration = "manual"; }catch(_){}
+try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem("ti.uygulama", "1"); }catch(_){}
+if(!simdikiAdim()) yerDegistir({ti:1, d:0, k:"taban", g:EV}, location.href);
 
 const tarihYaz = x => { const d=tarihOku(x); return d ? d.toLocaleDateString(S.arayuz,{day:"numeric",month:"long",year:"numeric"}) : ""; };
 const altBaglantilar = () => "";   // Hakkında · İletişim · Gizlilik artık alt şeritte, her ekranda görünüyor
@@ -2104,12 +2245,17 @@ function tanitimAc(){
   const k = String(S.arayuz || "").split("-")[0];   // zh-CN, zh-TW gibi bölgesel kodlar ana dile (zh) gider
   const v = p.querySelector("video"); v.src = `tanitim-dikey-${TANITIM_DILLERI.includes(k) ? k : "en"}.mp4`;
   p.setAttribute("aria-label", t("tanitim")); p.hidden = false;
+  pencereAcildi();
   try { const s = v.play(); if (s && s.catch) s.catch(()=>{}); } catch (e) {}
 }
-function tanitimKapat(){
+function tanitimGizle(){
   const p = $("#tanitimPencere"); if (!p) return;
   const v = p.querySelector("video"); try { v.pause(); } catch (e) {}
   v.removeAttribute("src"); v.load(); p.hidden = true;
+}
+function tanitimKapat(){
+  const p = $("#tanitimPencere"); if (!p || p.hidden) return;
+  tanitimGizle(); pencereKapandi();
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-tanitim]")) { e.preventDefault(); tanitimAc(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape") tanitimKapat(); });
@@ -2300,7 +2446,7 @@ function cizSerit(){ const r = $("#rail"); r.innerHTML = ""; r.classList.add("hi
 function kaynakPenceresiAc(gozdeKipi = false){
   let p = $("#kaynakPencere");
   if(!p){ p = document.createElement("div"); p.id = "kaynakPencere"; p.className = "dil-pencere"; document.body.appendChild(p);
-    p.addEventListener("click", e => { if(e.target === p) p.hidden = true; }); }
+    p.addEventListener("click", e => { if(e.target === p){ p.hidden = true; pencereKapandi(); } }); }
   const var_ = a => S.yazilar.some(y=>y.kaynak===a);
   const ulke = k => { const u = (S.bilgi[k.ad]||{}).ulke || k.ulke || ""; return u || ""; };
   const dugme = (suz, ad, alt, yildiz, bos) =>
@@ -2320,6 +2466,7 @@ function kaynakPenceresiAc(gozdeKipi = false){
       (gozdeKipi ? `<button data-gozde-filtre="1"><b></b><span>${kac(t("tum_akisa_don"))}</span></button>` : "")
     }</div></div></div>`;
   p.hidden = false;
+  pencereAcildi();
   const ara = p.querySelector(".dil-ara");
   ara.addEventListener("input", () => { const q = ara.value.trim().toLocaleLowerCase("tr");
     p.querySelectorAll("[data-ara]").forEach(b => { b.hidden = !!q && !b.dataset.ara.includes(q); }); });
@@ -2330,7 +2477,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-gozde-ac]")) { kaynakPenceresiAc(true); return; }
   if (e.target.closest("#kaynakPencere [data-suz], #kaynakPencere [data-gozde-filtre]")) { const p = $("#kaynakPencere"); if (p) p.hidden = true; }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { const p = $("#kaynakPencere"); if (p) p.hidden = true; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { const p = $("#kaynakPencere"); if (p && !p.hidden) { p.hidden = true; pencereKapandi(); } } });
 document.addEventListener("click", e => {
   const p = $("#kaynakPencere"); if (!p || p.dataset.gozde !== "1") return;
   if (e.target.closest("#kaynakPencere [data-suz]")) { S.kategori = "hepsi"; S.gozdeFiltre = true; }
@@ -2584,17 +2731,21 @@ document.addEventListener("click", e=>{
   if(h.dataset.kaynakGit){
     // Kartın kaynak adı: o kaynağın bütün yazıları listelenir (yanında gözdeye ekleme düğmesiyle); aynı ada yeniden dokunan bütün akışa döner
     const ad = h.dataset.kaynakGit;
-    if (S.ekran === "feed" && S.suzgec === ad) S.suzgec = "hepsi";
-    else {
-      S.suzgec = ad;
-      if (S.kategori !== "hepsi" && turBul(ad) !== S.kategori) S.kategori = "hepsi";
-      S.etiket = "";
-      if (S.ara) { S.ara = ""; $("#q").value = ""; $("#qsil").classList.add("hide"); }
-    }
-    S.goster = 40; S.ekran = "feed"; ciz(); scrollTo({top:0}); return;
+    gez("ic", () => {
+      if (S.ekran === "feed" && S.suzgec === ad) S.suzgec = "hepsi";
+      else {
+        S.suzgec = ad;
+        if (S.kategori !== "hepsi" && turBul(ad) !== S.kategori) S.kategori = "hepsi";
+        S.etiket = "";
+        if (S.ara) { S.ara = ""; $("#q").value = ""; $("#qsil").classList.add("hide"); }
+      }
+      S.goster = 40; S.ekran = "feed";
+    });
+    return;
   }
   if(h.dataset.gozdeFiltre){
-    S.gozdeFiltre = !S.gozdeFiltre; if(!S.gozdeFiltre) S.suzgec = "hepsi"; S.goster = 40; S.ekran = "feed"; ciz(); scrollTo({top:0}); return;   // Gözdeler'e yeniden dokunan tüm akışa döner
+    gez("ic", () => { S.gozdeFiltre = !S.gozdeFiltre; if(!S.gozdeFiltre) S.suzgec = "hepsi"; S.goster = 40; S.ekran = "feed"; });   // Gözdeler'e yeniden dokunan tüm akışa döner
+    return;
   }
   if(h.dataset.gozdeEkle){
     const ad = h.dataset.gozdeEkle;
@@ -2602,10 +2753,11 @@ document.addEventListener("click", e=>{
     yaz("ti.gozde", [...S.gozde]); ciz(); return;
   }
   if(h.id==="aramaAc"){
-    S.aramaAcik = !S.aramaAcik;
-    if(!S.aramaAcik && S.ara){ S.ara=""; $("#q").value=""; $("#qsil").classList.add("hide"); S.goster=40; }
-    S.ekran = "feed"; ciz();
-    if(S.aramaAcik) setTimeout(()=>$("#q").focus(), 30);
+    gez("ic", () => {
+      S.aramaAcik = !S.aramaAcik;
+      if(!S.aramaAcik && S.ara){ S.ara=""; $("#q").value=""; $("#qsil").classList.add("hide"); S.goster=40; }
+      S.ekran = "feed";
+    }, {kaydir:false, sonra: () => { if(S.aramaAcik) setTimeout(()=>$("#q").focus(), 30); }});
     return;
   }
   if(h.dataset.pay) return paylas(h.dataset.pay, h);
@@ -2617,21 +2769,24 @@ document.addEventListener("click", e=>{
   if(h.dataset.orjToplu) return orijinallereDon();
   if(h.dataset.daha){ S.goster+=40; cizAkis(); return; }
   if(h.dataset.etiket){
-    S.etiket = S.etiket===h.dataset.etiket ? "" : h.dataset.etiket;
-    S.ara=""; $("#q").value=""; $("#qsil").classList.add("hide");
-    S.goster=40; ciz(); scrollTo({top:0}); return;
+    gez("ic", () => {
+      S.etiket = S.etiket===h.dataset.etiket ? "" : h.dataset.etiket;
+      S.ara=""; $("#q").value=""; $("#qsil").classList.add("hide");
+      S.goster=40;
+    });
+    return;
   }
   if(h.dataset.sifirla){
-    S.ara=""; S.etiket=""; $("#q").value=""; $("#qsil").classList.add("hide");
-    S.goster=40; ciz(); return;
+    gez("ic", () => { S.ara=""; S.etiket=""; $("#q").value=""; $("#qsil").classList.add("hide"); S.goster=40; }, {kaydir:false});
+    return;
   }
   if(h.dataset.kat){
-    S.kategori=h.dataset.kat; S.suzgec="hepsi"; S.goster=40;
-    ciz(); scrollTo({top:0}); return;
+    gez("sekme", () => { S.kategori=h.dataset.kat; S.suzgec="hepsi"; S.goster=40; });
+    return;
   }
   if(h.dataset.kkat){ S.kayitKat = h.dataset.kkat; ciz(); scrollTo({top:0}); return; }   // Kayıtlı'nın kendi kategorisi
-  if(h.dataset.suz){ S.suzgec=h.dataset.suz; S.goster=40; ciz(); scrollTo({top:0}); return; }
-  if(h.dataset.git){ S.ekran=h.dataset.git; ciz(); return; }
+  if(h.dataset.suz){ gez("ic", () => { S.suzgec=h.dataset.suz; S.goster=40; }); return; }
+  if(h.dataset.git){ gez("sekme", () => { S.ekran=h.dataset.git; }, {kaydir:false}); return; }
   if(h.dataset.ac !== undefined){
     const k=S.kaynaklar[+h.dataset.ac]; k.acik=!k.acik;
     yaz("ti.kaynaklar6",S.kaynaklar); bellektenTopla(); ciz(); return;
@@ -2670,8 +2825,7 @@ document.addEventListener("change", e=>{
   if(e.target.id==="secDil") dilSec(e.target.value);
 });
 ["feed","tefekkur","saved","sources"].forEach(e=>
-  $("#nav-"+e).addEventListener("click",()=>{ if(S.tefAcik){ S.tefAcik=null; try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} }
-    S.ekran=e; S.goster=40; ciz(); scrollTo({top:0}); }));
+  $("#nav-"+e).addEventListener("click",()=> gez("sekme", () => { S.tefAcik=null; S.ekran=e; S.goster=40; })));
 
 /* asagi cekip birakinca yenile */
 let cekBas=0, cekAktif=false;
@@ -2687,11 +2841,11 @@ $("#q").addEventListener("input", e=>{
   const v=e.target.value;
   $("#qsil").classList.toggle("hide", !v);
   clearTimeout(qSayac);
-  qSayac=setTimeout(()=>{ S.ara=v; if(v) S.etiket=""; S.goster=40; ciz(); }, 220);
+  qSayac=setTimeout(()=>{ S.ara=v; if(v) S.etiket=""; S.goster=40; ciz(); gorunumuTazele(); }, 220);
 });
 $("#qsil").addEventListener("click", ()=>{
   $("#q").value=""; $("#qsil").classList.add("hide");
-  S.ara=""; S.goster=40; ciz(); $("#q").focus();
+  S.ara=""; S.goster=40; ciz(); gorunumuTazele(); $("#q").focus();
 });
 
 /* Telefonu Türkçe olmayan okura, ilk açılışta kendi dilinde tek bir işaret: "dili buradan değiştir" */
@@ -2793,6 +2947,7 @@ function dilPenceresiAc(){
     <p class="dil-bos" hidden>${kac(t("dil_bulunamadi"))}</p>
     <p class="dil-not">${kac(t("dil_not"))}</p></div>`;
   p.hidden = false;
+  pencereAcildi();
   const ara = p.querySelector(".dil-ara");
   ara.addEventListener("input", () => {
     const q = ara.value.trim().toLocaleLowerCase("tr"); let toplam = 0;
@@ -2806,7 +2961,7 @@ function dilPenceresiAc(){
   const secili = p.querySelector(".secili"); if(secili) secili.scrollIntoView({block:"center"});
   p.querySelectorAll("[data-dilsec]").forEach(b => b.addEventListener("click", () => dilSec(b.dataset.dilsec)));
 }
-function dilPenceresiKapat(){ const p = $("#dilPencere"); if(p) p.hidden = true; }
+function dilPenceresiKapat(){ const p = $("#dilPencere"); if(p && !p.hidden){ p.hidden = true; pencereKapandi(); } }
 async function dilSec(kod){
   if(!CEVIRI_DILLERI.some(([k])=>k===kod)) return;
   dilPenceresiKapat();
@@ -2976,8 +3131,8 @@ function kaldigiYeriKaydet(){
   try{ localStorage.setItem("ti.kaldigi", JSON.stringify({ t: Date.now(), ekran: S.ekran, kategori: S.kategori, suzgec: S.suzgec, goster: S.goster,
     gozdeFiltre: !!S.gozdeFiltre, zaman: S.zaman || 0, tef: S.tefAcik || null, y: Math.round(scrollY), capa: capaBul() })); }catch(e){}
 }
-addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") kaldigiYeriKaydet(); });
-addEventListener("pagehide", kaldigiYeriKaydet);
+addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden"){ kaldigiYeriKaydet(); konumuYaz(); } });
+addEventListener("pagehide", () => { kaldigiYeriKaydet(); konumuYaz(); });
 
 let donus = null;
 try{ donus = JSON.parse(sessionStorage.getItem("ti.donus") || "null"); sessionStorage.removeItem("ti.donus"); }catch(e){}
@@ -2999,17 +3154,20 @@ const yerineDon = () => {
 };
 let okurDokundu = false;
 ["touchstart","wheel","keydown"].forEach(ev => addEventListener(ev, () => { okurDokundu = true; }, {once:true, passive:true}));
+const yenidenAdim = (!donus && !ACILIS && simdikiAdim() && simdikiAdim().d > 0 && simdikiAdim().g) ? simdikiAdim() : null;
+if(yenidenAdim){ gorunumuKur({...yenidenAdim.g, pen:""}); S.goster = Math.max(40, Math.min(160, yenidenAdim.gs || 40)); }
 ciz();
+if(yenidenAdim && yenidenAdim.g.tef) tefAc(yenidenAdim.g.tef, false);
 if(donus && !ACILIS && donus.tef && S.ekran === "tefekkur") tefAc(donus.tef, false);
 if(donus && !ACILIS) requestAnimationFrame(yerineDon);
-cek().then(() => { if(donus && !ACILIS && !okurDokundu) yerineDon(); });
+cek().then(() => { if(donus && !ACILIS && !okurDokundu) yerineDon(); if(yenidenAdim && !okurDokundu) konumaGit(yenidenAdim); });
 addEventListener("pageshow", e => { if(e.persisted) try{ sessionStorage.removeItem("ti.donus"); }catch(_){} });
 /* Doğrudan bir Tefekkür yazısının adresiyle gelinirse (#tefekkur-...) yazı uygulamanın içinde açılır */
 { const h = location.hash.slice(1); if(/^tefekkur-[\w-]+$/.test(h)) tefAc(h + ".html", false); }
 /* Simgeye uzun basınca çıkan kısayollar (Tefekkür, Kayıtlı, Kaynaklar) uygulamayı doğrudan o bölümde açar */
 { const e = new URLSearchParams(location.search).get("ekran");
   if(["tefekkur","saved","sources"].includes(e)){
-    try{ history.replaceState(null, "", location.pathname + location.hash); }catch(_){}
+    try{ history.replaceState(history.state, "", location.pathname + location.hash); }catch(_){}
     const b = $("#nav-" + e); if(b) b.click();
   } }
 

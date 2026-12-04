@@ -1173,67 +1173,41 @@ const DONUSTURME_AYAR = "width=1200,height=630,fit=cover,gravity=auto,quality=80
    üretilmez, depo büyümez.
    Kaynağın adı görsele yazılmaz: Cloudflare'in yazı katmanı bağlantıyla verilen yazı boyutunu kabul etmiyor (hata 9401, Aralık
    2026), WhatsApp'ın küçülttüğü görselde zaten okunmaz; ad önizlemenin yazısında ve paylaşım mesajında var.
-   Tarayıcı her taramada gerçek bir deneme yapar: Türkan'ın kendi deneme görseli (paylas-deneme.png, düz gri) aynı ayarlarla PNG
-   olarak dönüştürülür; çıkan görselin ölçüsü 1200×630 mı, bandın lacivert zemini, üç renkli çizgi ve gri fotoğraf doğru yerde mi
-   diye piksel piksel bakılır. Deneme kalite ayarı olmadan istenir: Cloudflare PNG'de kalite ayarı görünce paletli PNG (PNG8)
-   gönderiyor (4 Aralık'taki ilk deneme bu yüzden tutmamıştı); okuyucu artık onu da okuyor. Tutmazsa paylaşım görseli bugünkü gibi
-   kalır; bozuk ya da yanlış görsel çıkmaz. */
+   Tarayıcı her taramada gerçek bir deneme yapar: Türkan'ın kendi deneme görseli (paylas-deneme.png, düz gri), sayfalara giden
+   adresin harfi harfine aynısıyla dönüştürülür (kurucu bu adresi 4 Aralık'ta telefonda açıp doğru görseli gördü). Çıkan JPEG'in
+   ölçüsü 1200×630 mı, boyutu bandı taşıyacak kadar büyük mü diye bakılır: bant çizilmezse düz gri ve lacivert bir görsel ~6 KB
+   tutar, bantlı görsel ~25 KB. Cloudflare bir hata bildirirse (cf-resized başlığında err=) deneme tutmamış sayılır.
+   (4 Aralık'taki ilk iki deneme piksel okumak için PNG istiyordu ve ikisi de tutmadı; Cloudflare'in belgelerinde PNG çıkış
+   biçimleri arasında yok. Bu deneme sayfaların kullandığı JPEG'in kendisine bakar.)
+   Tutmazsa paylaşım görseli bugünkü gibi kalır; bozuk ya da yanlış görsel çıkmaz. */
 let MUHUR = false;
-function muhurAyar(bicim) {
+function muhurAyar() {
   return "width=1200,height=476,fit=cover,gravity=auto,border=(color=%230A1628,top=154,right=0,bottom=0,left=0)," +
-    "draw=((url=/paylas-bant.png,top=0,left=0))," + (bicim === "png" ? "format=png" : "quality=82,format=jpeg");
+    "draw=((url=/paylas-bant.png,top=0,left=0)),quality=82,format=jpeg";
 }
-// PNG'den tek piksel okur: 8 bitlik RGB, RGBA, gri ya da gri+saydam; 1, 2, 4 ya da 8 bitlik paletli (iç içe geçmesiz)
-function pngPiksel(buf, px, py) {
-  if (!buf || buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47) return null;
-  let i = 8, w = 0, h = 0, derinlik = 0, tip = 0, gecmeli = 0, palet = null; const idat = [];
-  while (i + 8 <= buf.length) {
-    const uz = buf.readUInt32BE(i), ad = buf.toString("latin1", i + 4, i + 8), v = buf.subarray(i + 8, i + 8 + uz);
-    if (ad === "IHDR") { w = v.readUInt32BE(0); h = v.readUInt32BE(4); derinlik = v[8]; tip = v[9]; gecmeli = v[12]; }
-    else if (ad === "PLTE") palet = v;
-    else if (ad === "IDAT") idat.push(v);
-    else if (ad === "IEND") break;
-    i += 12 + uz;
+// JPEG'in ölçüsünü başlığından okur (SOF bölümü; düz ve aşamalı JPEG)
+function jpegOlcu(b) {
+  if (!b || b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xff) return null;
+    const k = b[i + 1];
+    if (k === 0xff) { i++; continue; }
+    if (k === 0xd8 || k === 0x01 || (k >= 0xd0 && k <= 0xd7)) { i += 2; continue; }
+    if (k === 0xda || k === 0xd9) return null;
+    if ((k >= 0xc0 && k <= 0xcf) && k !== 0xc4 && k !== 0xc8 && k !== 0xcc) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+    i += 2 + b.readUInt16BE(i + 2);
   }
-  const kanal = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[tip];
-  const uygun = kanal && !gecmeli && px < w && py < h && (tip === 3 ? palet && [1, 2, 4, 8].includes(derinlik) : derinlik === 8);
-  if (!uygun) return { w, h, renk: null };
-  const bpp = Math.max(1, (kanal * derinlik) >> 3), satir = Math.ceil(w * kanal * derinlik / 8);
-  const ham = require("zlib").inflateSync(Buffer.concat(idat));
-  if (ham.length < (py + 1) * (satir + 1)) return { w, h, renk: null };
-  let onceki = Buffer.alloc(satir), su = Buffer.alloc(satir);
-  for (let y = 0; y <= py; y++) {
-    const f = ham[y * (satir + 1)], s = ham.subarray(y * (satir + 1) + 1, (y + 1) * (satir + 1));
-    for (let x = 0; x < satir; x++) {
-      const a = x >= bpp ? su[x - bpp] : 0, b = onceki[x], c = x >= bpp ? onceki[x - bpp] : 0;
-      let p = s[x];
-      if (f === 1) p += a; else if (f === 2) p += b; else if (f === 3) p += (a + b) >> 1;
-      else if (f === 4) { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); p += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
-      su[x] = p & 255;
-    }
-    [onceki, su] = [su, onceki];
-  }
-  if (tip === 3) {
-    const bit = px * derinlik, sira = (onceki[bit >> 3] >> (8 - derinlik - (bit & 7))) & ((1 << derinlik) - 1);
-    if (sira * 3 + 2 >= palet.length) return { w, h, renk: null };
-    return { w, h, renk: [palet[sira * 3], palet[sira * 3 + 1], palet[sira * 3 + 2]] };
-  }
-  const o = px * kanal;
-  return { w, h, renk: kanal < 3 ? [onceki[o], onceki[o], onceki[o]] : [onceki[o], onceki[o + 1], onceki[o + 2]] };
+  return null;
 }
 async function muhurDene() {
   try {
-    const r = await fetch(TABAN + "cdn-cgi/image/" + muhurAyar("png") + "/" + TABAN + "paylas-deneme.png",
+    const r = await fetch(TABAN + "cdn-cgi/image/" + muhurAyar() + "/" + TABAN + "paylas-deneme.png",
       { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "user-agent": TARAYICI } });
-    if (!r.ok || !/^image\/png/i.test(r.headers.get("content-type") || "")) return false;
-    const b = Buffer.from(await r.arrayBuffer());
-    const zemin = pngPiksel(b, 1180, 8), cizgi = pngPiksel(b, 600, 152), foto = pngPiksel(b, 600, 400);
-    if (!zemin || zemin.w !== 1200 || zemin.h !== 630 || !zemin.renk || !cizgi.renk || !foto.renk) return false;
-    const [zr, zg, zb] = zemin.renk, [cr, cg, cb] = cizgi.renk, [fr, fg, fb] = foto.renk;
-    const lacivert = zb > zr + 12 && zr < 70 && zg < 80 && zb < 120;                // bandın zemini
-    const turkuaz = cg > 140 && cb > 140 && cr < 140;                                  // üç renkli çizginin ortası
-    const gri = Math.abs(fr - 128) < 24 && Math.abs(fg - 128) < 24 && Math.abs(fb - 128) < 24;   // deneme fotoğrafı
-    return lacivert && turkuaz && gri;
+    if (!r.ok || !/^image\/jpe?g/i.test(r.headers.get("content-type") || "")) return false;
+    if (/err=/i.test(r.headers.get("cf-resized") || "")) return false;
+    const b = Buffer.from(await r.arrayBuffer()), o = jpegOlcu(b);
+    return !!o && o.w === 1200 && o.h === 630 && b.length >= 12000;
   } catch (e) { return false; }
 }
 

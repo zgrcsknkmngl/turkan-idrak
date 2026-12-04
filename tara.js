@@ -1167,41 +1167,40 @@ let DONUSTURME = false;
 const DONUSTURME_AYAR = "width=1200,height=630,fit=cover,gravity=auto,quality=80,format=jpeg";
 
 /* ---------- Mühür (4 Aralık 2026) ----------
-   Fotoğraflı yazının paylaşım görseli: en üstte Türkan'ın lacivert bandı (amblem, "Türkan İdrak Tefekkür", slogan, sağda kaynağın
-   adı), altında üç renkli ince çizgi, onun altında yazının fotoğrafı. Bant fotoğrafın üstüne binmez: fotoğraf 1200×476'ya
-   kırpılır, üstüne 154 piksellik lacivert pay eklenir, bant (paylas-bant.png) o paya çizilir. Hepsini Cloudflare'in görsel
-   dönüştürmesi yapar; dosya üretilmez, depo büyümez.
-   Yeni bir özellik olduğu için tarayıcı her taramada gerçek bir deneme yapar: Türkan'ın kendi deneme görseli (paylas-deneme.png,
-   düz gri) bu ayarlarla dönüştürülür, çıkan PNG'nin ölçüsü 1200×630 mı, bandın lacivert zemini, üç renkli çizgi ve gri fotoğraf
-   doğru yerde mi diye piksel piksel bakılır. Tutmazsa paylaşım görseli bugünkü gibi kalır; bozuk ya da yanlış görsel çıkmaz. */
-let MUHUR = false, MUHUR_YAZI = false;
-const MUHUR_BOYA = "rgb(191,208,228)";
-function muhurAyar(yazi, bicim) {
-  const katman = "(url=/paylas-bant.png,top=0,left=0)" +
-    (yazi ? `,(text='${yazi}',font=(url=/paylas-yazi.otf),size=17,color=${MUHUR_BOYA},right=42,top=104)` : "");
+   Fotoğraflı yazının paylaşım görseli: en üstte Türkan'ın lacivert bandı (amblem, "Türkan İdrak Tefekkür", slogan), altında üç
+   renkli ince çizgi, onun altında yazının fotoğrafı. Bant fotoğrafın üstüne binmez: fotoğraf 1200×476'ya kırpılır, üstüne 154
+   piksellik lacivert pay eklenir, bant (paylas-bant.png) o paya çizilir. Hepsini Cloudflare'in görsel dönüştürmesi yapar; dosya
+   üretilmez, depo büyümez.
+   Kaynağın adı görsele yazılmaz: Cloudflare'in yazı katmanı bağlantıyla verilen yazı boyutunu kabul etmiyor (hata 9401, Aralık
+   2026), WhatsApp'ın küçülttüğü görselde zaten okunmaz; ad önizlemenin yazısında ve paylaşım mesajında var.
+   Tarayıcı her taramada gerçek bir deneme yapar: Türkan'ın kendi deneme görseli (paylas-deneme.png, düz gri) aynı ayarlarla PNG
+   olarak dönüştürülür; çıkan görselin ölçüsü 1200×630 mı, bandın lacivert zemini, üç renkli çizgi ve gri fotoğraf doğru yerde mi
+   diye piksel piksel bakılır. Deneme kalite ayarı olmadan istenir: Cloudflare PNG'de kalite ayarı görünce paletli PNG (PNG8)
+   gönderiyor (4 Aralık'taki ilk deneme bu yüzden tutmamıştı); okuyucu artık onu da okuyor. Tutmazsa paylaşım görseli bugünkü gibi
+   kalır; bozuk ya da yanlış görsel çıkmaz. */
+let MUHUR = false;
+function muhurAyar(bicim) {
   return "width=1200,height=476,fit=cover,gravity=auto,border=(color=%230A1628,top=154,right=0,bottom=0,left=0)," +
-    `draw=(${katman}),quality=82,format=${bicim || "jpeg"}`;
+    "draw=((url=/paylas-bant.png,top=0,left=0))," + (bicim === "png" ? "format=png" : "quality=82,format=jpeg");
 }
-// Kaynağın adı bandın sağına büyük harfle yazılır; yalnız Latin, Yunan ve Kiril harfli, kısa adlarda (yazı tipi diğer alfabeleri
-// taşımıyor, tırnak, virgül ve parantez de Cloudflare'in ayar dizisini bozar). Uymayan adda bant yine çıkar, yalnız ad yazılmaz.
-function muhurYazisi(ad) {
-  ad = String(ad || "").replace(/\s+/g, " ").trim();
-  if (!ad || ad.length > 34 || !/^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}0-9 .&-]+$/u.test(ad)) return "";
-  return encodeURIComponent(ad.toLocaleUpperCase(/[çğıöşüÇĞİÖŞÜ]/.test(ad) ? "tr" : "en"));
-}
-// Cloudflare'in döndürdüğü PNG'den tek piksel okur (8 bit, RGB ya da RGBA, iç içe geçmesiz)
+// PNG'den tek piksel okur: 8 bitlik RGB, RGBA, gri ya da gri+saydam; 1, 2, 4 ya da 8 bitlik paletli (iç içe geçmesiz)
 function pngPiksel(buf, px, py) {
-  if (buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47) return null;
-  let i = 8, w = 0, h = 0, derinlik = 0, tip = 0, gecmeli = 0; const idat = [];
+  if (!buf || buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47) return null;
+  let i = 8, w = 0, h = 0, derinlik = 0, tip = 0, gecmeli = 0, palet = null; const idat = [];
   while (i + 8 <= buf.length) {
     const uz = buf.readUInt32BE(i), ad = buf.toString("latin1", i + 4, i + 8), v = buf.subarray(i + 8, i + 8 + uz);
     if (ad === "IHDR") { w = v.readUInt32BE(0); h = v.readUInt32BE(4); derinlik = v[8]; tip = v[9]; gecmeli = v[12]; }
+    else if (ad === "PLTE") palet = v;
     else if (ad === "IDAT") idat.push(v);
     else if (ad === "IEND") break;
     i += 12 + uz;
   }
-  if (derinlik !== 8 || (tip !== 2 && tip !== 6) || gecmeli || px >= w || py >= h) return { w, h, renk: null };
-  const bpp = tip === 6 ? 4 : 3, satir = w * bpp, ham = require("zlib").inflateSync(Buffer.concat(idat));
+  const kanal = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[tip];
+  const uygun = kanal && !gecmeli && px < w && py < h && (tip === 3 ? palet && [1, 2, 4, 8].includes(derinlik) : derinlik === 8);
+  if (!uygun) return { w, h, renk: null };
+  const bpp = Math.max(1, (kanal * derinlik) >> 3), satir = Math.ceil(w * kanal * derinlik / 8);
+  const ham = require("zlib").inflateSync(Buffer.concat(idat));
+  if (ham.length < (py + 1) * (satir + 1)) return { w, h, renk: null };
   let onceki = Buffer.alloc(satir), su = Buffer.alloc(satir);
   for (let y = 0; y <= py; y++) {
     const f = ham[y * (satir + 1)], s = ham.subarray(y * (satir + 1) + 1, (y + 1) * (satir + 1));
@@ -1214,13 +1213,18 @@ function pngPiksel(buf, px, py) {
     }
     [onceki, su] = [su, onceki];
   }
-  const o = px * bpp;
-  return { w, h, renk: [onceki[o], onceki[o + 1], onceki[o + 2]] };
+  if (tip === 3) {
+    const bit = px * derinlik, sira = (onceki[bit >> 3] >> (8 - derinlik - (bit & 7))) & ((1 << derinlik) - 1);
+    if (sira * 3 + 2 >= palet.length) return { w, h, renk: null };
+    return { w, h, renk: [palet[sira * 3], palet[sira * 3 + 1], palet[sira * 3 + 2]] };
+  }
+  const o = px * kanal;
+  return { w, h, renk: kanal < 3 ? [onceki[o], onceki[o], onceki[o]] : [onceki[o], onceki[o + 1], onceki[o + 2]] };
 }
-async function muhurDene(yazi) {
+async function muhurDene() {
   try {
-    const r = await fetch(TABAN + "cdn-cgi/image/" + muhurAyar(yazi, "png") + "/" + TABAN + "paylas-deneme.png",
-      { redirect: "follow", signal: AbortSignal.timeout(15000), headers: { "user-agent": TARAYICI } });
+    const r = await fetch(TABAN + "cdn-cgi/image/" + muhurAyar("png") + "/" + TABAN + "paylas-deneme.png",
+      { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "user-agent": TARAYICI } });
     if (!r.ok || !/^image\/png/i.test(r.headers.get("content-type") || "")) return false;
     const b = Buffer.from(await r.arrayBuffer());
     const zemin = pngPiksel(b, 1180, 8), cizgi = pngPiksel(b, 600, 152), foto = pngPiksel(b, 600, 400);
@@ -1232,6 +1236,7 @@ async function muhurDene(yazi) {
     return lacivert && turkuaz && gri;
   } catch (e) { return false; }
 }
+
 async function donusturmeDurumu() {
   if (!/^https:\/\/(www\.)?turkanidrak\.com\//.test(TABAN)) return false;
   let onceki = false;
@@ -1251,19 +1256,18 @@ async function donusturmeDurumu() {
   if (calisti || onceki) {
     let kayit = {};
     try { kayit = JSON.parse(fs.readFileSync("paylasim-gorsel.json", "utf8")) || {}; } catch (e) {}
-    const bant = await muhurDene(""), yazili = bant ? await muhurDene(muhurYazisi("Test Kaynak")) : false;
+    const bant = await muhurDene();
     MUHUR = bant || kayit.muhur === true;
-    MUHUR_YAZI = yazili || (MUHUR && kayit.muhurYazi === true);
-    if ((bant && kayit.muhur !== true) || (yazili && kayit.muhurYazi !== true)) {
-      try { fs.writeFileSync("paylasim-gorsel.json", JSON.stringify({ ...kayit, acik: true, muhur: MUHUR, muhurYazi: MUHUR_YAZI, muhurTarih: new Date().toISOString() }, null, 1) + "\n"); } catch (e) {}
+    if (bant && kayit.muhur !== true) {
+      try { fs.writeFileSync("paylasim-gorsel.json", JSON.stringify({ ...kayit, acik: true, muhur: true, muhurTarih: new Date().toISOString() }, null, 1) + "\n"); } catch (e) {}
     }
-    console.log(`Mühür (paylaşım görselinde Türkan bandı): ${bant ? "çalışıyor" : "denemede tutmadı"}${bant ? (yazili ? ", kaynak adıyla" : ", kaynak adı yazılamadı") : ""}${!bant && MUHUR ? " (daha önce çalışmıştı)" : ""}`);
+    console.log(`Mühür (paylaşım görselinde Türkan bandı): ${bant ? "çalışıyor" : "denemede tutmadı"}${!bant && MUHUR ? " (daha önce çalışmıştı)" : ""}`);
   }
   return calisti || onceki;
 }
-function paylasimGorseli(u, kaynak) {
+function paylasimGorseli(u) {
   if (!DONUSTURME || !/^https?:\/\//.test(u || "")) return u;
-  if (MUHUR) return TABAN + "cdn-cgi/image/" + muhurAyar(MUHUR_YAZI ? muhurYazisi(kaynak) : "") + "/" + u;
+  if (MUHUR) return TABAN + "cdn-cgi/image/" + muhurAyar() + "/" + u;
   return TABAN + "cdn-cgi/image/" + DONUSTURME_AYAR + "/" + u;
 }
 
@@ -1275,7 +1279,7 @@ function paylasimSayfasi(y, bilgi) {
   const ozetKisa = ozet ? kisalt(ozet, 180) : "";
   const aciklama = kirp(y.kaynak + " · " + AD + (ozetKisa && !/^[\s.…]*$/.test(ozetKisa) ? " — " + ozetKisa : ""), 300);
   const ozgunResim = /^https?:\/\//.test(y.gorsel || "") ? y.gorsel : "";
-  const resim = ozgunResim ? paylasimGorseli(ozgunResim, y.kaynak) : "";
+  const resim = ozgunResim ? paylasimGorseli(ozgunResim) : "";
   const olculu = !resim || resim !== ozgunResim;      // paylas2.jpg ve dönüştürülmüş görsel 1200×630
   // Yazi akistan dustugunde de uygulamanin gosterebilmesi icin kisa kopya
   const kopya = { id: y.id, pay: y.pay, kaynak: y.kaynak, baslik: y.baslik, ozet: ozet, yazar: y.yazar || "",

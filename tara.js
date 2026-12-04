@@ -102,6 +102,8 @@ const KAYNAKLAR = [
   { ad:"Al Majalla", ulke:"Suudi Arabistan", tur:"dergi", url:"https://news.google.com/rss/search?q=site:en.majalla.com+when:30d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"China-US Focus", ulke:"Çin", tur:"dergi", url:"https://news.google.com/rss/search?q=site:chinausfocus.com+when:30d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Sixth Tone", ulke:"Çin", tur:"dergi", url:"https://news.google.com/rss/search?q=site:sixthtone.com+when:14d&hl=en-US&gl=US&ceid=US:en", coz:true },
+  // 4 Aralık 2026: Çin Komünist Partisi'nin kuramsal dergisi; İngilizce baskısı China Daily'nin alt sitesinde yayımlanıyor
+  { ad:"Qiushi", alan:"qstheory.cn", ulke:"Çin", nitelik:"devlet", tur:"dergi", url:"https://news.google.com/rss/search?q=site:regional.chinadaily.com.cn/Qiushi+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Nippon.com", ulke:"Japonya", tur:"dergi", url:"https://www.nippon.com/en/rss-all/", yedek:"https://news.google.com/rss/search?q=site:nippon.com+when:14d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Global Asia", ulke:"Güney Kore", tur:"dergi", url:"https://news.google.com/rss/search?q=site:globalasia.org+when:90d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"The India Forum", ulke:"Hindistan", tur:"dergi", url:"https://news.google.com/rss/search?q=site:theindiaforum.in+when:60d&hl=en-US&gl=US&ceid=US:en", coz:true },
@@ -123,7 +125,8 @@ const KAYNAKLAR = [
   { ad:"Deutsche Welle", ulke:"Almanya", nitelik:"devlet",     tur:"ajans", ulke:"Almanya", kimlik:"kamu yayıncısı", url:"https://rss.dw.com/rdf/rss-en-top" },                        // ✓
   { ad:"France 24", ulke:"Fransa", nitelik:"devlet",          tur:"ajans", ulke:"Fransa", kimlik:"kamu yayıncısı", url:"https://www.france24.com/en/rss" },                          // ✓
   { ad:"Euronews", ulke:"Avrupa Birliği", tur:"ajans", kimlik:"özel", url:"https://www.euronews.com/rss", yedek:"https://news.google.com/rss/search?q=site:euronews.com+when:7d&hl=en-US&gl=US&ceid=US:en" },   // 15 Kasım 2026: okurun isteğiyle; 1993'te on Avrupa kamu yayıncısınca kuruldu, AB fonlu, merkezi Brüksel
-  { ad:"The Guardian", ulke:"İngiltere",       tur:"ajans", ulke:"İngiltere", kimlik:"vakıf", url:"https://www.theguardian.com/world/rss" },                    // ✓
+  // 4 Aralık 2026: Guardian'ın beslemeleri 23 Kasım'dan beri tarayıcının sunucusuna 403 veriyor; o zaman Google Haberler yedeği
+  { ad:"The Guardian", ulke:"İngiltere",       tur:"ajans", ulke:"İngiltere", kimlik:"vakıf", url:"https://www.theguardian.com/world/rss", yedek:"https://news.google.com/rss/search?q=site:theguardian.com/world+when:7d&hl=en-GB&gl=GB&ceid=GB:en" },
   { ad:"IPS Küresel Güney", ulke:"Küresel",  tur:"ajans", ulke:"Uluslararası", kimlik:"bağımsız", url:"https://www.ipsnews.net/news/regional-categories/global/feed/" }, // ✓
   { ad:"Telesur", ulke:"Venezuela", nitelik:"devlet",            tur:"ajans", ulke:"Venezuela", kimlik:"devlet", url:"https://www.telesurenglish.net/feed/", yedek:"https://news.google.com/rss/search?q=site:telesurenglish.net+when:120d&hl=en-US&gl=US&ceid=US:en" },                       // ✓
   { ad:"MercoPress", ulke:"Uruguay",         tur:"ajans", ulke:"Uruguay", kimlik:"özel", url:"https://en.mercopress.com/rss/", yedek:"https://news.google.com/rss/search?q=site:en.mercopress.com+when:30d&hl=en-US&gl=US&ceid=US:en" },                           // ✓
@@ -153,6 +156,14 @@ const KAYNAKLAR = [
   { ad:"Ahram Online", ulke:"Mısır", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:english.ahram.org.eg+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Dawn", ulke:"Pakistan", tur:"ajans", url:"https://www.dawn.com/feeds/home", yedek:"https://news.google.com/rss/search?q=site:dawn.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Yonhap", ulke:"Güney Kore", nitelik:"kamu", tur:"ajans", url:"https://en.yna.co.kr/RSS/news.xml", yedek:"https://news.google.com/rss/search?q=site:en.yna.co.kr+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  // 4 Aralık 2026: Çin'in ağırlığı — dünya ekonomisinin altıda biri, nüfusun yüzde 17'si, düşünce kuruluşlarında ikinci ülke; Türkan'da
+  // hiç Çin ajansı yoktu. Xinhua, Global Times ve China Daily'nin kendi beslemesi yok: Google Haberler'den, kendi beslemesi
+  // çıkarsa tarayıcı kendiliğinden ona geçer. CGTN'in kendi beslemesi var. The Paper (澎湃) Çince, özgün dilinde gelir.
+  { ad:"Xinhua", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:english.news.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
+  { ad:"CGTN", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://www.cgtn.com/subscribe/rss/section/world.xml", yedek:"https://news.google.com/rss/search?q=site:cgtn.com+when:7d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"Global Times", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:globaltimes.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
+  { ad:"China Daily", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:chinadaily.com.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
+  { ad:"The Paper (澎湃)", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:thepaper.cn+when:3d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans", coz:true },
   { ad:"Kyiv Independent", ulke:"Ukrayna", tur:"ajans", url:"https://kyivindependent.com/news-archive/rss/", yedek:"https://news.google.com/rss/search?q=site:kyivindependent.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"The Young Turks", ulke:"ABD", tur:"ajans", url:"https://www.youtube.com/feeds/videos.xml?channel_id=UC1yBKRuGpC1tSM73A0ZjYjQ" },   // Cenk Uygur; yazılı yayını ve açık beslemesi yok, YouTube kanalının kendi beslemesi
   { ad:"Politico Europe", ulke:"Belçika", tur:"ajans", url:"https://www.politico.eu/feed/", yedek:"https://news.google.com/rss/search?q=site:politico.eu+when:120d&hl=en-US&gl=US&ceid=US:en" },
@@ -173,6 +184,9 @@ const KAYNAKLAR = [
   { ad:"East Asia Institute", ulke:"Güney Kore", tur:"kurum", url:"https://news.google.com/rss/search?q=site:eai.or.kr+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CCG", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ccg.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CIIS", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ciis.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en" },
+  // 4 Aralık 2026: Şanghay Uluslararası Çalışmalar Enstitüsü ve Tsinghua Üniversitesi Uluslararası Güvenlik ve Strateji Merkezi
+  { ad:"SIIS", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:siis.org.cn+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"CISS Tsinghua", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ciss.tsinghua.edu.cn+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CSIS Endonezya", ulke:"Endonezya", tur:"kurum", url:"https://www.csis.or.id/feed/", yedek:"https://news.google.com/rss/search?q=site:csis.or.id+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CEBRI", ulke:"Brezilya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:cebri.org+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
   { ad:"Instituto Igarapé", ulke:"Brezilya", tur:"kurum", url:"https://igarape.org.br/en/feed/", yedek:"https://news.google.com/rss/search?q=site:igarape.org.br+when:60d&hl=en-US&gl=US&ceid=US:en" },
@@ -247,7 +261,7 @@ const KAYNAKLAR = [
   { ad:"SIPRI", ulke:"İsveç", tur:"kurum", url:"https://news.google.com/rss/search?q=site:sipri.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"STEAR", ulke:"Belçika", tur:"kurum", url:"https://stearthinktank.com/feed/", yedek:"https://news.google.com/rss/search?q=site:stearthinktank.com+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"U4", ulke:"Norveç", tur:"kurum", url:"https://news.google.com/rss/search?q=site:u4.no+when:60d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"FUSADES", ulke:"El Salvador", tur:"kurum", url:"https://fusades.org/feed/", yedek:"https://news.google.com/rss/search?q=site:fusades.org+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
+  // 4 Aralık 2026: FUSADES çıkarıldı — sitesi beslemesi olmayan ve yazılarına tarih koymayan yeni bir sisteme geçti, Google Haberler de dizinlemiyor
   { ad:"CAPRI", ulke:"Jamaika", tur:"kurum", url:"https://capricaribbean.org/feed/", yedek:"https://news.google.com/rss/search?q=site:capricaribbean.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CEDICE Libertad", ulke:"Venezuela", tur:"kurum", url:"https://cedice.org.ve/feed/", yedek:"https://news.google.com/rss/search?q=site:cedice.org.ve+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
   { ad:"Espacio Público", ulke:"Şili", tur:"kurum", url:"https://espaciopublico.cl/feed/", yedek:"https://news.google.com/rss/search?q=site:espaciopublico.cl+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
@@ -262,7 +276,8 @@ const KAYNAKLAR = [
   { ad:"IPEA", ulke:"Brezilya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ipea.gov.br+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
   { ad:"IPE Perú", ulke:"Peru", tur:"kurum", url:"https://ipe.org.pe/feed/", yedek:"https://news.google.com/rss/search?q=site:ipe.org.pe+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
   { ad:"Plataforma CIPÓ", ulke:"Brezilya", tur:"kurum", url:"https://plataformacipo.org/feed/", yedek:"https://news.google.com/rss/search?q=site:plataformacipo.org+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
-  { ad:"REDES Perú", ulke:"Peru", tur:"kurum", url:"https://redesarrollo.pe/feed/", yedek:"https://news.google.com/rss/search?q=site:redesarrollo.pe+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
+  // 4 Aralık 2026: REDES'in araştırmaları sitede ayrı "publicacion" türünde; genel besleme yalnız yıllardır güncellenmeyen yazıları veriyordu
+  { ad:"REDES Perú", ulke:"Peru", tur:"kurum", url:"https://www.redesarrollo.pe/feed/?post_type=publicacion", yedek:"https://news.google.com/rss/search?q=site:redesarrollo.pe+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
   { ad:"SPDA", ulke:"Peru", tur:"kurum", url:"https://spda.org.pe/feed/", yedek:"https://news.google.com/rss/search?q=site:spda.org.pe+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
   { ad:"Al-Shabaka", ulke:"Filistin", tur:"kurum", url:"https://al-shabaka.org/feed/", yedek:"https://news.google.com/rss/search?q=site:al-shabaka.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Arab Reform Initiative", ulke:"Fransa", tur:"kurum", url:"https://arab-reform.net/feed/", yedek:"https://news.google.com/rss/search?q=site:arab-reform.net+when:60d&hl=en-US&gl=US&ceid=US:en" },
@@ -316,7 +331,7 @@ const KAYNAKLAR = [
   { ad:"The Paris Review", ulke:"ABD", tur:"kitap", url:"https://www.theparisreview.org/blog/feed/", yedek:"https://news.google.com/rss/search?q=site:theparisreview.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Publishers Weekly", ulke:"ABD", tur:"kitap", url:"https://www.publishersweekly.com/pw/feeds/recent/index.xml", yedek:"https://news.google.com/rss/search?q=site:publishersweekly.com+when:14d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Kirkus Reviews", ulke:"ABD", tur:"kitap", url:"https://news.google.com/rss/search?q=site:kirkusreviews.com+when:30d&hl=en-US&gl=US&ceid=US:en", kesfet:true },
-  { ad:"The Guardian Books", ulke:"İngiltere", tur:"kitap", url:"https://www.theguardian.com/books/rss" },
+  { ad:"The Guardian Books", ulke:"İngiltere", tur:"kitap", url:"https://www.theguardian.com/books/rss", yedek:"https://news.google.com/rss/search?q=site:theguardian.com/books+when:14d&hl=en-GB&gl=GB&ceid=GB:en" },   // 4 Aralık: 403'e karşı yedek
   { ad:"Words Without Borders", ulke:"ABD", tur:"kitap", url:"https://wordswithoutborders.org/feed/", yedek:"https://news.google.com/rss/search?q=site:wordswithoutborders.org+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Asymptote", ulke:"Uluslararası", tur:"kitap", url:"https://www.asymptotejournal.com/blog/feed/", yedek:"https://news.google.com/rss/search?q=site:asymptotejournal.com+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Literary Hub", ulke:"ABD", tur:"kitap", url:"https://lithub.com/feed/", yedek:"https://news.google.com/rss/search?q=site:lithub.com+when:14d&hl=en-US&gl=US&ceid=US:en" },

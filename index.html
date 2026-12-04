@@ -1778,7 +1778,7 @@ async function tefekkuruCek(){
   S.tefekkurYukleniyor = false;
   if(S.ekran==="tefekkur") cizTefekkur();
 }
-S.tefAcik = null; S.tefMetin = {}; S.tefCeviri = {}; S.tefCeviriAcik = false;
+S.tefAcik = null; S.tefMetin = {}; S.tefCeviri = {}; S.tefCeviriAcik = false; S.tefCeviriEksik = {}; S.tefCeviriSuruyor = null;
 /* Tefekkür yazıları da akıştaki kartlar gibi kaydedilir, çevrilir, paylaşılır.
    "Kaynak" düğmesi yok: kaynak biziz. Yazılar Türkçe olduğu için Türkçe okura çevir düğmesi gösterilmez. */
 function tefOge(x){
@@ -1811,16 +1811,60 @@ function tefKart(y, listede){
 function tefOkuDugmeleri(y){
   const k = kayitliMi(y.id);
   const cev = !tefCevrilebilir() ? ""
-    : `<button class="act" data-tefcevir="${kac(y.tef)}">${I.dil}<span>${t(S.tefCeviriAcik ? "orijinal" : "cevir")}</span></button>`;
+    : `<button class="act" data-tefcevir="${kac(y.tef)}">${I.dil}<span>${t(tefCeviriGorunuyor(y.tef) ? "orijinal"
+        : S.tefCeviriSuruyor === y.tef + "|" + S.ceviriDili ? "cevriliyor" : "cevir")}</span></button>`;
   return `<button class="act ${k?"on":""}" data-kay="${y.id}">${k?I.yerD:I.yer}<span>${t(k?"kayitli":"kaydet")}</span></button>`
     + cev + `<button class="act" data-pay="${y.id}">${I.pay}<span>${t("paylas")}</span></button>`;
 }
-/* Yazının tamamını okurun diline çevir: başlık, ara başlıklar, paragraflar, maddeler, mısralar satır satır; imzadaki ad olduğu gibi kalır */
+/* Yazının tamamını okurun diline çevir: başlık, ara başlıklar, paragraflar, maddeler, mısralar satır satır; imzadaki ad olduğu gibi kalır.
+   5 Aralık 2026: paragraflar tek tek değil, satır sonlarıyla birleştirilip en çok ~1.800 karakterlik paketler hâlinde gönderilir
+   (arayüz çevirisindeki yol). "Kavramların Hakikati" 121 ayrı istek yerine 11 istekle çevrilir: telefonda uzun sürmez, Google'ın
+   ücretsiz çeviri kapısı da bir anda gelen bu kadar isteği geri çevirmez. Geri dönen paket bir kez daha denenir; yine olmazsa o
+   paragraflar Türkçe kalır, çevirinin tamamı iptal olmaz, okur düğmeye yeniden basınca eksikler yeniden denenir. Satırları kayan
+   paket paragraf paragraf çevrilir. Çeviri sürerken okur yazıdan çıkar ya da dili değiştirirse çeviri saklanır ama gösterilmez. */
+const TEF_PAKET = 1800;
+const tefBekle = ms => new Promise(r => setTimeout(r, ms));
+function tefCeviriGorunuyor(yol){ return S.tefCeviriAcik && !!S.tefCeviri[yol + "|" + S.ceviriDili]; }
+async function tefKapi(metin, dil){
+  for(let deneme = 0; deneme < 2; deneme++){
+    try{
+      const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="
+        + encodeURIComponent(gKod(dil)) + "&dt=t&q=" + encodeURIComponent(metin));
+      if(!r.ok) throw new Error("çeviri " + r.status);
+      return await r.json();
+    }catch(e){ if(deneme === 0) await tefBekle(1200); }
+  }
+  return null;
+}
+// Bir paketin paragraflarını çevirir; çevirileri (çevrilemeyenin yerinde null) aynı sırayla döndürür
+async function tefPaketCevir(metinler, dil){
+  const j = await tefKapi(metinler.join("\n"), dil);
+  if(!j) return metinler.map(() => null);
+  if(metinler.length === 1){
+    const tum = (j[0]||[]).map(s => (s && s[0]) || "").join("").replace(/\s*\n\s*/g, " ").trim();
+    return [tum ? ceviriDuzelt(tum, metinler[0], dil) : null];
+  }
+  // Google çeviriyi bölüt bölüt döndürür; her bölütün aslı da yanında gelir. Aslı satır sonuyla bitince paragraf biter.
+  const satir = []; let tampon = "";
+  for(const s of (j[0]||[])){
+    if(!s) continue;
+    tampon += String(s[0]||"").replace(/\n/g, " ");
+    if(String(s[1]||"").endsWith("\n")){ satir.push(tampon.trim()); tampon = ""; }
+  }
+  if(tampon.trim()) satir.push(tampon.trim());
+  if(satir.length === metinler.length) return satir.map((s, i) => s ? ceviriDuzelt(s, metinler[i], dil) : null);
+  const sonuc = [];
+  for(const m of metinler) sonuc.push((await tefPaketCevir([m], dil))[0]);
+  return sonuc;
+}
 async function tefYaziyiCevir(yol){
-  if(S.tefCeviriAcik){ S.tefCeviriAcik = false; cizTefekkur(); return; }
-  const anahtar = yol + "|" + S.ceviriDili;
-  if(!S.tefCeviri[anahtar]){
+  if(tefCeviriGorunuyor(yol)){ S.tefCeviriAcik = false; cizTefekkur(); return; }
+  const dil = S.ceviriDili, anahtar = yol + "|" + dil;
+  if(!S.tefCeviri[anahtar] || S.tefCeviriEksik[anahtar]){
+    if(S.tefCeviriSuruyor === anahtar) return;                        // aynı çeviri zaten sürüyor
+    S.tefCeviriSuruyor = anahtar;
     document.querySelectorAll("[data-tefcevir] span").forEach(s => s.textContent = t("cevriliyor"));
+    let cevrilen = 0, eksik = 0;
     try{
       const kap = document.createElement("div"); kap.innerHTML = S.tefMetin[yol] || "";
       const isler = [];
@@ -1835,23 +1879,44 @@ async function tefYaziyiCevir(yol){
         }
         isler.push([el, el.textContent]);
       });
-      for(let i = 0; i < isler.length; i += 3){
-        const grup = isler.slice(i, i+3);
-        const sonuc = await Promise.all(grup.map(([, m]) => cevir(m)));
-        grup.forEach(([hedef, , sira], j) => {
-          if(hedef.satirlar){ hedef.sonuc[sira] = sonuc[j].metin; }
-          else hedef.textContent = sonuc[j].metin;
-        });
+      const metinler = isler.map(([, m]) => String(m || "").replace(/\s+/g, " ").trim());
+      const paketler = []; let paket = [], uzunluk = 0;
+      metinler.forEach((m, i) => {
+        if(!m) return;
+        if(paket.length && uzunluk + m.length + 1 > TEF_PAKET){ paketler.push(paket); paket = []; uzunluk = 0; }
+        paket.push(i); uzunluk += m.length + 1;
+      });
+      if(paket.length) paketler.push(paket);
+      const sonuclar = new Array(isler.length).fill(null);
+      for(let i = 0; i < paketler.length; i += 3){                     // aynı anda en çok üç paket
+        await Promise.all(paketler.slice(i, i + 3).map(async p => {
+          const cev = await tefPaketCevir(p.map(k => metinler[k]), dil);
+          p.forEach((k, j) => { sonuclar[k] = cev[j]; });
+        }));
       }
+      isler.forEach(([hedef, asil, sira], i) => {
+        const c = metinler[i] ? sonuclar[i] : null;
+        if(metinler[i]){ if(c) cevrilen++; else eksik++; }
+        if(hedef.satirlar) hedef.sonuc[sira] = c || asil;
+        else if(c) hedef.textContent = c;
+      });
       isler.forEach(([hedef]) => { if(hedef.satirlar && !hedef.yazildi){ hedef.yazildi = true;
         hedef.el.innerHTML = hedef.sonuc.map(s => kac(s || "")).join("<br>"); } });
-      S.tefCeviri[anahtar] = kap.innerHTML;
-    }catch(e){
-      document.querySelectorAll("[data-tefcevir] span").forEach(s => s.textContent = t("ceviri_kapali"));
-      ceviriUyarisi(null);
+      if(cevrilen){
+        S.tefCeviri[anahtar] = kap.innerHTML;
+        if(eksik) S.tefCeviriEksik[anahtar] = true; else delete S.tefCeviriEksik[anahtar];
+      }
+    }catch(e){ cevrilen = 0; }
+    finally{ if(S.tefCeviriSuruyor === anahtar) S.tefCeviriSuruyor = null; }
+    if(!cevrilen){
+      if(S.tefAcik === yol && S.ceviriDili === dil){
+        document.querySelectorAll("[data-tefcevir] span").forEach(s => s.textContent = t("ceviri_kapali"));
+        ceviriUyarisi(null);
+      }
       return;
     }
   }
+  if(S.tefAcik !== yol || S.ceviriDili !== dil){ if(S.tefAcik === yol) cizTefekkur(); return; }
   S.tefCeviriAcik = true; cizTefekkur();
 }
 async function tefAc(yol, gecmiseYaz = true){
@@ -2026,7 +2091,7 @@ const altBaglantilar = () => "";   // Hakkında · İletişim · Gizlilik artık
 function cizTefekkur(){
   if(S.tefAcik){
     const metin = S.tefMetin[S.tefAcik];
-    const cevrilmis = S.tefCeviriAcik ? S.tefCeviri[S.tefAcik + "|" + S.ceviriDili] : null;
+    const cevrilmis = tefCeviriGorunuyor(S.tefAcik) ? S.tefCeviri[S.tefAcik + "|" + S.ceviriDili] : null;
     $("#count").textContent = "";
     $("#tefekkur").innerHTML = `<div class="tef-oku"><button class="tef-geri" type="button" data-tefgeri="1">← ${t("nav_tefekkur")}</button><div class="tef-metin">${
       metin === undefined ? `<div class="state"><p>${t("yukleniyor")}</p></div>`

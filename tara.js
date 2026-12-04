@@ -184,8 +184,8 @@ const KAYNAKLAR = [
   { ad:"East Asia Institute", ulke:"Güney Kore", tur:"kurum", url:"https://news.google.com/rss/search?q=site:eai.or.kr+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CCG", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ccg.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CIIS", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ciis.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en" },
-  // 4 Aralık 2026: Şanghay Uluslararası Çalışmalar Enstitüsü ve Tsinghua Üniversitesi Uluslararası Güvenlik ve Strateji Merkezi
-  { ad:"SIIS", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:siis.org.cn+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  // 4 Aralık 2026: Tsinghua Üniversitesi Uluslararası Güvenlik ve Strateji Merkezi. (Aynı gün eklenen SIIS çıkarıldı: sitesinin beslemesi
+  // yok, Google Haberler de dizinlemiyor; ilk taramada 0 yazı geldi.)
   { ad:"CISS Tsinghua", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ciss.tsinghua.edu.cn+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CSIS Endonezya", ulke:"Endonezya", tur:"kurum", url:"https://www.csis.or.id/feed/", yedek:"https://news.google.com/rss/search?q=site:csis.or.id+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CEBRI", ulke:"Brezilya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:cebri.org+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
@@ -1165,6 +1165,73 @@ async function gorselleriBuyut(sonuc) {
    ara sıra yaşanan bir bağlantı hatası yüzünden binlerce sayfa gidip gelmesin diye. */
 let DONUSTURME = false;
 const DONUSTURME_AYAR = "width=1200,height=630,fit=cover,gravity=auto,quality=80,format=jpeg";
+
+/* ---------- Mühür (4 Aralık 2026) ----------
+   Fotoğraflı yazının paylaşım görseli: en üstte Türkan'ın lacivert bandı (amblem, "Türkan İdrak Tefekkür", slogan, sağda kaynağın
+   adı), altında üç renkli ince çizgi, onun altında yazının fotoğrafı. Bant fotoğrafın üstüne binmez: fotoğraf 1200×476'ya
+   kırpılır, üstüne 154 piksellik lacivert pay eklenir, bant (paylas-bant.png) o paya çizilir. Hepsini Cloudflare'in görsel
+   dönüştürmesi yapar; dosya üretilmez, depo büyümez.
+   Yeni bir özellik olduğu için tarayıcı her taramada gerçek bir deneme yapar: Türkan'ın kendi deneme görseli (paylas-deneme.png,
+   düz gri) bu ayarlarla dönüştürülür, çıkan PNG'nin ölçüsü 1200×630 mı, bandın lacivert zemini, üç renkli çizgi ve gri fotoğraf
+   doğru yerde mi diye piksel piksel bakılır. Tutmazsa paylaşım görseli bugünkü gibi kalır; bozuk ya da yanlış görsel çıkmaz. */
+let MUHUR = false, MUHUR_YAZI = false;
+const MUHUR_BOYA = "rgb(191,208,228)";
+function muhurAyar(yazi, bicim) {
+  const katman = "(url=/paylas-bant.png,top=0,left=0)" +
+    (yazi ? `,(text='${yazi}',font=(url=/paylas-yazi.otf),size=17,color=${MUHUR_BOYA},right=42,top=104)` : "");
+  return "width=1200,height=476,fit=cover,gravity=auto,border=(color=%230A1628,top=154,right=0,bottom=0,left=0)," +
+    `draw=(${katman}),quality=82,format=${bicim || "jpeg"}`;
+}
+// Kaynağın adı bandın sağına büyük harfle yazılır; yalnız Latin, Yunan ve Kiril harfli, kısa adlarda (yazı tipi diğer alfabeleri
+// taşımıyor, tırnak, virgül ve parantez de Cloudflare'in ayar dizisini bozar). Uymayan adda bant yine çıkar, yalnız ad yazılmaz.
+function muhurYazisi(ad) {
+  ad = String(ad || "").replace(/\s+/g, " ").trim();
+  if (!ad || ad.length > 34 || !/^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}0-9 .&-]+$/u.test(ad)) return "";
+  return encodeURIComponent(ad.toLocaleUpperCase(/[çğıöşüÇĞİÖŞÜ]/.test(ad) ? "tr" : "en"));
+}
+// Cloudflare'in döndürdüğü PNG'den tek piksel okur (8 bit, RGB ya da RGBA, iç içe geçmesiz)
+function pngPiksel(buf, px, py) {
+  if (buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47) return null;
+  let i = 8, w = 0, h = 0, derinlik = 0, tip = 0, gecmeli = 0; const idat = [];
+  while (i + 8 <= buf.length) {
+    const uz = buf.readUInt32BE(i), ad = buf.toString("latin1", i + 4, i + 8), v = buf.subarray(i + 8, i + 8 + uz);
+    if (ad === "IHDR") { w = v.readUInt32BE(0); h = v.readUInt32BE(4); derinlik = v[8]; tip = v[9]; gecmeli = v[12]; }
+    else if (ad === "IDAT") idat.push(v);
+    else if (ad === "IEND") break;
+    i += 12 + uz;
+  }
+  if (derinlik !== 8 || (tip !== 2 && tip !== 6) || gecmeli || px >= w || py >= h) return { w, h, renk: null };
+  const bpp = tip === 6 ? 4 : 3, satir = w * bpp, ham = require("zlib").inflateSync(Buffer.concat(idat));
+  let onceki = Buffer.alloc(satir), su = Buffer.alloc(satir);
+  for (let y = 0; y <= py; y++) {
+    const f = ham[y * (satir + 1)], s = ham.subarray(y * (satir + 1) + 1, (y + 1) * (satir + 1));
+    for (let x = 0; x < satir; x++) {
+      const a = x >= bpp ? su[x - bpp] : 0, b = onceki[x], c = x >= bpp ? onceki[x - bpp] : 0;
+      let p = s[x];
+      if (f === 1) p += a; else if (f === 2) p += b; else if (f === 3) p += (a + b) >> 1;
+      else if (f === 4) { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); p += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      su[x] = p & 255;
+    }
+    [onceki, su] = [su, onceki];
+  }
+  const o = px * bpp;
+  return { w, h, renk: [onceki[o], onceki[o + 1], onceki[o + 2]] };
+}
+async function muhurDene(yazi) {
+  try {
+    const r = await fetch(TABAN + "cdn-cgi/image/" + muhurAyar(yazi, "png") + "/" + TABAN + "paylas-deneme.png",
+      { redirect: "follow", signal: AbortSignal.timeout(15000), headers: { "user-agent": TARAYICI } });
+    if (!r.ok || !/^image\/png/i.test(r.headers.get("content-type") || "")) return false;
+    const b = Buffer.from(await r.arrayBuffer());
+    const zemin = pngPiksel(b, 1180, 8), cizgi = pngPiksel(b, 600, 152), foto = pngPiksel(b, 600, 400);
+    if (!zemin || zemin.w !== 1200 || zemin.h !== 630 || !zemin.renk || !cizgi.renk || !foto.renk) return false;
+    const [zr, zg, zb] = zemin.renk, [cr, cg, cb] = cizgi.renk, [fr, fg, fb] = foto.renk;
+    const lacivert = zb > zr + 12 && zr < 70 && zg < 80 && zb < 120;                // bandın zemini
+    const turkuaz = cg > 140 && cb > 140 && cr < 140;                                  // üç renkli çizginin ortası
+    const gri = Math.abs(fr - 128) < 24 && Math.abs(fg - 128) < 24 && Math.abs(fb - 128) < 24;   // deneme fotoğrafı
+    return lacivert && turkuaz && gri;
+  } catch (e) { return false; }
+}
 async function donusturmeDurumu() {
   if (!/^https:\/\/(www\.)?turkanidrak\.com\//.test(TABAN)) return false;
   let onceki = false;
@@ -1180,10 +1247,23 @@ async function donusturmeDurumu() {
     try { fs.writeFileSync("paylasim-gorsel.json", JSON.stringify({ acik: true, tarih: new Date().toISOString() }, null, 1) + "\n"); } catch (e) {}
   }
   console.log(`Paylaşım görseli dönüştürme: ${calisti ? "çalışıyor" : "denemede yanıt yok"}${onceki ? " (daha önce açık bulunmuştu)" : ""}`);
+  // Mühür: dönüştürme açıksa bant da denenir; bir kez doğru çalıştığı görülünce açık kabul edilir (dönüştürmenin kendisi gibi)
+  if (calisti || onceki) {
+    let kayit = {};
+    try { kayit = JSON.parse(fs.readFileSync("paylasim-gorsel.json", "utf8")) || {}; } catch (e) {}
+    const bant = await muhurDene(""), yazili = bant ? await muhurDene(muhurYazisi("Test Kaynak")) : false;
+    MUHUR = bant || kayit.muhur === true;
+    MUHUR_YAZI = yazili || (MUHUR && kayit.muhurYazi === true);
+    if ((bant && kayit.muhur !== true) || (yazili && kayit.muhurYazi !== true)) {
+      try { fs.writeFileSync("paylasim-gorsel.json", JSON.stringify({ ...kayit, acik: true, muhur: MUHUR, muhurYazi: MUHUR_YAZI, muhurTarih: new Date().toISOString() }, null, 1) + "\n"); } catch (e) {}
+    }
+    console.log(`Mühür (paylaşım görselinde Türkan bandı): ${bant ? "çalışıyor" : "denemede tutmadı"}${bant ? (yazili ? ", kaynak adıyla" : ", kaynak adı yazılamadı") : ""}${!bant && MUHUR ? " (daha önce çalışmıştı)" : ""}`);
+  }
   return calisti || onceki;
 }
-function paylasimGorseli(u) {
+function paylasimGorseli(u, kaynak) {
   if (!DONUSTURME || !/^https?:\/\//.test(u || "")) return u;
+  if (MUHUR) return TABAN + "cdn-cgi/image/" + muhurAyar(MUHUR_YAZI ? muhurYazisi(kaynak) : "") + "/" + u;
   return TABAN + "cdn-cgi/image/" + DONUSTURME_AYAR + "/" + u;
 }
 
@@ -1195,7 +1275,7 @@ function paylasimSayfasi(y, bilgi) {
   const ozetKisa = ozet ? kisalt(ozet, 180) : "";
   const aciklama = kirp(y.kaynak + " · " + AD + (ozetKisa && !/^[\s.…]*$/.test(ozetKisa) ? " — " + ozetKisa : ""), 300);
   const ozgunResim = /^https?:\/\//.test(y.gorsel || "") ? y.gorsel : "";
-  const resim = ozgunResim ? paylasimGorseli(ozgunResim) : "";
+  const resim = ozgunResim ? paylasimGorseli(ozgunResim, y.kaynak) : "";
   const olculu = !resim || resim !== ozgunResim;      // paylas2.jpg ve dönüştürülmüş görsel 1200×630
   // Yazi akistan dustugunde de uygulamanin gosterebilmesi icin kisa kopya
   const kopya = { id: y.id, pay: y.pay, kaynak: y.kaynak, baslik: y.baslik, ozet: ozet, yazar: y.yazar || "",

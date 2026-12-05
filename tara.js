@@ -158,12 +158,13 @@ const KAYNAKLAR = [
   { ad:"Yonhap", ulke:"Güney Kore", nitelik:"kamu", tur:"ajans", url:"https://en.yna.co.kr/RSS/news.xml", yedek:"https://news.google.com/rss/search?q=site:en.yna.co.kr+when:120d&hl=en-US&gl=US&ceid=US:en" },
   // 4 Aralık 2026: Çin'in ağırlığı — dünya ekonomisinin altıda biri, nüfusun yüzde 17'si, düşünce kuruluşlarında ikinci ülke; Türkan'da
   // hiç Çin ajansı yoktu. Xinhua, Global Times ve China Daily'nin kendi beslemesi yok: Google Haberler'den, kendi beslemesi
-  // çıkarsa tarayıcı kendiliğinden ona geçer. CGTN'in kendi beslemesi var. The Paper (澎湃) Çince, özgün dilinde gelir.
+  // çıkarsa tarayıcı kendiliğinden ona geçer. CGTN'in kendi beslemesi var.
+  // 5 Aralık 2026: The Paper (澎湃) çıkarıldı. Günde 130'u aşkın yazısının çoğu Çin'in yerel haberleriydi (il il hava durumu,
+  // trafik kazaları, sağlık tavsiyeleri, dizi reyting listeleri); akışı kirletiyordu. Çin'i öbür beş ajans karşılıyor.
   { ad:"Xinhua", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:english.news.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
   { ad:"CGTN", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://www.cgtn.com/subscribe/rss/section/world.xml", yedek:"https://news.google.com/rss/search?q=site:cgtn.com+when:7d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Global Times", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:globaltimes.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
   { ad:"China Daily", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:chinadaily.com.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
-  { ad:"The Paper (澎湃)", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:thepaper.cn+when:3d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans", coz:true },
   { ad:"Kyiv Independent", ulke:"Ukrayna", tur:"ajans", url:"https://kyivindependent.com/news-archive/rss/", yedek:"https://news.google.com/rss/search?q=site:kyivindependent.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"The Young Turks", ulke:"ABD", tur:"ajans", url:"https://www.youtube.com/feeds/videos.xml?channel_id=UC1yBKRuGpC1tSM73A0ZjYjQ" },   // Cenk Uygur; yazılı yayını ve açık beslemesi yok, YouTube kanalının kendi beslemesi
   { ad:"Politico Europe", ulke:"Belçika", tur:"ajans", url:"https://www.politico.eu/feed/", yedek:"https://news.google.com/rss/search?q=site:politico.eu+when:120d&hl=en-US&gl=US&ceid=US:en" },
@@ -405,6 +406,7 @@ const ARSIV_SINIRI = 70;
 const AJANS_ARSIV_SAAT = 72, AJANS_ARSIV_TAVAN = 150;
 function arsivKes(liste, tur) {
   if (tur !== "ajans") return liste.slice(0, ARSIV_SINIRI);
+  liste = ajansSeyrelt(liste);                                   // günde en çok 30 yazı (yukarıda, "Ajans gürültüsü")
   const z = y => { const d = tarihOku(y.tarih); return d ? d.getTime() : 0; };
   const sirali = liste.map((y, i) => [z(y), i, y]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
   const sinir = Date.now() - AJANS_ARSIV_SAAT * 3600e3;
@@ -597,6 +599,103 @@ function ajansElenir(blok, link, baslik) {
   return kat.some(c => AJANS_KATEGORI.test(c.trim()));
 }
 
+/* ---------- Ajans gürültüsü (5 Aralık 2026) ----------
+   Kurucunun isteği: haber ajanslarından akışa umursanmayacak yerel ve gündelik haber girmesin. Akışın son 24 saatindeki
+   2.509 yazının 1.982'si ajanslardandı; düşünce kuruluşlarının 187 yazısı bu selin altında kalıyordu. Yalnız "ajans"
+   türüne uygulanır; düşünce kuruluşu, dergi ve kültür-sanat kaynaklarına dokunmaz. Dört eleme:
+   1. Spor: bağlantının yolu (Google Haberler bağlantısı çözüldükten sonra da bakılır) ve başlıktaki lig, turnuva, kulüp adları.
+   2. Türkiye kaynaklarında tüketici ve gündelik haber: altın fiyatları, araç kampanyaları, akaryakıt indirimi, hava durumu,
+      maaş ödemeleri, sağlık önerileri, borsa açılışı; ilin adıyla başlayan kaza, yangın, kavga haberleri (on ve daha çok
+      can kaybı olan, terör ve deprem haberleri kalır).
+   3. Yazı olmayan kayıtlar: Euronews'un etiket ve yazar sayfaları ("Page 35 Qatar | Euronews"), The Guardian'ın bölüm sayfaları
+      ("Religion", "Gaza + Israel"), başlık yerine bölüm adı gelen kayıtlar ("Omni sports", "International"), canlı yayın
+      özetleri ve günlük haber bültenleri.
+   4. Günlük sınır: bir ajanstan son 24 saatte en çok 30 yazı. 30'u geçmeyen ajanslara dokunulmaz. Geçerse boş yer kadar yazı
+      seçilir: her seferinde akıştakilere zamanca en uzak olan, eşitlikte en yenisi. İlk taramada 30 yazı güne eşit yayılır,
+      sonra her boşalan yere en yeni haber girer. Akışa giren yazı "sy" ile işaretlenir, sonraki taramalar onu yerinden etmez;
+      okurun gördüğü yazı kaybolmaz. Sınıra takılan eski yazı (24 saati geçmiş, işaretsiz) arşive alınmaz. */
+const SINIR_ON = "(?<![\\p{L}\\p{N}])", SINIR_SON = "(?![\\p{L}\\p{N}])";
+const kalip = s => new RegExp(SINIR_ON + "(?:" + s + ")" + SINIR_SON, "iu");
+const SPOR_BASLIK = kalip([
+  "AFCON", "Premier League", "La ?Liga", "Serie A", "Bundesliga", "Ligue 1", "Champions League", "Europa League",
+  "Conference League", "World Cup qualif\\p{L}*", "Ballon d'Or", "Player of the Month", "Grand Prix", "Formula (?:1|One)",
+  "NBA(?:['’]\\p{L}+|:)", "NFL", "MLB", "NHL", "IPL", "Wimbledon", "Roland[- ]Garros", "hat-?trick", "soccer", "footballers?",
+  "goalkeepers?", "midfielders?", "EuroLeague", "Süper Lig\\p{L}*", "futbolcu\\p{L}*", "teknik direktör\\p{L}*",
+  "milli takım\\p{L}*", "basketbol\\p{L}*", "voleybol\\p{L}*", "derbi\\p{L}*", "maç(?:ta|ı|ın|tan|a|lar\\p{L}*)?", "gollü",
+  "Trabzonspor\\p{L}*", "Rizespor\\p{L}*", "Samsunspor\\p{L}*", "Konyaspor\\p{L}*", "Antalyaspor\\p{L}*", "Alanyaspor\\p{L}*",
+  "Sivasspor\\p{L}*", "Kayserispor\\p{L}*", "Eyüpspor\\p{L}*", "Kocaelispor\\p{L}*", "Gaziantep FK", "Bodrum FK"
+].join("|"));
+// Üç büyük kulübün adı semt ve okul adı da olduğu için ancak yanında spor sözcüğü varsa
+const BUYUK_KULUP = kalip("Galatasaray\\p{L}*|Fenerbahçe\\p{L}*|Beşiktaş\\p{L}*");
+const SPOR_BAGLAM = kalip("maç\\p{L}*|gol\\p{L}*|lig\\p{L}*|derbi\\p{L}*|teknik direktör\\p{L}*|futbolcu\\p{L}*|transfer\\p{L}*|yıldız\\p{L}*|" +
+  "taraftar\\p{L}*|hakem\\p{L}*|penaltı\\p{L}*|kupa\\p{L}*|şampiyon\\p{L}*|puan\\p{L}*|sezon\\p{L}*|kadro\\p{L}*|forvet\\p{L}*|" +
+  "kaleci\\p{L}*|antrenman\\p{L}*|stad\\p{L}*");
+const GUNDELIK = kalip([
+  "güncel altın fiyat\\p{L}*", "altın fiyatları", "gram altın", "çeyrek altın", "akaryakıt fiyat\\p{L}*",
+  "(?:benzin|motorin)\\p{L}* (?:zam|indirim)\\p{L}*", "motorinde .{0,30}indirim\\p{L}*", "sıfır araç", "kampanyası açıklandı",
+  "(?:indirim|kredi kartı|bayram) kampanya\\p{L}*", "burç yorum\\p{L}*", "hava durumu", "meteoroloji\\p{L}*",
+  "kuvvetli (?:sağanak|yağış|rüzgar|kar)\\p{L}*", "hesaplara yatırıl\\p{L}*",
+  "KPSS", "şans topu", "sayısal loto", "milli piyango", "nöbetçi eczane\\p{L}*", "uzmanlar (?:sıraladı|uyardı|açıkladı)",
+  "(?:sağlığa|vücuda) faydaları", "faydaları nelerdir", "tarif(?:i|leri)", "nasıl yapılır", "günde \\d+ (?:adım|basamak|bardak|dakika)", "borsa güne"
+].join("|"));
+const ILLER = "Adana|Adıyaman|Afyonkarahisar|Afyon|Ağrı|Aksaray|Amasya|Ankara|Antalya|Ardahan|Artvin|Aydın|Balıkesir|Bartın|Batman|" +
+  "Bayburt|Bilecik|Bingöl|Bitlis|Bolu|Burdur|Bursa|Çanakkale|Çankırı|Çorum|Denizli|Diyarbakır|Düzce|Edirne|Elazığ|Erzincan|Erzurum|" +
+  "Eskişehir|Gaziantep|Giresun|Gümüşhane|Hakkari|Hatay|Iğdır|Isparta|İstanbul|İzmir|Kahramanmaraş|Maraş|Karabük|Karaman|Kars|" +
+  "Kastamonu|Kayseri|Kırıkkale|Kırklareli|Kırşehir|Kilis|Kocaeli|İzmit|Konya|Kütahya|Malatya|Manisa|Mardin|Mersin|Muğla|Muş|" +
+  "Nevşehir|Niğde|Ordu|Osmaniye|Rize|Sakarya|Adapazarı|Samsun|Siirt|Sinop|Sivas|Şanlıurfa|Urfa|Şırnak|Tekirdağ|Tokat|Trabzon|" +
+  "Tunceli|Uşak|Van|Yalova|Yozgat|Zonguldak";
+const YEREL_OLAY_BAS = new RegExp("^(?:" + ILLER + ")['’](?:da|de|ta|te)" + SINIR_SON, "u");
+const YEREL_OLAY = kalip("kaza\\p{L}*|patlama\\p{L}*|patladı|yangın\\p{L}*|kavga\\p{L}*|bıçak\\p{L}*|silahlı|cinayet\\p{L}*|ceset\\p{L}*|" +
+  "cesedi|boğuldu|düştü|devrildi|çarpıştı|çöktü|öldü|öldürüldü|yaralandı|hayatını kaybetti|yaşamını yitirdi|can aldı|göçük\\p{L}*");
+const AGIR_OLAY = /(?:\d{2,}\s*(?:kişi|ölü|yaralı|can))|terör|bombalı|deprem/iu;
+// gözaltında ölüm, iş cinayeti, kamu görevlisinin karıştığı olay yerel kaza sayılmaz
+const HESAP_SORULUR = /gözaltı|cezaevi|tutuklu|polis|jandarma|asker|gazeteci|belediye|vali|bakan|milletvekili|iş cinayet|işçi/iu;
+const BOLUM_ADI = /^(?:International|Africa|World|Egypt|Business|Opinion|Sports?|Omni sports|Arts (?:&|and) Culture|Life (?:&|and) Style|Politics|Religion|Race|Americas|Asia|Europe|Middle East|Gaza|Ukraine|Science|Health|Technology|Environment|Culture|Economy|Videos?|Soundbites|Photos?|Multimedia|Main news|Главные новости|African Media Digest(?:\s*-\s*[\p{L} ]+)?)$/iu;
+const BULTEN = /^(?:(?:morning|afternoon|evening|midday|night) recap|xinhua (?:world news summary|china news advisory)\b.*|video\.\s*latest news bulletin\b.*)$/i;
+const YAZI_DISI = /^(?:page|sayfa)\s+\d+\b|\|\s*euronews\s*$/i;
+const UZAKDOGU = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+function ajansGurultusu(y, k) {
+  if (!k || k.tur !== "ajans") return false;
+  const b = String(y.baslik || "").trim(), duz = b.replace(/^[\s\/|\-–—:·•]+/, "").trim();
+  let u = null; try { u = new URL(y.link); } catch (e) {}
+  const gn = !!u && /(^|\.)news\.google\.com$/.test(u.hostname);
+  // spor ve magazin: çözülmüş bağlantının yolu
+  if (u && !gn && AJANS_YOL.test(u.pathname)) return true;
+  // spor: başlık
+  if (SPOR_BASLIK.test(b) || (BUYUK_KULUP.test(b) && SPOR_BAGLAM.test(b))) return true;
+  // yazı olmayan kayıtlar
+  if (!duz || YAZI_DISI.test(b) || BOLUM_ADI.test(duz) || BULTEN.test(duz)) return true;
+  if (u && /(^|\.)theguardian\.com$/.test(u.hostname) && !/\/\d{4}\/[a-z]{3}\/\d{2}\//.test(u.pathname)) return true;   // bölüm sayfası
+  if (/^[^+]{2,40}\s\+\s[^+]{2,40}$/.test(duz) && /guardian/i.test(k.ad)) return true;                                   // "Gaza + Israel"
+  if (gn && !y.ozet && !UZAKDOGU.test(duz) && duz.split(/\s+/).length === 1 && !/\d/.test(duz)) return true;             // "Gaza", "Religion"
+  // Türkiye kaynaklarında gündelik ve yerel haber
+  if (k.ulke === "Türkiye") {
+    if (GUNDELIK.test(b)) return true;
+    if (YEREL_OLAY_BAS.test(b) && YEREL_OLAY.test(b) && !AGIR_OLAY.test(b) && !HESAP_SORULUR.test(b)) return true;
+  }
+  return false;
+}
+const AJANS_GUNLUK = 30;
+function ajansSeyrelt(liste) {
+  const z = y => { const d = tarihOku(y.tarih); return d ? d.getTime() : null; };
+  const simdi = Date.now(), gun = 86400e3;
+  const pencere = liste.filter(y => { const t = z(y); return t !== null && simdi - t < gun; });
+  if (pencere.length <= AJANS_GUNLUK) { for (const y of liste) if (z(y) !== null) y.sy = 1; return liste; }
+  const secilen = pencere.filter(y => y.sy).map(z);
+  const adaylar = pencere.filter(y => !y.sy);
+  let bos = AJANS_GUNLUK - secilen.length;
+  while (bos > 0 && adaylar.length) {
+    let en = -1, enUzak = -1, enYeni = -1;
+    adaylar.forEach((y, i) => {
+      const t = z(y), uzak = secilen.length ? Math.min(...secilen.map(x => Math.abs(x - t))) : Infinity;
+      if (uzak > enUzak || (uzak === enUzak && t > enYeni)) { en = i; enUzak = uzak; enYeni = t; }
+    });
+    const [y] = adaylar.splice(en, 1);
+    y.sy = 1; secilen.push(z(y)); bos--;
+  }
+  return liste.filter(y => y.sy || z(y) === null);
+}
+
 function gorselBul(b) {
   const aday = [
     /<media:content[^>]+url=["']([^"']+)["']/i,
@@ -672,7 +771,7 @@ function ayikla(xml, kaynakAd) {
       yazar,
       gorsel: gorselBul(b),
       link,
-      tarih: temiz(etiket(b, "pubDate") || etiket(b, "published") || etiket(b, "updated"))
+      tarih: temiz(etiket(b, "pubDate") || etiket(b, "published") || etiket(b, "updated") || etiket(b, "dc:date"))
     };
   }).filter(Boolean).filter(y => {
     if (!y.baslik) return false;
@@ -1836,6 +1935,7 @@ function ingilizceBaslik(b) {
         if (gnMi(y.link) && e.link && !gnMi(e.link)) y.link = e.link;
         if (e.czd) y.czd = e.czd;
         if (e.pay && !y.pay) y.pay = e.pay;
+        if (e.sy) y.sy = 1;
         if (e.ara !== undefined && e.baslik === y.baslik) y.ara = e.ara;
       }
 
@@ -1876,7 +1976,7 @@ function ingilizceBaslik(b) {
       if (k.saatDuzelt) for (const y of birlesik) if (!y.sd) saatiDuzelt(y, k.saatDuzelt);
       for (const y of birlesik) { sayiBasligi(y); ahramKuyrugu(y, k.ad); if (!y.pay) y.pay = payKodu(y); if (!y.yazar) { const a = onEkYazar(y.ozet); if (a) y.yazar = a; } y.ozet = ozetDuzelt(y.ozet, y.baslik, y.yazar); }
       const gorulen = new Set();
-      const tekil = birlesik.filter(y => (gorulen.has(y.pay) ? false : (gorulen.add(y.pay), true)));
+      const tekil = birlesik.filter(y => (gorulen.has(y.pay) ? false : (gorulen.add(y.pay), true)) && !ajansGurultusu(y, k));
       birlesik.length = 0; birlesik.push(...tekil);
 
       sonuc.kaynaklar[k.ad] = Object.assign({
@@ -1889,7 +1989,7 @@ function ingilizceBaslik(b) {
       for (const y of eskiKayit.yazilar) { sayiBasligi(y); ahramKuyrugu(y, k.ad); if (!y.pay) y.pay = payKodu(y); if (!y.yazar) { const a = onEkYazar(y.ozet); if (a) y.yazar = a; } y.ozet = ozetDuzelt(y.ozet, y.baslik, y.yazar); }
       const gorulen = new Set();
       sonuc.kaynaklar[k.ad] = Object.assign({
-        yazilar: ortakOzetleriAyikla(profilKumesiniAyikla(eskiKayit.yazilar, k.ad).filter(y => !copMu(y, k.ad) && (gorulen.has(y.pay) ? false : (gorulen.add(y.pay), true)))),
+        yazilar: ortakOzetleriAyikla(profilKumesiniAyikla(eskiKayit.yazilar, k.ad).filter(y => !copMu(y, k.ad) && !ajansGurultusu(y, k) && (gorulen.has(y.pay) ? false : (gorulen.add(y.pay), true)))),
         tarandi: eskiKayit.tarandi || null,
         durum: (BESLEME_DURUMU[k.ad] = { yol: "yok", asil: k.url, hata: e.message }, "hata: " + e.message)
       }, eskiKayit.dil ? { dil: eskiKayit.dil } : {}, kimlikBilgisi);
@@ -1942,6 +2042,17 @@ function ingilizceBaslik(b) {
     }
   }
   console.log(`Google Haberler baglantisi: ${cozuldu} cozuldu (${gorselli} gorsel), ${gnCozulen} denendi, ${bekleyen.length - cozuldu} kaldi`);
+
+  // Ajans gürültüsü: çözülen bağlantının yolu da görüldükten sonra son eleme
+  let gurultu = 0;
+  for (const k of KAYNAKLAR) {
+    const kayit = sonuc.kaynaklar[k.ad];
+    if (k.tur !== "ajans" || !kayit) continue;
+    const once = kayit.yazilar.length;
+    kayit.yazilar = kayit.yazilar.filter(y => !ajansGurultusu(y, k));
+    gurultu += once - kayit.yazilar.length;
+  }
+  console.log(`Ajans gürültüsü: ${gurultu} yazı çözülen adresine göre ayıklandı`);
 
   try { await gorselleriBuyut(sonuc); } catch (e) { console.log("Görsel büyütme atlandı: " + e.message); }
 

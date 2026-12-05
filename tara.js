@@ -1278,10 +1278,17 @@ const DONUSTURME_AYAR = "width=1200,height=630,fit=cover,gravity=auto,quality=80
    tutar, bantlı görsel ~25 KB. Cloudflare bir hata bildirirse (cf-resized başlığında err=) deneme tutmamış sayılır.
    (4 Aralık'taki ilk iki deneme piksel okumak için PNG istiyordu ve ikisi de tutmadı; Cloudflare'in belgelerinde PNG çıkış
    biçimleri arasında yok. Bu deneme sayfaların kullandığı JPEG'in kendisine bakar.)
-   Tutmazsa paylaşım görseli bugünkü gibi kalır; bozuk ya da yanlış görsel çıkmaz. */
+   Tutmazsa paylaşım görseli bugünkü gibi kalır; bozuk ya da yanlış görsel çıkmaz.
+   Kırpma (5 Aralık 2026): fotoğraf ilk günlerde "en dikkat çekici yere" göre kırpılıyordu (gravity=auto). Warren Buffett'ın
+   vefatından sonra paylaşılan WSJ yazısında algoritma turuncu kravatı seçti, yüz kadrajın dışında kaldı. Artık fotoğraf yüze
+   göre kırpılır (gravity=face; Cloudflare'de Ağustos 2025'ten beri herkese açık), yüz kadrajın ortasına gelir. Yüz bulunmayan
+   fotoğrafta da çalıştığı yüzsüz deneme görseliyle her taramada denenir. Tutmazsa fotoğrafın üstten üçte birine göre kırpılır
+   (çoğu haber fotoğrafında yüzler orada), o da tutmazsa eskisi gibi. Bir kez tutan yol paylasim-gorsel.json'a yazılır. */
 let MUHUR = false;
-function muhurAyar() {
-  return "width=1200,height=476,fit=cover,gravity=auto,border=(color=%230A1628,top=154,right=0,bottom=0,left=0)," +
+let KIRPMA = "auto";
+const KIRPMA_SIRASI = ["face", "(x=0.5,y=0.33)"];          // önce yüz, sonra üstten üçte bir
+function muhurAyar(kirpma = KIRPMA) {
+  return "width=1200,height=476,fit=cover,gravity=" + kirpma + ",border=(color=%230A1628,top=154,right=0,bottom=0,left=0)," +
     "draw=((url=/paylas-bant.png,top=0,left=0)),quality=82,format=jpeg";
 }
 // JPEG'in ölçüsünü başlığından okur (SOF bölümü; düz ve aşamalı JPEG)
@@ -1299,9 +1306,9 @@ function jpegOlcu(b) {
   }
   return null;
 }
-async function muhurDene() {
+async function muhurDene(kirpma = KIRPMA) {
   try {
-    const r = await fetch(TABAN + "cdn-cgi/image/" + muhurAyar() + "/" + TABAN + "paylas-deneme.png",
+    const r = await fetch(TABAN + "cdn-cgi/image/" + muhurAyar(kirpma) + "/" + TABAN + "paylas-deneme.png",
       { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "user-agent": TARAYICI } });
     if (!r.ok || !/^image\/jpe?g/i.test(r.headers.get("content-type") || "")) return false;
     if (/err=/i.test(r.headers.get("cf-resized") || "")) return false;
@@ -1329,12 +1336,19 @@ async function donusturmeDurumu() {
   if (calisti || onceki) {
     let kayit = {};
     try { kayit = JSON.parse(fs.readFileSync("paylasim-gorsel.json", "utf8")) || {}; } catch (e) {}
-    const bant = await muhurDene();
+    let kirpma = null;
+    for (const g of KIRPMA_SIRASI) if (await muhurDene(g)) { kirpma = g; break; }
+    const bant = kirpma ? true : await muhurDene("auto");
     MUHUR = bant || kayit.muhur === true;
-    if (bant && kayit.muhur !== true) {
-      try { fs.writeFileSync("paylasim-gorsel.json", JSON.stringify({ ...kayit, acik: true, muhur: true, muhurTarih: new Date().toISOString() }, null, 1) + "\n"); } catch (e) {}
+    // Bugün tutan yol öncelikliyse o; tutmadıysa daha önce tutmuş olan; hiçbiri yoksa eskisi gibi
+    const kayitli = KIRPMA_SIRASI.includes(kayit.kirpma) ? kayit.kirpma : null;
+    KIRPMA = kirpma && (!kayitli || KIRPMA_SIRASI.indexOf(kirpma) <= KIRPMA_SIRASI.indexOf(kayitli)) ? kirpma : (kayitli || "auto");
+    if ((bant && kayit.muhur !== true) || (KIRPMA !== "auto" && kayit.kirpma !== KIRPMA)) {
+      try { fs.writeFileSync("paylasim-gorsel.json", JSON.stringify({ ...kayit, acik: true, muhur: MUHUR, muhurTarih: kayit.muhurTarih || new Date().toISOString(),
+        ...(KIRPMA !== "auto" ? { kirpma: KIRPMA, kirpmaTarih: new Date().toISOString() } : {}) }, null, 1) + "\n"); } catch (e) {}
     }
-    console.log(`Mühür (paylaşım görselinde Türkan bandı): ${bant ? "çalışıyor" : "denemede tutmadı"}${!bant && MUHUR ? " (daha önce çalışmıştı)" : ""}`);
+    console.log(`Mühür (paylaşım görselinde Türkan bandı): ${bant ? "çalışıyor" : "denemede tutmadı"}${!bant && MUHUR ? " (daha önce çalışmıştı)" : ""}` +
+      `; kırpma: ${KIRPMA === "face" ? "yüze göre" : KIRPMA === "auto" ? "dikkat çekici yere göre" : "üstten üçte bire göre"}${kirpma ? "" : " (bugünkü denemede tutmadı)"}`);
   }
   return calisti || onceki;
 }
@@ -1387,6 +1401,9 @@ function paylasimSayfasi(y, bilgi) {
 `;
 }
 
+// Görsel değişince sayfalar en yeniden başlayarak taramada 100'er yenilenir; buradakiler sıra beklemeden önce yenilenir
+// (kurucunun silip yeniden paylaşacağı yazılar). 5 Aralık 2026: Warren Buffett'ın vefatı üzerine paylaşılan WSJ yazısı.
+const ONCE_YENILE = new Set(["ca78aadd6019"]);
 function paylasimSayfalariniYaz(sonuc) {
   let yeni = 0, guncel = 0, ertelenen = 0, eskiKaldi = 0;
   // Tasarım değişince binlerce sayfa birden değişir; GitHub böyle büyük bir gönderiyi reddediyor.
@@ -1400,7 +1417,7 @@ function paylasimSayfalariniYaz(sonuc) {
     const bilgi = { ulke: k.ulke || "", nitelik: k.nitelik || "", kimlik: k.kimlik || "", tur: k.tur || "" };
     for (const y of k.yazilar) if (y.pay && y.link) hepsi.push([y, bilgi]);
   }
-  hepsi.sort((a, b) => (Date.parse(b[0].tarih) || 0) - (Date.parse(a[0].tarih) || 0));
+  hepsi.sort((a, b) => (ONCE_YENILE.has(b[0].pay) - ONCE_YENILE.has(a[0].pay)) || (Date.parse(b[0].tarih) || 0) - (Date.parse(a[0].tarih) || 0));
   for (const [y, bilgi] of hepsi) {
     const klasor = "y/" + y.pay;
     const dosya = klasor + "/index.html";

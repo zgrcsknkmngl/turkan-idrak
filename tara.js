@@ -140,7 +140,7 @@ const KAYNAKLAR = [
   { ad:"Kommersant", ulke:"Rusya", tur:"ajans", kimlik:"özel", url:"https://www.kommersant.ru/RSS/main.xml", yedek:"https://news.google.com/rss/search?q=site:kommersant.ru+when:7d&hl=ru&gl=RU&ceid=RU:ru" },
   { ad:"ProPublica", ulke:"ABD",         tur:"ajans", ulke:"ABD", kimlik:"vakıf", url:"https://www.propublica.org/feeds/propublica/main" },         // ✓
   { ad:"Mongabay", ulke:"ABD",           tur:"ajans", ulke:"ABD", kimlik:"vakıf", url:"https://news.mongabay.com/feed" },                           // ✓
-  { ad:"Gazete Oksijen", ulke:"Türkiye",                tur:"ajans", url:"https://news.google.com/rss/search?q=site:gazeteoksijen.com+when:120d&hl=tr&gl=TR&ceid=TR:tr", coz:true, numara:/-(\d{5,})\/?$/ },
+  { ad:"Gazete Oksijen", ulke:"Türkiye",                tur:"ajans", url:"https://news.google.com/rss/search?q=site:gazeteoksijen.com+when:120d&hl=tr&gl=TR&ceid=TR:tr", coz:true, numara:/-(\d{5,})\/?$/, bsky:"gazeteoksijen.com" },
   // 12 Ekim 2026: yeni kaynaklar (besleme adresleri yayincilarin guncel adresleriyle dogrulandi)
   { ad:"EDAM", ulke:"Türkiye", tur:"kurum", url:"https://edam.org.tr/feed/", yedek:"https://news.google.com/rss/search?q=site:edam.org.tr+when:120d&hl=tr&gl=TR&ceid=TR:tr" },
   // 15 Kasım 2026: okurun isteğiyle; Mavi Vatan doktrininin kurucusu E. Koramiral Cem Gürdeniz'in yayını. İdrak'taki ilk tek kişilik ses
@@ -654,6 +654,20 @@ const BOLUM_ADI = /^(?:International|Africa|World|Egypt|Business|Opinion|Sports?
 const BULTEN = /^(?:(?:morning|afternoon|evening|midday|night) recap|xinhua (?:world news summary|china news advisory)\b.*|video\.\s*latest news bulletin\b.*)$/i;
 const YAZI_DISI = /^(?:page|sayfa)\s+\d+\b|\|\s*euronews\s*$/i;
 const UZAKDOGU = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+/* 5. Yayının kendi reklamı (6 Aralık 2026): akışa Gazete Oksijen'in "Oksijen dijital abonelikle tanışma fırsatı yüzde 50
+   indirimli" duyurusu girmişti. Başlıkta hem abonelik hem indirim ya da fırsat sözcüğü hem de yayının kendi adı geçiyorsa
+   haber değil reklamdır. Üçü birden aranır: "Netflix aboneliğine yüzde 20 zam" gibi bir haber yayının kendi adını taşımaz.
+   Akıştaki bütün başlıklarda denendi; yalnızca o duyuruya takıldı. */
+const TANITIM = kalip("abone\\p{L}*|abonelik\\p{L}*|üyelik\\p{L}*|subscri\\p{L}*");
+const FIRSAT = kalip("indirim\\p{L}*|fırsat\\p{L}*|kampanya\\p{L}*|yüzde \\d+|%\\s?\\d+|\\d+\\s?%|discount\\p{L}*|offer\\p{L}*|deals?|trial|free|ücretsiz|deneme\\p{L}*");
+const ADI_GENEL = new Set(["gazete", "gazetesi", "haber", "haberleri", "news", "daily", "agency", "ajans", "ajansı", "press",
+  "times", "post", "world", "international", "global", "online", "today"]);
+const kendiAdi = k => String((k && k.ad) || "").split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 4 && !ADI_GENEL.has(w.toLocaleLowerCase("tr")));
+function kendiReklami(b, k) {
+  if (!TANITIM.test(b) || !FIRSAT.test(b)) return false;
+  const kucuk = b.toLocaleLowerCase("tr");
+  return kendiAdi(k).some(a => kucuk.includes(a.toLocaleLowerCase("tr")));
+}
 function ajansGurultusu(y, k) {
   if (!k || k.tur !== "ajans") return false;
   const b = String(y.baslik || "").trim(), duz = b.replace(/^[\s\/|\-–—:·•]+/, "").trim();
@@ -673,6 +687,8 @@ function ajansGurultusu(y, k) {
     if (GUNDELIK.test(b)) return true;
     if (YEREL_OLAY_BAS.test(b) && YEREL_OLAY.test(b) && !AGIR_OLAY.test(b) && !HESAP_SORULUR.test(b)) return true;
   }
+  // yayının kendi reklamı
+  if (kendiReklami(b, k)) return true;
   return false;
 }
 const AJANS_GUNLUK = 30;
@@ -1354,6 +1370,7 @@ async function donusturmeDurumu() {
 }
 function paylasimGorseli(u) {
   if (!DONUSTURME || !/^https?:\/\//.test(u || "")) return u;
+  if (bskyMi(u) && !BSKY_DONUSUR) return u;
   if (MUHUR) return TABAN + "cdn-cgi/image/" + muhurAyar() + "/" + u;
   return TABAN + "cdn-cgi/image/" + DONUSTURME_AYAR + "/" + u;
 }
@@ -1633,6 +1650,101 @@ async function haritaGorselleri(sonuc) {
   }));
   try { fs.writeFileSync(HARITA_DOSYA, JSON.stringify(HARITALAR, null, 1)); } catch (e) {}
   console.log(`Haber site haritaları: ${isler.length} kaynak, ${siteSayisi} sitenin haritasında görsel var; ${gorsel} görsel, ${baglanti} bağlantı, ${saat} yayın saati düzeltildi`);
+}
+
+/* ---------- Bluesky'dan görsel (6 Aralık 2026) ----------
+   Gazete Oksijen sitesini sunucudan gelen isteklere kapatıyor (yazı sayfaları da robots.txt de HTTP 403); beslemesi
+   Google Haberler'den geliyor, fotoğraf göndermiyor. Akıştaki 65 Oksijen haberinin hiçbirinde görsel yoktu; paylaşımlar
+   haber fotoğrafı yerine genel Türkan afişiyle çıkıyordu. Oksijen haberlerini kendi Bluesky hesabında bağlantı kartıyla
+   paylaşıyor. Kartın fotoğrafı Bluesky'ın herkese açık arayüzünden okunur (giriş, anahtar gerekmez) ve görseli eksik
+   yazıya konur. Eşleşme sırası: haber numarası (…-298420), adres, başlık. Yalnızca KAYNAKLAR'da "bsky" alanı olan
+   kaynaklarda ve yalnızca görseli olmayan yazılarda çalışır; başka hiçbir şeye dokunmaz. Bluesky'a ulaşılamazsa
+   hiçbir şey değişmez, yazılar bugünkü gibi kalır. */
+const BSKY_SAYFA = 4;   // kaynak başına bir taramada en çok 4 × 100 gönderi okunur
+function bskyKart(p) {
+  const e = p && p.embed;
+  if (!e) return null;
+  const x = e.external || (e.media && e.media.external) || null;     // bağlantı kartı; fotoğraflı alıntıda media altında
+  if (!x || !/^https?:\/\//.test(x.uri || "") || !/^https:\/\//.test(x.thumb || "")) return null;
+  return { uri: x.uri, baslik: String(x.title || ""), gorsel: x.thumb };
+}
+async function blueskyGorselleri(sonuc) {
+  for (const k of KAYNAKLAR) {
+    if (!k.bsky) continue;
+    const kayit = sonuc.kaynaklar[k.ad];
+    const eksik = kayit && kayit.yazilar ? kayit.yazilar.filter(y => !y.gorsel) : [];
+    if (!eksik.length) continue;
+    const zamanlar = eksik.map(zaman).filter(t => t > 0);
+    const enEski = zamanlar.length ? Math.min(...zamanlar) : 0;
+    const kartlar = [];
+    let imlec = "", okunan = 0, hata = "";
+    for (let s = 0; s < BSKY_SAYFA; s++) {
+      try {
+        const c = await fetch("https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=" + encodeURIComponent(k.bsky) +
+          "&limit=100&filter=posts_no_replies" + (imlec ? "&cursor=" + encodeURIComponent(imlec) : ""),
+          { signal: AbortSignal.timeout(15000), headers: { "accept": "application/json", "user-agent": TARAYICI } });
+        if (!c.ok) { hata = "HTTP " + c.status; break; }
+        const v = await c.json();
+        const akis = Array.isArray(v && v.feed) ? v.feed : [];
+        okunan += akis.length;
+        let enEskiGonderi = Infinity;
+        for (const f of akis) {
+          if (!f || f.reason) continue;            // başkasının yeniden paylaşılan gönderisi ya da sabitlenmiş eski gönderi
+          const p = f.post || {};
+          const kart = bskyKart(p);
+          if (kart) kartlar.push(kart);
+          const t = Date.parse((p.record && p.record.createdAt) || p.indexedAt || "");
+          if (t) enEskiGonderi = Math.min(enEskiGonderi, t);
+        }
+        imlec = (v && v.cursor) || "";
+        if (!imlec || !akis.length || enEskiGonderi < enEski - 6 * 3600e3) break;   // eksik yazıların en eskisinden de geriye gidildi
+      } catch (e) { hata = e.message; break; }
+    }
+    const alan = alanBul(k);
+    const adlar = kendiAdi(k).map(a => a.toLocaleLowerCase("tr"));
+    // kart başlığının sonundaki " | Gazete Oksijen" gibi yayın adı atılır
+    const sade = t => String(t || "").replace(/\s+[|\-–—]\s+[^|\-–—]*$/, s => adlar.some(a => s.toLocaleLowerCase("tr").includes(a)) ? "" : s);
+    const numarayla = new Map(), adresle = new Map(), baslikla = new Map();
+    for (const g of kartlar) {
+      const ak = adresAnahtari(g.uri);
+      if (!ak || (alan && !ak.split("/")[0].endsWith(alan))) continue;     // yalnızca yayının kendi adresine giden kartlar
+      const n = k.numara ? (ak.match(k.numara) || [])[1] : "";
+      if (n && !numarayla.has(n)) numarayla.set(n, g);
+      if (!adresle.has(ak)) adresle.set(ak, g);
+      const bk = baslikAnahtari(sade(g.baslik));
+      if (bk && !baslikla.has(bk)) baslikla.set(bk, g);
+    }
+    let bulunan = 0;
+    for (const y of eksik) {
+      const ak = gnMi(y.link) ? "" : adresAnahtari(y.link);
+      const n = ak && k.numara ? (ak.match(k.numara) || [])[1] : "";
+      const g = (n && numarayla.get(n)) || (ak && adresle.get(ak)) || baslikla.get(baslikAnahtari(y.baslik)) || null;
+      if (g) { y.gorsel = g.gorsel; bulunan++; }
+    }
+    console.log(`Bluesky görselleri: ${k.ad} — ${eksik.length} görselsiz yazının ${bulunan} tanesine bulundu (${okunan} gönderi, ${kartlar.length} kart okundu)${hata ? "; hata: " + hata : ""}`);
+  }
+}
+// Bluesky kartından gelen fotoğrafın Cloudflare dönüştürmesinden (bant, yüze göre kırpma) geçtiği her taramada bir kez
+// gerçek bir fotoğrafla denenir. Geçmezse paylaşım sayfası o fotoğrafı dönüştürmeden, olduğu gibi kullanır; bozuk görsel çıkmaz.
+let BSKY_DONUSUR = true;
+const bskyMi = u => /^https:\/\/cdn\.bsky\.app\//i.test(String(u || ""));
+async function bskyDonusumDene(sonuc) {
+  if (!DONUSTURME) return;
+  let u = "";
+  for (const k of Object.values(sonuc.kaynaklar)) {
+    for (const y of (k.yazilar || [])) if (bskyMi(y.gorsel)) { u = y.gorsel; break; }
+    if (u) break;
+  }
+  if (!u) return;
+  try {
+    const r = await fetch(TABAN + "cdn-cgi/image/" + (MUHUR ? muhurAyar() : DONUSTURME_AYAR) + "/" + u,
+      { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "user-agent": TARAYICI } });
+    const b = r.ok && /^image\/jpe?g/i.test(r.headers.get("content-type") || "") && !/err=/i.test(r.headers.get("cf-resized") || "")
+      ? Buffer.from(await r.arrayBuffer()) : null;
+    const o = b ? jpegOlcu(b) : null;
+    BSKY_DONUSUR = !!o && o.w === 1200 && o.h === 630;
+  } catch (e) { BSKY_DONUSUR = false; }
+  console.log(`Bluesky fotoğrafı paylaşım görselinde: ${BSKY_DONUSUR ? "dönüştürülerek (Türkan bandıyla)" : "dönüştürme tutmadı, fotoğraf olduğu gibi kullanılıyor"}`);
 }
 
 /* ---------- numara sırası ----------
@@ -2071,6 +2183,9 @@ function ingilizceBaslik(b) {
   }
   console.log(`Ajans gürültüsü: ${gurultu} yazı çözülen adresine göre ayıklandı`);
 
+  // Sitesi sunucuya kapalı, beslemesi fotoğrafsız kaynaklar: görsel yayının kendi Bluesky kartından
+  try { await blueskyGorselleri(sonuc); } catch (e) { console.log("Bluesky görselleri atlandı: " + e.message); }
+
   try { await gorselleriBuyut(sonuc); } catch (e) { console.log("Görsel büyütme atlandı: " + e.message); }
 
   try { numaraSirasi(sonuc); } catch (e) { console.log("Numara sırası atlandı: " + e.message); }
@@ -2093,6 +2208,7 @@ function ingilizceBaslik(b) {
   console.log(`\nakis.json yazıldı — ${toplam} yazı`);
 
   try { DONUSTURME = await donusturmeDurumu(); } catch (e) { console.log("Paylaşım görseli denemesi atlandı: " + e.message); }
+  try { await bskyDonusumDene(sonuc); } catch (e) { BSKY_DONUSUR = false; }
   paylasimSayfalariniYaz(sonuc);
   siteDosyalari(onceki.taban || PAGES_ADRESI);
 })();

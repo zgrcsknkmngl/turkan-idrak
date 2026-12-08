@@ -818,25 +818,92 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
 const VARSAYILAN = [];   // kaynaklar akis.json ile gelir
 const YEREL = location.protocol === "file:" || location.protocol === "content:";
 
+/* Depo düzeni (8 Aralık 2026). Tarayıcı her siteye telefonda sınırlı bir yer ayırır: iPhone ve iPad'deki bütün tarayıcılarla
+   Mac'teki Safari yaklaşık 2,5 milyon harf (5 MB), Android'deki Chrome ve bilgisayar tarayıcıları yaklaşık 5 milyon harf.
+   Türkan bu yerin en çok %80'ini kullanır, depo hiç dolmaz:
+   - Çevrimdışı kopya her akış gelişinde yeniden kurulur; kalan yere sığdığı kadar en yeni yazı girer (iPhone'da en çok 1,2,
+     Android'de en çok 3 milyon harf; önce okurun açık kaynakları). Telefonun kendisi dolu olduğu için yer beklenenden azsa
+     Türkan bunu öğrenir ve kopyayı ona göre küçültür; bir hafta sonra yeniden dener.
+   - Çeviri belleği iPhone'da en yeni 400, Android'de en yeni 1200 yazıda tutulur; günlük bakım akıştan düşen yazıların
+     çevirilerini siler (kayıtlı yazılarınkiler kalır), okundu işaretlerinin en yeni 2000'i kalır.
+   - Kayıtlı yazılara, gözdelere ve ayarlara hiç dokunulmaz; "depo doldu" uyarısı yalnızca bunlardan biri kaydedilemezse çıkar. */
+const APPLE = (() => { try{ const u = navigator.userAgent || "";
+  return /iPhone|iPad|iPod/.test(u) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    || (/Safari\//.test(u) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR\/|Firefox|Android/.test(u)); }catch(e){ return false; } })();
+const DEPO = APPLE ? {sinir: 2500000, kopya: 1200000, ceviri: 400} : {sinir: 5000000, kopya: 3000000, ceviri: 1200};
+const VAZGECILIR = new Set(["ti.bellek", "ti.ceviri2", "ti.okunan", "ti.arayuzMT"]);   // yeniden kurulabilen kayıtlar: uyarı çıkarmaz
+function depoKullanimi(haric){
+  let n = 0;
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k !== haric) n += k.length + (localStorage.getItem(k) || "").length; } }catch(e){}
+  return n;
+}
 function yukle(k,v){ try{const x=localStorage.getItem(k);return x?JSON.parse(x):v}catch(e){return v} }
-/* Cihaz deposu (5 MB civarı) dolarsa önce akış önbelleği, sonra en eski çeviriler ve okundu işaretleri boşaltılır;
-   çeviri belleği "otomatik çevir" açıkken her yazıyla büyüdüğü için sınırsız kalmaz, en yeni 1500 çeviri saklanır. */
 function depoBudama(k, v){
   try{
     const c = k === "ti.ceviri2" ? v : yukle("ti.ceviri2", {});
     const an = Object.keys(c);
-    if(an.length > 1500){ for(const a of an.slice(0, an.length - 1500)) delete c[a]; if(k !== "ti.ceviri2") localStorage.setItem("ti.ceviri2", JSON.stringify(c)); }
+    if(an.length > DEPO.ceviri){ for(const a of an.slice(0, an.length - DEPO.ceviri)) delete c[a]; if(k !== "ti.ceviri2") localStorage.setItem("ti.ceviri2", JSON.stringify(c)); }
     const o = k === "ti.okunan" ? v : yukle("ti.okunan", []);
     if(Array.isArray(o) && o.length > 2000){ o.splice(0, o.length - 2000); if(k !== "ti.okunan") localStorage.setItem("ti.okunan", JSON.stringify(o)); }
   }catch(e){}
 }
 function yaz(k,v){
-  try{ localStorage.setItem(k,JSON.stringify(v)); S.dolu=false; return true; }catch(e){}
-  try{ localStorage.removeItem("ti.bellek"); localStorage.setItem(k,JSON.stringify(v)); S.dolu=false; return true; }catch(e){}
+  let s; try{ s = JSON.stringify(v); }catch(e){ return false; }
+  const oldu = () => { if(!VAZGECILIR.has(k)) S.dolu = false; return true; };
+  try{ localStorage.setItem(k,s); return oldu(); }catch(e){}
+  if(k === "ti.bellek") return false;   // çevrimdışı kopya sığmadı: bellegiKaydet küçültüp yeniden dener, başka kayda dokunulmaz
+  try{ localStorage.removeItem("ti.bellek"); localStorage.setItem(k,s); return oldu(); }catch(e){}
   depoBudama(k, v);
-  try{ localStorage.setItem(k,JSON.stringify(v)); S.dolu=false; return true; }catch(e){}
-  try{ if(k !== "ti.ceviri2"){ localStorage.removeItem("ti.ceviri2"); localStorage.setItem(k,JSON.stringify(v)); S.dolu=false; return true; } }catch(e){}
-  S.dolu=true; return false;
+  try{ localStorage.setItem(k,s); return oldu(); }catch(e){}
+  if(k === "ti.ceviri2"){   // çeviri belleği yine sığmadıysa en eski yarısı bırakılır; o da sığmazsa bu sefer kaydedilmez
+    try{ const an = Object.keys(v), c = {}; for(const a of an.slice(Math.floor(an.length / 2))) c[a] = v[a]; localStorage.setItem(k, JSON.stringify(c)); return true; }catch(e){}
+    return false;
+  }
+  try{ localStorage.removeItem("ti.ceviri2"); localStorage.setItem(k,s); return oldu(); }catch(e){}
+  if(!VAZGECILIR.has(k)) S.dolu = true;
+  return false;
+}
+/* Telefonun kendisi doluysa tarayıcı siteye beklenenden az yer verir. Türkan bunu sığmayan ilk denemeden öğrenir, bir hafta
+   boyunca o sınıra göre davranır (yine %80'i), sonra yeniden dener: telefonda yer açıldıysa kopya kendiliğinden büyür. */
+function depoSiniri(){
+  try{ const o = JSON.parse(localStorage.getItem("ti.depoSiniri") || "null"); if(o && Date.now() - o.t < 7 * 86400000) return Math.min(DEPO.sinir, o.n); }catch(e){}
+  return DEPO.sinir;
+}
+function depoSiniriOgren(n){
+  try{ localStorage.setItem("ti.depoSiniri", JSON.stringify({n: Math.min(depoSiniri(), Math.round(n)), t: Date.now()})); }catch(e){}
+}
+/* Çevrimdışı kopya: önce okurun açık kaynakları, her birinden en çok 20 yazı, en yeniden eskiye; depoda kalan yere sığdığı kadar.
+   Sığmazsa öğrenilen sınırla küçültülür (en çok dört deneme); hiç sığmazsa eski kopya da silinir ki yer tutmasın. */
+function bellegiKaydet(){
+  try{
+    const acik = new Set(S.kaynaklar.filter(k => k.acik).map(k => k.ad));
+    const hepsi = [];
+    for(const [ad, v] of Object.entries(S.bellek))
+      for(const {ara, ...y} of (v.yazilar || []).slice(0, 20)){
+        const zt = tarihOku(y.tarih);
+        hepsi.push({ad, y, a: acik.has(ad) ? 1 : 0, z: zt ? zt.getTime() : 0, n: JSON.stringify(y).length + 1});
+      }
+    hepsi.sort((p, q) => (q.a - p.a) || (q.z - p.z));
+    const zarf = JSON.stringify(Object.fromEntries(Object.entries(S.bellek).map(([ad, v]) => [ad, {...v, yazilar: []}]))).length;
+    const diger = depoKullanimi("ti.bellek") + zarf;   // kaynakların boş kalıbı da yer tutar
+    let pay = Math.min(DEPO.kopya, depoSiniri() * 0.8 - diger), ust = 0;
+    for(let deneme = 0; deneme < 4 && pay > 20000; deneme++){
+      const secilen = {}; let n = 0;
+      for(const h of hepsi){ if(n + h.n > pay) break; n += h.n; (secilen[h.ad] = secilen[h.ad] || []).push(h.y); }
+      const kopya = {};
+      for(const [ad, v] of Object.entries(S.bellek)) kopya[ad] = {...v, yazilar: secilen[ad] || []};
+      const s = JSON.stringify(kopya), boy = diger - zarf + s.length + 9;
+      try{
+        localStorage.setItem("ti.bellek", s);
+        if(ust) depoSiniriOgren(boy);   // gerçek pay en az sığan kadar: bundan sonra bunun %80'i kullanılır
+        return true;
+      }catch(e){}
+      ust = boy; depoSiniriOgren(ust);   // sığmadı: sitenin gerçek payı bundan az
+      pay = Math.min(pay / 2, depoSiniri() * 0.8 - diger);
+    }
+    localStorage.removeItem("ti.bellek");
+  }catch(e){}
+  return false;
 }
 
 /* ---------- Diller ---------- */
@@ -1320,8 +1387,8 @@ function akisiIsle(veri){
     if(S.suzgec!=="hepsi" && !sunucuda.has(S.suzgec)) S.suzgec="hepsi";
   }
   yaz("ti.kaynaklar6", S.kaynaklar);
-  // cevrimdisi icin kucuk kopya: telefonun deposu dolmasin diye kaynak basina 20 yazi
-  yaz("ti.bellek", Object.fromEntries(Object.entries(S.bellek).map(([ad,v]) => [ad, {...v, yazilar:(v.yazilar||[]).slice(0,20).map(({ara, ...y}) => y)}])));
+  // çevrimdışı kopya: cihazın deposuna göre ölçülü (bkz. bellegiKaydet)
+  bellegiKaydet();
 }
 function tamAkisiGetir(){
   setTimeout(async () => {
@@ -1341,7 +1408,7 @@ function tamAkisiGetir(){
     }catch(e){}
   }, 1200);
 }
-/* Düzenli depo bakımı (günde bir kez, tam arşiv gelince): akışta artık olmayan yazıların çevirileri silinir, en çok 1500 çeviri
+/* Düzenli depo bakımı (günde bir kez, tam arşiv gelince): akışta artık olmayan yazıların çevirileri silinir, en çok DEPO.ceviri çeviri
    ve son 2000 okundu işareti kalır. Kayıtlı yazıların çevirilerine dokunulmaz. Depo böylece dolmadan kendiliğinden hafifler. */
 function depoBakim(){
   try{
@@ -1351,7 +1418,7 @@ function depoBakim(){
     let degisti = false;
     for(const id of Object.keys(S.ceviri)) if(!S.tum.has(id) && !kayitli.has(id)){ delete S.ceviri[id]; degisti = true; }
     const an = Object.keys(S.ceviri);
-    if(an.length > 1500){ for(const a of an.slice(0, an.length - 1500)) if(!kayitli.has(a)) delete S.ceviri[a]; degisti = true; }
+    if(an.length > DEPO.ceviri){ for(const a of an.slice(0, an.length - DEPO.ceviri)) if(!kayitli.has(a)) delete S.ceviri[a]; degisti = true; }
     if(degisti) yaz("ti.ceviri2", S.ceviri);
     if(S.okunan.length > 2000){ S.okunan.splice(0, S.okunan.length - 2000); yaz("ti.okunan", S.okunan); }
     localStorage.setItem("ti.bakim", bugun);
@@ -1546,7 +1613,7 @@ async function ikisiniCevir(y){
 }
 function ceviriSakla(id, c){
   S.ceviri[id] = c;
-  const an=Object.keys(S.ceviri); if(an.length>400) an.slice(0,an.length-400).forEach(x=>delete S.ceviri[x]);
+  const an=Object.keys(S.ceviri); if(an.length>DEPO.ceviri) an.slice(0,an.length-DEPO.ceviri).forEach(x=>delete S.ceviri[x]);
 }
 /* Çeviriden sonra bütün ekranı yeniden çizmek yerine yalnız o kartın metnini ve düğmelerini değiştir.
    Görsel yeniden yüklenmez, sayfa kıpırdamaz. */

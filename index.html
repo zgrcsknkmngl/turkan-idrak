@@ -73,6 +73,8 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     .masthead .alan-adi{font-size:10px!important}
     .masthead .marka{gap:3px!important}
     .manzara{margin:-8px -10px 0!important}
+    /* Manzaranın üst kenarı 6 pikselde başlığın arkasına karışır; arada çizgi görünmez (8 Aralık 2026) */
+    .manzara{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 6%);mask-image:linear-gradient(to bottom,transparent 0,#000 6%)}
     #katlar{padding:5px 10px!important}
     #katlar .chip{font-size:13.5px!important;padding:4px 12px!important}
     #cubukYeri > *{padding-top:4px!important;padding-bottom:4px!important}
@@ -515,9 +517,11 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     padding:7px 10px;font-family:var(--sans);font-size:14px;max-width:62%}
   .ayar-not{font-size:12.5px;line-height:1.55;color:var(--dim);margin:6px 0 0}
 
-  /* baslik: dunya manzarasi (koyu temada gece, acik temada gunduz) */
-  .masthead{background:#16427B url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAABCAIAAAAU3Xa1AAAAhUlEQVR42n2SyxHEMAhDpUq2rBS3vebtIRALZyccsMxPMmN/jq/+GpLkRrDCSNDgChJ5uhkknJHb13AGWXvPOS4vgSUXLm1uBT2JWy6i4oDOS4+EODsVvOjVKm1GNc1ILGGBFBbqxlBI8izY2vfr6Nuvq3Qeye14uyMT+x9/IIUYnstJ+wGR4Hymj1JJXgAAAABJRU5ErkJggg==) 0 0/100% 100% no-repeat;padding-bottom:0!important;overflow:hidden}
-  :root[data-tema="acik"] .masthead{background:#B4D3EB url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAABCAIAAAAU3Xa1AAAAeUlEQVR42o2RUQ6AMAhD2/vf0CP467/PDxFhm4kk25rCWsa87YemIFYAbpKyJw8tGwBurKhANZvATb+aZidUTGX5SufRfEnfuavRlzYNCyGLwMU3BU89Oz5VlJVXQ4xhzsN7tYo1O9JLnXTn44v/hDuwYyyW5Ddbay4sxm1crtic1QAAAABJRU5ErkJggg==) 0 0/100% 100% no-repeat}
+  /* baslik: dunya manzarasi (koyu temada gece, acik temada gunduz)
+     Başlık satırının arkası, manzaranın en üst satırının renkleriyle boyanır (8 Aralık 2026'da şimdiki manzaradan yeniden alındı;
+     eskisi manzaradan açık kalıp manzaranın başladığı yerde çizgi gösteriyordu). */
+  .masthead{background:#16427B url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAABCAIAAAB/kG/JAAAA/klEQVR42n2UWXIFIQwDW++OuWJuGfp9mHWWTFGDDUaWhYvw80v/PA3v60kCa92aIkDt7H9X7LGyrbvHrIC4XPfNXPyLKRAc3Lwjg8EAmh4M03By2hCEOgKBSCHMgeSB05H3xjr7ZjEWhJaFVwxj5e2Ec0FO6uC4hld5RW2gNm3U6FKEWQ7pTje0y+KgutIHPsmHJPnQYaqchn+2pmqbVFZlJV1CSEisFF2Jjbw+anu5fl+818+nGJ98Ly0cwtnbIYHkuBxHG81xAr4xyZKJrR8ZV3wIORgdAE5at870Hx4TWXUrwydJaspokuwFznfieDBWs9/E1vtjcX1oAPgCeHa/n7tkyocAAAAASUVORK5CYII=) 0 0/100% 100% no-repeat;padding-bottom:0!important;overflow:hidden}
+  :root[data-tema="acik"] .masthead{background:#B4D3EB url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAABCAIAAAB/kG/JAAAA0UlEQVR42rVTyxXCMAyT9h+SCbiwgDj476bAhaQvfXEcyZJbPp4v1KDaRoqdKEEAhLVYUPZ4mHFM0WEhyzVIx030/vJzS4kC/FpEPDPvOykTR1Gidm4nZA9Io6TYmhYO2uERS0WIy3WQDsl1sSFnnFmehk0+hT7RneoljME0BFDiczfyUDO1mz76pqu9w5ZsCqu9587jxJ7fJG+dvIntj6RJNgeEqXwjbEYSfxv8nsBrtsrX3ipznz2XrjI18MKppY+fnB6UZSDPYn437vTHzNtv6ySxRymCD7EAAAAASUVORK5CYII=) 0 0/100% 100% no-repeat}
   .manzara{position:relative;margin:12px -18px 0;aspect-ratio:2064/512;pointer-events:none;
     background:url(dunya-gece.jpg?v=20261129b) 50% 100%/100% 100% no-repeat;
     background-image:image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg"))}

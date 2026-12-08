@@ -335,24 +335,35 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .kapak-alan .rozet{width:76px;height:76px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;
     box-shadow:0 8px 24px rgba(0,0,0,.28)}
   .kapak-alan .rozet img{width:54px;height:54px;object-fit:contain;border-radius:8px}
-  /* Resmini alamadığımız yazılar: İznik'in iki rengi, sol üstten Türk mavisi, sağ alttan kırmızı; ortada küçük simge ve kaynağın adı.
+  /* Resmini alamadığımız yazılar (8 Aralık 2026): üstte Türkan bandı, simgemiz ve adımız; altında açılış videomuzun iki ankası,
+     kırmızı ve turkuaz, yüz yüze, suyun üstünde (manzarasız). Koyu temada gece ve hilal (resimsiz-gece.jpg), açık temada gündüz,
+     ay ve yıldız yok (resimsiz-gunduz.jpg); ikisi de yalnızca resimsiz kart göründüğünde iner. Kaynağın simgesi beyaz kutusuz, sol alt köşede, kartın kırmızı kaynak adının tam üstünde;
+     kaynağın adı kapakta ikinci kez yazılmaz. Koyu temada bant paylaşım görsellerindeki bandın kendisi (paylas-bant.png),
+     açık temada aynı bandın açık renkli eşi. Bant resmi yalnızca resimsiz kartta görünür ve ancak o zaman yüklenir.
      Yalnızca resmi olmayan ya da resmi yüklenemeyen kartlarda; resimli kartlar olduğu gibi kalır. */
-  .kapak-alan .kad{display:none}
-  .kapak-alan.resimsiz{background:
-      radial-gradient(ellipse 70% 120% at 12% 10%,rgba(47,184,198,.66),rgba(47,184,198,0) 66%),
-      radial-gradient(ellipse 70% 120% at 88% 92%,rgba(255,97,102,.55),rgba(255,97,102,0) 66%),
-      linear-gradient(158deg,#123058,#0F1E3A)}
-  .kapak-alan.resimsiz .yer{flex-direction:column;gap:9px}
-  .kapak-alan.resimsiz .rozet{width:44px;height:44px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.30)}
-  .kapak-alan.resimsiz .rozet img{width:30px;height:30px}
-  .kapak-alan.resimsiz .harf{font-size:34px;color:#EEF3FA}
-  .kapak-alan.resimsiz .kad{display:block;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;
-      font:500 11.5px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:#C9D6EA;text-shadow:0 1px 6px rgba(0,0,0,.45)}
-  :root[data-tema="acik"] .kapak-alan.resimsiz{background:
-      radial-gradient(ellipse 70% 120% at 12% 10%,rgba(47,184,198,.42),rgba(47,184,198,0) 66%),
-      radial-gradient(ellipse 70% 120% at 88% 92%,rgba(255,97,102,.32),rgba(255,97,102,0) 66%),
-      linear-gradient(158deg,#E6F0F8,#D3E3F0)}
-  :root[data-tema="acik"] .kapak-alan.resimsiz .kad{color:#2A4466;text-shadow:none}
+  .kapak-alan .kad,.kapak-alan .bant{display:none}
+  .kapak-alan.resimsiz{display:flex;flex-direction:column;background:#0F1E3A}
+  .kapak-alan.resimsiz .bant{display:block;flex:none;position:relative;aspect-ratio:1200/154;
+      background:#0A1628 url(paylas-bant.png) center/100% 100% no-repeat}
+  .kapak-alan.resimsiz .bant-acik{display:none}
+  .kapak-alan.resimsiz .yer{position:relative;inset:auto;flex:1 1 auto;min-height:0;display:block;
+      background:#1A3358 url(resimsiz-gece.jpg?v=20261208) center/cover no-repeat}
+  .kapak-alan.resimsiz .rozet{position:absolute;inset-inline-start:9px;bottom:9px;width:auto;height:min(34px,calc(100% - 14px));aspect-ratio:1;
+      background:none;border-radius:7px;box-shadow:0 2px 10px rgba(0,0,0,.40)}
+  .kapak-alan.resimsiz .rozet img{width:100%;height:100%;object-fit:contain;border-radius:7px}
+  .kapak-alan.resimsiz .harf{position:absolute;inset-inline-start:12px;bottom:6px;font-size:30px;color:#EEF3FA}
+  :root[data-tema="acik"] .kapak-alan.resimsiz{background:#E6F0F8}
+  :root[data-tema="acik"] .kapak-alan.resimsiz .bant{background:linear-gradient(90deg,#F7FAFE,#E6EFF8);container-type:inline-size}
+  :root[data-tema="acik"] .kapak-alan.resimsiz .bant::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+      background:linear-gradient(90deg,#2FB8C6,#2F7FC1 50%,#E0343A)}
+  :root[data-tema="acik"] .kapak-alan.resimsiz .bant-acik{display:flex;align-items:center;gap:9px;gap:2.5cqw;height:100%;padding:0 4%}
+  .bant-acik img{height:36px;height:10cqw;max-height:80%;width:auto;flex:none}
+  .bant-acik b{display:block;font:600 17px/1 var(--serif);font-size:4.8cqw;color:#0B1E36;white-space:nowrap}
+  .bant-acik i{font-style:normal;color:#2F7FC1}
+  .bant-acik em{font-style:normal;color:#C8102E}
+  .bant-acik small{display:block;font:italic 6.2px/1.2 var(--serif);font-size:1.75cqw;color:#4C6582;margin-top:3px;margin-top:.8cqw;white-space:nowrap}
+  :root[data-tema="acik"] .kapak-alan.resimsiz .yer{background:#BDD8EC url(resimsiz-gunduz.jpg?v=20261208) center/cover no-repeat}
+  :root[data-tema="acik"] .kapak-alan.resimsiz .rozet{box-shadow:0 2px 8px rgba(20,40,70,.28)}
   :root[data-tema="acik"] .kapak-alan.resimsiz .harf{color:#2A4466}
   .entry h2{font-family:var(--serif);font-weight:500;font-size:19.5px;line-height:1.28;margin:0 0 6px}
   .orig{font-size:13px;color:var(--dim);font-style:italic;margin:0 0 8px}
@@ -2240,6 +2251,9 @@ function rozetHata(img){
   if(r) r.outerHTML = `<span class="harf">${kac(img.dataset.h || "")}</span>`;
 }
 function kapakAlani(y, ad, ek){
+  // Resimsiz kartın üstündeki Türkan bandı: koyu temada paylas-bant.png (CSS arka planı), açık temada aynı bandın açık renkli eşi
+  const BANT = `<div class="bant" aria-hidden="true" dir="ltr" lang="tr"><span class="bant-acik"><img src="logo-seffaf.png?v=20261129" alt="" loading="lazy">` +
+    `<span><b>Türkan <i>İdrak</i> <em>Tefekkür</em></b><small>Dilde ve düşüncede renkliliğin ve üniversalitenin temsilcisi</small></span></span></div>`;
   const harf = kac(ad.trim()[0] || "İ");
   const bilgi = S.bilgi[y.kaynak] || y.kb || {};
   const simge = bilgi.simge;
@@ -2252,7 +2266,7 @@ function kapakAlani(y, ad, ek){
   const adaylar = gorselAdaylari(y.gorsel);
   const gorsel = adaylar.length
     ? `<img class="bulanik" ${gorselOznitelik(adaylar)} alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="gorselSonraki(this)||this.remove()"><img class="kapak" ${gorselOznitelik(adaylar)} alt="" loading="lazy" referrerpolicy="no-referrer" onload="kapakCercevele(this)" onerror="kapakHata(this)">` : "";
-  return `<div class="kapak-alan${adaylar.length ? "" : " resimsiz"}">${zemin}${gorsel}${ek || ""}</div>`;
+  return `<div class="kapak-alan${adaylar.length ? "" : " resimsiz"}">${BANT}${zemin}${gorsel}${ek || ""}</div>`;
 }
 
 /* Yazarın adı: kaynağın kendi adı, kurum hesabı ya da genel bir imzaysa gösterilmez */

@@ -250,18 +250,18 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   #cubukYeri .cubuk{padding:5px 18px 7px}
   html{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--ust-y,0px) + 10px);scroll-padding-bottom:calc(var(--alt-y,0px) + 12px)}
   /* Akış kartları: ekranda iki kart, kaydırınca ikişer ikişer */
-  :is(#feed,#saved) .entry{height:var(--kart-y,auto);display:flex;flex-direction:column;overflow:hidden;padding:8px 8px 6px;margin:0 0 10px;position:relative}
-  :is(#feed,#saved) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
-  :is(#feed,#saved) > :last-child{scroll-snap-align:end}
+  :is(#feed,#saved,#tefekkur) .entry{height:var(--kart-y,auto);display:flex;flex-direction:column;overflow:hidden;padding:8px 8px 6px;margin:0 0 10px;position:relative}
+  :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
+  :is(#feed,#saved) > :last-child,#tefekkur.tef-liste > :last-child{scroll-snap-align:end}
   /* Paylaşılan yazı kutusu da bir durak: yoksa sayfa açılışta ilk akış kartına kayıp kutuyu başlığın altına gizliyor */
   #acilanAlan > .acilan{scroll-snap-align:start;scroll-snap-stop:always}
-  :is(#feed,#saved) .entry .kapak-alan{flex:0 0 53%;aspect-ratio:auto;height:auto;margin:0 0 1px;border-radius:11px}
-  :is(#feed,#saved) .entry .meta{margin:0 2px 3px;font-size:11.5px;white-space:nowrap;overflow:hidden}
-  :is(#feed,#saved) .entry .govde{flex:1 1 auto;min-height:0;overflow:hidden;padding:0 2px}
-  :is(#feed,#saved) .entry h2{font-size:16px;line-height:1.25;margin:0 0 3px}
-  :is(#feed,#saved) .entry .orig{display:none}
+  :is(#feed,#saved,#tefekkur) .entry .kapak-alan{flex:0 0 53%;aspect-ratio:auto;height:auto;margin:0 0 1px;border-radius:11px}
+  :is(#feed,#saved,#tefekkur) .entry .meta{margin:0 2px 3px;font-size:11.5px;white-space:nowrap;overflow:hidden}
+  :is(#feed,#saved,#tefekkur) .entry .govde{flex:1 1 auto;min-height:0;overflow:hidden;padding:0 2px}
+  :is(#feed,#saved,#tefekkur) .entry h2{font-size:16px;line-height:1.25;margin:0 0 3px}
+  :is(#feed,#saved,#tefekkur) .entry .orig{display:none}
   .entry .kyz{font:italic 12.5px/1.3 var(--sans);color:var(--yazar);margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  :is(#feed,#saved) .entry .sum{font-size:13.5px;line-height:1.42;margin:0}
+  :is(#feed,#saved,#tefekkur) .entry .sum{font-size:13.5px;line-height:1.42;margin:0}
   /* İşlem düğmeleri resmin üstünde, buzlu bir şeritte */
   .kapak-alan .acts{position:absolute;inset-inline-end:8px;bottom:8px;z-index:2;display:flex;gap:2px;padding:3px;border-radius:999px;
     background:rgba(8,16,30,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -276,11 +276,11 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .kapak-alan .meta .yazar{display:none}
   .kapak-alan .meta .when{color:rgba(255,255,255,.86);flex:none}
   .ust-blok .rail{padding-top:7px;padding-bottom:7px}
-  :is(#feed,#saved){padding-top:10px}
+  :is(#feed,#saved,#tefekkur){padding-top:10px}
   .kapak-alan .act:active{background:rgba(255,255,255,.16)}
   /* Kaynak, saat ve düğmeler fotoğrafın altında ince bir şeritte: fotoğrafın hiçbir yeri kapanmaz */
   .serit{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin:0;padding-inline-start:3px}
-  .serit .meta,:is(#feed,#saved) .entry .serit .meta{margin:0;display:flex;gap:7px;align-items:center;font-size:11.5px;white-space:nowrap;overflow:hidden;min-width:0}
+  .serit .meta,:is(#feed,#saved,#tefekkur) .entry .serit .meta{margin:0;display:flex;gap:7px;align-items:center;font-size:11.5px;white-space:nowrap;overflow:hidden;min-width:0}
   .serit .meta .src{color:var(--ember);font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0}
   /* Kartın kırmızı kaynak adı bir düğme (2 Aralık 2026): dokununca o kaynağın yazıları listelenir; görünüşü yazıyla aynı */
   button.src{-webkit-appearance:none;appearance:none;background:none;border:0;margin:0;padding:2px 0;font-family:inherit;line-height:inherit;
@@ -429,9 +429,9 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
       background:linear-gradient(color-mix(in srgb,var(--ink) 72%,transparent),transparent)}
     /* Kategori satırı manzaranın altında, telefondaki gibi: denize binmez (30 Kasım 2026) */
     #katlar{position:relative;z-index:3}
-    :is(#feed,#saved){display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
-    :is(#feed,#saved) > :not(.entry){grid-column:1 / -1}
-    :is(#feed,#saved) .entry{margin:0 0 14px}
+    :is(#feed,#saved,#tefekkur){display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+    :is(#feed,#saved,#tefekkur) > :not(.entry){grid-column:1 / -1}
+    :is(#feed,#saved,#tefekkur) .entry{margin:0 0 14px}
   }
   /* Geniş ekranda da iki sütun: düzen cihaza göre değişmez, yalnız dik/yatay */
   nav button{flex:1;padding:10px 0 5px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--dim);font-size:11px}
@@ -473,10 +473,15 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
 
   /* Tefekkur */
   /* 10 Aralık 2026: büyük başlık ve giriş yazısı yerine sağ üstte bilgi işareti; Tefekkür'ün ne olduğu ve Yayın İlkeleri Hakkında'da */
-  .tef-ust{display:flex;justify-content:flex-end;padding:10px 4px 2px}
+  .tef-ust{display:flex;justify-content:flex-end;align-items:center;height:46px;box-sizing:border-box;padding:6px 4px}
   .tef-bilgi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--rule);color:var(--dim);text-decoration:none}
   .tef-bilgi svg{width:18px;height:18px}
-  #tefekkur .tef-entry .kapak-alan.resimsiz{aspect-ratio:2.6/1}   /* resimsiz yazıda anka kapağı İdrak'taki ölçüde */
+  /* Tefekkür listesi de İdrak gibi (10 Aralık 2026): ekranda iki kart, kaydırınca ikişer ikişer. En üstte bilgi işareti kendi
+     satırında; iki kart ona yer açacak kadar kısalır (--tef-y). Kartın kuralları İdrak'la ortak (#feed, #saved, #tefekkur). */
+  #tefekkur .entry{height:var(--tef-y,var(--kart-y,auto))}
+  #tefekkur .tef-entry .acts{flex:none;margin:2px 0 0;padding:0}
+  #tefekkur > .tef-ust{scroll-snap-align:start;scroll-snap-stop:always}   /* ilk durak: bilgi satırı ve altındaki iki kart */
+  #tefekkur > .tef-entry.entry:first-of-type{scroll-snap-align:none}
   .tef-kart{display:block;position:relative;overflow:hidden;padding:17px 16px 15px 26px;margin:14px 0;background:var(--kart);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--golge);text-decoration:none;color:inherit}
   .tef-kart::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:8px;background:linear-gradient(90deg,var(--ember) 0 50%,var(--turkuaz) 50% 100%)}
   /* Tefekkür yazısı uygulamanın içinde okunur: başlık, panorama ve kaydırma şeridi yerinde kalır */
@@ -491,7 +496,6 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .tef-oku .tef-kapak img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:12px;background:var(--rule)}
   .tef-oku .tef-kapak figcaption{font:11.5px/1.4 var(--sans);color:var(--dim);margin:6px 2px 0;text-align:end}
   .tef-entry .kapak-alan{cursor:pointer}
-  #tefekkur .tef-entry .kapak-alan{aspect-ratio:1200/630}   /* Tefekkür listesinde tablo kırpılmadan, bütünüyle görünsün */
   .tef-oku h1{font-family:var(--serif);font-weight:500;font-size:clamp(26px,7vw,34px);line-height:1.2;margin:0 0 10px;color:var(--vellum)}
   .tef-oku .yazar-satir{font:14px/1.5 var(--sans);color:var(--dim);margin:0 0 22px}
   .tef-oku .yazar-satir strong{font-weight:600;color:var(--ember)}
@@ -768,34 +772,29 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
       background-image:image-set(url(dunya-gece-bayram.webp) type("image/webp"), url(dunya-gece-bayram.jpg) type("image/jpeg")),image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#225595 0%,#285997 5%,#2E5D9B 10%,#3363A0 15%,#3768A3 20%,#3D6FA9 25%,#4474AD 30%,#4C73A7 35%,#5D7DAB 40%,#5D779D 45%,#637797 50%,#606C88 55%,#5B647D 60%,#576074 65%,#48536F 70%,#0C161E 75%,#07101D 80%,#18222D 85%,#121D2A 90%,#0F1A26 95%,#1B2D42 100%),linear-gradient(#133263 0%,#133565 5%,#153867 10%,#133A6C 15%,#173C6C 20%,#1B3F6E 25%,#23426E 30%,#2C4370 35%,#33466D 40%,#3B4969 45%,#414863 50%,#3A435E 55%,#373C4F 60%,#273752 65%,#263755 70%,#243451 75%,#292629 80%,#20232E 85%,#1B2B49 90%,#1D2D47 95%,#1D2D4A 100%)}
     :root.bayram[data-tema="acik"] .manzara::after{background:url(dunya-gunduz-bayram.jpg) 50% 50%/62.5% 100% no-repeat,url(dunya-gunduz.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#DCE8F1 0%,#DCE7F4 5%,#E0EAF2 10%,#E3EDF1 15%,#E9EEF3 20%,#EEF0EF 25%,#F3F2EC 30%,#F5EDE1 35%,#FBF1E1 40%,#FDEAD9 45%,#FDEAD4 50%,#F9E5CB 55%,#F2E0C3 60%,#EDDBC1 65%,#E0CEB9 70%,#1F2C2C 75%,#0D1825 80%,#2E383E 85%,#1D2934 90%,#18262F 95%,#80807F 100%) 0 0/19% 100% no-repeat,linear-gradient(#A5C7E6 0%,#A1C5E7 5%,#A5C8E7 10%,#A7C9E5 15%,#ACCAE3 20%,#B3CADF 25%,#BACADA 30%,#BFCBD5 35%,#C7CACD 40%,#CACAC6 45%,#CBC5BD 50%,#BAB7B2 55%,#887D7A 60%,#747D8C 65%,#6A798D 70%,#657589 75%,#313030 80%,#242930 85%,#59677C 90%,#576E87 95%,#5A738D 100%) 100% 0/19% 100% no-repeat;
       background-image:image-set(url(dunya-gunduz-bayram.webp) type("image/webp"), url(dunya-gunduz-bayram.jpg) type("image/jpeg")),image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#DCE8F1 0%,#DCE7F4 5%,#E0EAF2 10%,#E3EDF1 15%,#E9EEF3 20%,#EEF0EF 25%,#F3F2EC 30%,#F5EDE1 35%,#FBF1E1 40%,#FDEAD9 45%,#FDEAD4 50%,#F9E5CB 55%,#F2E0C3 60%,#EDDBC1 65%,#E0CEB9 70%,#1F2C2C 75%,#0D1825 80%,#2E383E 85%,#1D2934 90%,#18262F 95%,#80807F 100%),linear-gradient(#A5C7E6 0%,#A1C5E7 5%,#A5C8E7 10%,#A7C9E5 15%,#ACCAE3 20%,#B3CADF 25%,#BACADA 30%,#BFCBD5 35%,#C7CACD 40%,#CACAC6 45%,#CBC5BD 50%,#BAB7B2 55%,#887D7A 60%,#747D8C 65%,#6A798D 70%,#657589 75%,#313030 80%,#242930 85%,#59677C 90%,#576E87 95%,#5A738D 100%)}
-    :is(#feed,#saved){grid-template-columns:repeat(var(--sutun),minmax(0,1fr))}
+    :is(#feed,#saved,#tefekkur){grid-template-columns:repeat(var(--sutun),minmax(0,1fr))}
     /* kaydırınca sıra sıra oturur */
-    :is(#feed,#saved) > .entry:nth-of-type(2n+1){scroll-snap-align:none;scroll-snap-stop:normal}
-    :is(#feed,#saved) > .entry:nth-of-type(4n+1){scroll-snap-align:start;scroll-snap-stop:always}
+    :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(2n+1){scroll-snap-align:none;scroll-snap-stop:normal}
+    :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(4n+1){scroll-snap-align:start;scroll-snap-stop:always}
     /* Paylaşılan yazı kutusu: resim bir kart genişliğinde solda, başlık, özet ve düğmeler yanında */
     #acilanAlan .acilan{display:flow-root}
     #acilanAlan .acilan .kapak-alan{float:left;float:inline-start;width:calc((100% - 14px * (var(--sutun) - 1)) / var(--sutun));max-height:none;
       aspect-ratio:16/9;margin:2px 22px 10px 0;margin-block:2px 10px;margin-inline:0 22px}
     /* kart altındaki düğmeler biraz sık: kaynağın adına yer kalsın */
     .serit .act{width:30px}
-    /* Tefekkür de dört sütun; bir sıradaki kartlar aynı boyda, kaydet ve paylaş en altta, anka kapağı yazı resimleriyle aynı ölçüde */
-    #tefekkur{display:grid;grid-template-columns:repeat(var(--sutun),minmax(0,1fr));column-gap:14px;align-items:stretch}
-    #tefekkur > :not(.entry){grid-column:1 / -1}
-    #tefekkur .tef-entry{margin:0 0 14px;display:flex;flex-direction:column}
-    #tefekkur .tef-entry .acts{margin-top:auto}
-    #tefekkur .tef-entry .kapak-alan.resimsiz{aspect-ratio:1200/630}
+    /* Tefekkür de İdrak gibi dört sütun (kuralları ortak) */
   }
   /* Dar bilgisayar ve yatay tablette üç kart yan yana: kart telefondaki kart kadar geniş kalsın, kaynağın adı sığsın */
   @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (max-width:1269px){
     :root{--sutun:3}
-    :is(#feed,#saved) > .entry:nth-of-type(4n+1){scroll-snap-align:none;scroll-snap-stop:normal}
-    :is(#feed,#saved) > .entry:nth-of-type(3n+1){scroll-snap-align:start;scroll-snap-stop:always}
+    :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(4n+1){scroll-snap-align:none;scroll-snap-stop:normal}
+    :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(3n+1){scroll-snap-align:start;scroll-snap-stop:always}
   }
   /* Küçük bilgisayar penceresinde iki kart yan yana */
   @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (max-width:999px){
     :root{--sutun:2}
-    :is(#feed,#saved) > .entry:nth-of-type(3n+1){scroll-snap-align:none;scroll-snap-stop:normal}
-    :is(#feed,#saved) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
+    :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(3n+1){scroll-snap-align:none;scroll-snap-stop:normal}
+    :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
   }
 </style>
 </head>
@@ -2260,6 +2259,7 @@ function cizTefekkur(){
     const metin = S.tefMetin[S.tefAcik];
     const cevrilmis = tefCeviriGorunuyor(S.tefAcik) ? S.tefCeviri[S.tefAcik + "|" + S.ceviriDili] : null;
     $("#count").textContent = "";
+    $("#tefekkur").classList.remove("tef-liste");
     $("#tefekkur").innerHTML = `<div class="tef-oku"><button class="tef-geri" type="button" data-tefgeri="1">← ${t("nav_tefekkur")}</button><div class="tef-metin">${
       metin === undefined ? `<div class="state"><p>${t("yukleniyor")}</p></div>`
       : metin === null ? `<div class="state"><p>${t("hic_acilmadi")}</p></div>` : (cevrilmis || metin)}</div></div>` + altBaglantilar();
@@ -2280,7 +2280,9 @@ function cizTefekkur(){
       ? liste.map(x => tefKart(tefOge(x), true)).join("")
       : `<div class="state"><img class="mark" src="logo-seffaf.png?v=20261129" alt="" aria-hidden="true">
           <h3>${t("tef_yakinda")}</h3><p>${t("tef_yakinda_aciklama")}</p></div>`;
+  $("#tefekkur").classList.add("tef-liste");
   $("#tefekkur").innerHTML = giris + govde + altBaglantilar();
+  requestAnimationFrame(() => kartlariSigdir());
 }
 
 /* ---------- Çizim ---------- */
@@ -2533,7 +2535,7 @@ function kartlariSigdir(){
   try { kartlariSigdirAsil(); } finally {
     try {
       if (!sigdirGozcu) sigdirGozcu = new MutationObserver(sigdirmaPlanla);
-      for (const id of ["feed", "saved"]) { const el = document.getElementById(id); if (el) sigdirGozcu.observe(el, { childList: true, subtree: true }); }
+      for (const id of ["feed", "saved", "tefekkur"]) { const el = document.getElementById(id); if (el) sigdirGozcu.observe(el, { childList: true, subtree: true }); }
     } catch (e) {}
   }
 }
@@ -2607,7 +2609,7 @@ function kartiSigdir(e, sabit){
   }
 }
 function kartlariSigdirAsil(){
-  const kartlar = [...document.querySelectorAll(":is(#feed,#saved) .entry")];
+  const kartlar = [...document.querySelectorAll(":is(#feed,#saved,#tefekkur) .entry")];
   const yanYana = matchMedia("(orientation:landscape)").matches;
   for (const e of kartlar) {
     kartiSigdir(e, false);
@@ -2667,14 +2669,18 @@ function yerlesimiOlc(){
   let y;
   if (masa) {
     const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sutun"), 10) || 4;
-    const kap = ["feed", "saved"].map(id => document.getElementById(id)).find(e => e && e.clientWidth);
+    const kap = ["feed", "saved", "tefekkur"].map(id => document.getElementById(id)).find(e => e && e.clientWidth);
     const W = kap ? kap.clientWidth : document.documentElement.clientWidth - 36;
     const en = (W - 14 * (n - 1)) / n;
     y = Math.max(220, Math.min(Math.floor(window.innerHeight - ust - alt - 34), Math.round(en * 1.1)));
   } else y = yanYana ? Math.max(170, Math.floor(window.innerHeight - ust - alt - ara * 2 - 14))
                      : Math.max(200, Math.floor((window.innerHeight - ust - alt - ara * 3) / 2));
+  // Tefekkür: en üstteki bilgi satırı (46 piksel) ile iki kart ilk ekrana birlikte sığsın; dikte iki kart yarışar kısalır
+  const BILGI = 46;
+  const tefY = masa ? Math.max(220, Math.min(y, Math.floor(window.innerHeight - ust - alt - 34 - BILGI)))
+             : yanYana ? Math.max(170, y - BILGI) : Math.max(200, y - Math.ceil(BILGI / 2));
   const r = document.documentElement.style;
-  r.setProperty("--ust-y", ust + "px"); r.setProperty("--alt-y", alt + "px"); r.setProperty("--kart-y", y + "px");
+  r.setProperty("--ust-y", ust + "px"); r.setProperty("--alt-y", alt + "px"); r.setProperty("--kart-y", y + "px"); r.setProperty("--tef-y", tefY + "px");
   kartlariSigdir();
   paylasilanaHizala();
   cubuguSigdir();

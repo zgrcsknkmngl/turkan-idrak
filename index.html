@@ -3216,8 +3216,11 @@ document.addEventListener("click", e=>{
   if(!h) return;
   if(h.dataset.oku){
     okunduIsaretle(h.dataset.oku); const en=h.closest(".entry"); if(en) en.classList.add("okundu");
-    // tarayıcıda yeni sekme açma: aynı sekmede aç, geri gelince okur kaldığı yeri bulsun
-    if(h.tagName==="A" && !kuruluMu()){
+    // Tarayıcıda (10 Aralık 2026) kaynak yeni sekmede açılır (bağlantının kendi target="_blank"ı): Türkan sekmesi kaldığı yerde,
+    // yeniden yüklenmeden açık kalır; telefonda geri tuşu yeni sekmeyi kapatıp Türkan'a döner.
+    // Uygulamada hiçbir şey değişmez: yüklü uygulamada kaynak bugünkü gibi uygulama içi pencerede açılır; uygulama tarayıcı
+    // görünümüne düştüğünde de eskisi gibi aynı sekmede açılır, geri gelince okur kaldığı yeri bulur.
+    if(h.tagName==="A" && !kuruluMu() && uygulamada()){
       e.preventDefault();
       try{ sessionStorage.setItem("ti.donus", JSON.stringify({ekran:S.ekran, kategori:S.kategori, suzgec:S.suzgec, goster:S.goster, otag:!!S.otag, otagZaman:S.otagZaman, y:Math.round(scrollY)})); }catch(_){}
       location.assign(h.href);

@@ -729,6 +729,23 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .gozde-grup>.etk{padding:6px 8px 6px 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:11em}
   .gozde-grup>.ok{padding:6px 11px 6px 8px;font-size:10px;opacity:.85;border-inline-start:1px solid rgba(46,196,207,.35)}
   @media (max-width:480px){ #cubukYeri .cubuk:not(.kayit-cubuk){flex-wrap:nowrap;gap:5px} #cubukYeri .cubuk:not(.kayit-cubuk) .mini:not(.gozde-grup){padding:6px 10px;white-space:nowrap} #cubukYeri .gozde-grup>.etk{padding-left:10px;padding-right:6px} #cubukYeri .gozde-grup>.ok{padding-left:6px;padding-right:9px} #cubukYeri .cubuk .ara-mini{padding-left:9px;padding-right:9px} }
+  /* Otağ (10 Aralık 2026): Gözdeler'in sağında. Açıkken araç satırının altında tek satır açıklama (üst blokla birlikte durur,
+     kartlar ekrana yine ikişer sığar); kartın resminde sol üstte sıra, sağ üstte kaç kaynağın ve ülkenin yazdığı */
+  .cubuk .otag-mini{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .cubuk .otag-mini svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #cubukYeri .otag-aciklama{margin:-1px 0 0;padding:0 20px 7px;font:italic 600 17px/1.25 var(--serif);letter-spacing:.01em;color:#DCE6F2}
+  :root[data-tema="acik"] #cubukYeri .otag-aciklama{color:#1C2F4A}
+  .kapak-alan .otag-sira,.kapak-alan .otag-rozet{position:absolute;top:8px;z-index:3;background:rgba(8,18,34,.74);color:#fff;font:600 12px/1 var(--sans);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
+  .kapak-alan .otag-sira{inset-inline-start:8px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;display:grid;place-items:center;border-radius:6px}
+  .kapak-alan .otag-rozet{inset-inline-end:8px;padding:4px 9px;border-radius:999px;font-size:11.5px;white-space:nowrap}
+  .kapak-alan.resimsiz:has(> .otag-sira){container-type:inline-size}   /* resimsiz kartta Türkan bandının altına */
+  .kapak-alan.resimsiz > .otag-sira,.kapak-alan.resimsiz > .otag-rozet{top:calc(100cqw * 154 / 1200 + 8px)}
+  /* Araç satırı dar ekranda tek satıra sığmazsa sırayla: Gözdeler yalnız yıldızla, Otağ yalnız simgeyle, düğmeler daha sık */
+  #cubukYeri .cubuk.dar1 .dar-gizle{display:none}
+  #cubukYeri .cubuk.dar2 .otag-mini{gap:0} #cubukYeri .cubuk.dar2 .otag-mini>span{display:none}
+  #cubukYeri .cubuk.dar3{gap:2px!important} #cubukYeri .cubuk.dar3 .mini:not(.gozde-grup){padding:6px 5px!important}
+  @media (max-width:480px){ #cubukYeri .cubuk:not(.kayit-cubuk){gap:3px} #cubukYeri .cubuk:not(.kayit-cubuk) .mini:not(.gozde-grup){padding:6px 7px} #cubukYeri .gozde-grup>.etk{padding-left:8px;padding-right:5px} #cubukYeri .gozde-grup>.ok{padding-left:5px;padding-right:7px} }
 </style>
 </head>
 <body>
@@ -1026,7 +1043,9 @@ const SOZLUK = {
     gozde_yok:"Henüz gözde kaynağın yok",
     gozde_bos:"Gözde kaynaklarında şu an yazı yok",
     gozde_nasil:"Bir kaynağı seçip ☆ Gözdelere ekle'ye dokun ya da Kaynaklar ekranında yıldızlara dokun. Diğer kaynaklar akışta kalmaya devam eder.",
-    tum_akisa_don:"Bütün akışa dön", tum_gozdeler:"Tüm gözdeler"
+    tum_akisa_don:"Bütün akışa dön", tum_gozdeler:"Tüm gözdeler",
+    otag:"Otağ", otag_aciklama:"Panoya İğnelenenler", otag_kaynak:n=>`${n} kaynak`, otag_ulke:n=>`${n} ülke`,
+    otag_bos:"Bu seçimde panoya iğnelenen yazı yok.", otag_hata:"Pano şu an açılamadı"
   },
   en: {
     nav_idrak:"İdrak", nav_tefekkur:"Tefekkür", nav_kayitli:"Saved", nav_kaynaklar:"Sources",
@@ -1086,7 +1105,9 @@ const SOZLUK = {
     gozde_yok:"No favorite sources yet",
     gozde_bos:"No articles from your favorite sources right now",
     gozde_nasil:"Pick a source and tap ☆ Add to favorites, or tap the stars on the Sources screen. Other sources stay in the feed.",
-    tum_akisa_don:"Back to the full feed", tum_gozdeler:"All favorites"
+    tum_akisa_don:"Back to the full feed", tum_gozdeler:"All favorites",
+    otag:"Otağ", otag_aciklama:"Pinned to the Board", otag_kaynak:n=>`${n} sources`, otag_ulke:n=>`${n} ${n==="1"||n===1?"country":"countries"}`,
+    otag_bos:"Nothing is pinned to the board for this selection.", otag_hata:"The board couldn't be opened right now"
   }
 };
 
@@ -1106,7 +1127,7 @@ const KAYNAK_EN = {"BBC Dünya":"BBC World","CSIS Endonezya":"CSIS Indonesia","T
 
 /* ---------- Tek dil: arayüz ve çeviri aynı dilde. Türkçe ve İngilizce dışındaki dillerde arayüz,
    İngilizce metinlerin makine çevirisiyle gösterilir; sonuç telefonda saklanır ---------- */
-const MT_DOKUNMA = new Set(["nav_idrak","nav_tefekkur"]);      // marka adları çevrilmez
+const MT_DOKUNMA = new Set(["nav_idrak","nav_tefekkur","otag"]);      // marka adları çevrilmez
 function arayuzKaynagi(){
   const liste = [];
   for(const [k,v] of Object.entries(SOZLUK.en)){
@@ -1470,6 +1491,7 @@ async function cek(){
 function yenileDugmesi(metin, kapali){
   const b = document.querySelector('button.mini[data-yeni="1"]');
   if(b){ b.textContent = metin; b.disabled = !!kapali; }
+  cubuguSigdir();
 }
 async function elleYenile(){
   if(S.yukleniyor) return;
@@ -1479,6 +1501,7 @@ async function elleYenile(){
   const once = new Set(); for(const y of S.tum.values()) once.add(y.id);
   yenileDugmesi(t("yenileniyor"), true);
   S.tamGeldi = false;                      // küçük akış önce gelsin, tam arşiv arkadan
+  S.otagAlindi = 0; if(S.otagDizin) S.otagDizin.alindi = 0; for(const k of Object.values(S.otagAy)) k.alindi = 0;   // Otağ da tazelensin
   await cek();
   scrollTo({top:0});
   let yeni = 0; const sayilan = new Set();
@@ -1618,7 +1641,7 @@ function ceviriSakla(id, c){
 /* Çeviriden sonra bütün ekranı yeniden çizmek yerine yalnız o kartın metnini ve düğmelerini değiştir.
    Görsel yeniden yüklenmez, sayfa kıpırdamaz. */
 function kartiYenile(id){
-  const y = [...S.yazilar,...S.kayitli,...tefOgeleri()].find(x=>x.id===id);
+  const y = [...S.otagEk,...S.yazilar,...S.kayitli,...tefOgeleri()].find(x=>x.id===id);
   if(!y) return;
   document.querySelectorAll(`article.entry [data-kay="${id}"]`).forEach(b=>{
     const eski = b.closest("article.entry"); if(!eski) return;
@@ -1630,7 +1653,7 @@ function kartiYenile(id){
 const ekrandakiler = () => {   // açık ekrandaki kartlar: İdrak'ta akış, Kayıtlı'da kaydedilenler
   const kayit = S.ekran === "saved", havuz = kayit ? S.kayitli : S.yazilar;
   return [...document.querySelectorAll((kayit ? "#saved" : "#feed") + " article.entry [data-kay]")]
-    .map(b=>havuz.find(y=>y.id===b.dataset.kay)).filter(Boolean);
+    .map(b=>(!kayit && S.otagEk.find(y=>y.id===b.dataset.kay)) || havuz.find(y=>y.id===b.dataset.kay)).filter(Boolean);
 };
 function topluDugmesi(){
   const d = document.querySelector("[data-toplu]"); if(!d) return;
@@ -1641,11 +1664,12 @@ function topluDugmesi(){
     else d.remove();
   }
   else { d.disabled = false; d.textContent = t("hepsini_cevir", sayi(kalan)); }
+  cubuguSigdir();
 }
 
 async function yaziyiCevir(id){
   S.orjIstek.delete(id); S.tekCevrilen.add(id);
-  const y = [...S.yazilar,...S.kayitli,S.acilan,...tefOgeleri()].filter(Boolean).find(x=>x.id===id);
+  const y = [...S.otagEk,...S.yazilar,...S.kayitli,S.acilan,...tefOgeleri()].filter(Boolean).find(x=>x.id===id);
   if(!y) return;
   if(!cevrilmeli(y)){ if(S.acilan && S.acilan.id===id) ciz(); else { kartiYenile(id); topluDugmesi(); } return; }   // saklı çeviri: anında
   const d = document.querySelector(`[data-cev="${id}"]`);
@@ -1699,7 +1723,7 @@ async function hepsiniCevir(){
 function kaydet(id){
   const i = S.kayitli.findIndex(x=>x.id===id);
   if(i > -1) S.kayitli.splice(i,1);
-  else { const y = S.yazilar.find(x=>x.id===id) || (S.acilan && S.acilan.id===id ? S.acilan : null) || tefOgeleri().find(x=>x.id===id); if(y) S.kayitli.unshift(y); }
+  else { const y = S.otagEk.find(x=>x.id===id) || S.yazilar.find(x=>x.id===id) || (S.acilan && S.acilan.id===id ? S.acilan : null) || tefOgeleri().find(x=>x.id===id); if(y) S.kayitli.unshift(y); }
   if(S.kayitli.length>300) S.kayitli.length=300;
   yaz("ti.kayitli", S.kayitli); ciz();
 }
@@ -1713,7 +1737,7 @@ function paylasimAdresi(y){
   return y.pay ? taban+"y/"+y.pay+"/" : taban+"?y="+encodeURIComponent(y.id);
 }
 async function paylas(id, dugme){
-  const y = [...S.yazilar, ...S.kayitli, S.acilan, ...tefOgeleri()].filter(Boolean).find(x=>x.id===id);
+  const y = [...S.otagEk, ...S.yazilar, ...S.kayitli, S.acilan, ...tefOgeleri()].filter(Boolean).find(x=>x.id===id);
   if(!y) return;
   const c = trOf(y);
   const baslik = c ? c.baslik : y.baslik;
@@ -2026,7 +2050,7 @@ function tefKapat(){
    Chrome, okur dokunmadan geçmişe eklenen adımları geri tuşunda atlar (sayfalar okuru tutamasın diye). Bu yüzden adımlar yalnız
    bir dokunuşla eklenir ve her dokunuş en çok bir adım ekler; dokunuşsuz değişikliklerde (kısayol, paylaşım bağlantısı) yalnız
    o anki adım güncellenir. */
-const EV = {e:"feed", kat:"hepsi", s:"hepsi", gf:false, et:"", ara:"", aa:false, a:null, tef:null, pen:""};   // İdrak · Tümü
+const EV = {e:"feed", kat:"hepsi", s:"hepsi", gf:false, et:"", ara:"", aa:false, ot:false, a:null, tef:null, pen:""};   // İdrak · Tümü
 const GORUNUM_ALANI = Object.keys(EV);
 const esitGorunum = (a, b) => !!a && !!b && GORUNUM_ALANI.every(k => (a[k] ?? EV[k]) === (b[k] ?? EV[k]));
 let adimAtildi = false, kendiGeri = false;
@@ -2042,7 +2066,7 @@ function acikPencere(){
   return "";
 }
 function gorunum(){
-  return { e:S.ekran, kat:S.kategori, s:S.suzgec, gf:!!S.gozdeFiltre, et:S.etiket || "", ara:S.ara || "", aa:!!S.aramaAcik,
+  return { e:S.ekran, kat:S.kategori, s:S.suzgec, gf:!!S.gozdeFiltre, et:S.etiket || "", ara:S.ara || "", aa:!!S.aramaAcik, ot:!!S.otag,
     a: S.ekran === "feed" && S.acilan ? (S.acilan.pay || S.acilan.id) : null,
     tef: S.ekran === "tefekkur" ? (S.tefAcik || null) : null, pen: acikPencere() };
 }
@@ -2128,7 +2152,7 @@ function pencereleriKapat(){
 }
 function gorunumuKur(g){
   S.ekran = g.e; S.kategori = g.kat; S.suzgec = g.s; S.gozdeFiltre = !!g.gf; S.etiket = g.et || "";
-  S.ara = g.ara || ""; S.aramaAcik = !!g.aa; clearTimeout(qSayac);
+  S.ara = g.ara || ""; S.aramaAcik = !!g.aa; S.otag = !!g.ot; clearTimeout(qSayac);
   const q = $("#q"); if(q) q.value = S.ara;
   const qs = $("#qsil"); if(qs) qs.classList.toggle("hide", !S.ara);
   if(g.a){
@@ -2364,7 +2388,7 @@ function yazarAdi(y, ad){
   a = adlar.length > 2 ? adlar.slice(0, 2).join(", ") + " +" + (adlar.length - 2) : adlar.join(", ");   // dilden bağımsız: "Ad Soyad, Ad Soyad +2"
   return a.length > 70 ? "" : a;
 }
-function kart(y){
+function kart(y, ek = ""){
   const c = trOf(y);
   const k = kayitliMi(y.id);
   const ad = kaynakAdi(y.kaynak);
@@ -2380,7 +2404,7 @@ function kart(y){
       y.yazar ? `<span class="yazar">${kac(y.yazar)}</span>` : ""
     }<span class="when">${nezaman(y.tarih)}</span></div>`;
   return `<article class="entry${S.okunan.includes(y.id)?" okundu":""}" data-yid="${kac(String(y.id||""))}">
-    ${kapakAlani(y, ad, "")}
+    ${kapakAlani(y, ad, ek)}
     <div class="serit">${kunye}${dugmeler}</div>
     <div class="govde">
       <div class="yazi">
@@ -2545,6 +2569,7 @@ function yerlesimiOlc(){
   r.setProperty("--ust-y", ust + "px"); r.setProperty("--alt-y", alt + "px"); r.setProperty("--kart-y", y + "px");
   kartlariSigdir();
   paylasilanaHizala();
+  cubuguSigdir();
 }
 addEventListener("resize", yerlesimiOlc);
 addEventListener("DOMContentLoaded", () => {
@@ -2669,13 +2694,202 @@ function kotala(liste){
   });
 }
 
-function cizAkis(){
-  if(S.yukleniyor) return;
-  let liste = S.yazilar;
+/* ---------- Otağ: Panoya İğnelenenler (10 Aralık 2026) ----------
+   Tarama robotu her yarım saatte son 72 saatin önem puanlarını (otag.json) ve her günün seçkisini (otag/YYYY-AA.json) yazar:
+   haberde aynı konuyu kaç kaynağın ve ülkenin yazdığı, değerlendirmede gündemle bağı ve başka kurumların da o konuyu işlemesi.
+   Seçim burada yapılır; böylece bölüm, tek kaynak, Gözdeler, konu ve arama süzgeciyle birlikte çalışır:
+   Tümü'nde 13 haber ve 9 değerlendirme, bir bölümde ya da tek kaynakta 13 yazı; her konudan tek yazı, önem sırasıyla.
+   Otağ açıkken saat düğmesi Otağ'ın kendi aralığıdır: 24 saat (canlı puanlar), 7 gün, 30 gün, tümü (günlük kayıtlar).
+   Dosyalar ilk dokunuşta iner, açılışa yük olmaz; çevrimdışıyken son alınan kopya gelir (sw.js). */
+S.otag = false; S.otagZaman = 1; S.otagEk = [];
+S.otagVeri = null; S.otagAlindi = 0; S.otagDizin = null; S.otagAy = {}; S.otagHata = 0;
+const OTAG_TAZE = 30*60e3, OTAG_KOTA = {kurum:4, dergi:2, rapor:1, kitap:1};
+const OTAG_SIMGE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.6h16.8"/><path d="M5 19.6v-6.1c0-.6.3-1.1.8-1.4L12 8l6.2 4.1c.5.3.8.8.8 1.4v6.1"/><path d="M10.2 19.6v-3.4a1.8 1.8 0 0 1 3.6 0v3.4"/><path d="M12 8V3.2"/><path d="M12 3.4h3.8l-1.1 1.4 1.1 1.4H12"/></svg>`;
+const otagNesneleri = new Map();
+/* Seçim (tara.js'teki kopyasıyla aynı): her konudan tek yazı, her kaynaktan en çok iki (havuzda az kaynak varsa payı büyür:
+   tek kaynakta 13'ün hepsi o kaynaktan); kota verilirse önce paylar doldurulur */
+function otagSec(adaylar, n, kota){
+  const out = [], alinan = new Set(), konu = new Set(), kaynak = new Map(), tur = new Map();
+  const tavan = Math.max(2, Math.ceil(n / Math.max(1, new Set(adaylar.map(a => a.ad)).size)));
+  for(const asama of (kota ? [1, 2] : [2])){
+    for(const a of adaylar){
+      if(out.length >= n) break;
+      if(alinan.has(a) || konu.has(a.k) || (kaynak.get(a.ad) || 0) >= tavan) continue;
+      if(asama === 1 && (tur.get(a.tur) || 0) >= (kota[a.tur] || 0)) continue;
+      out.push(a); alinan.add(a); konu.add(a.k); kaynak.set(a.ad, (kaynak.get(a.ad) || 0) + 1); tur.set(a.tur, (tur.get(a.tur) || 0) + 1);
+    }
+  }
+  return out.sort((a, b) => b.p - a.p);
+}
+function otagSecki(adaylar, kat, n = 13){
+  const pencere = (liste, saat, adet) => { const a = liste.filter(x => x.yas <= saat); return a.length >= adet * 3 ? a : liste.filter(x => x.yas <= 72); };
+  if(kat !== "hepsi") return [otagSec(pencere(adaylar.filter(x => x.tur === kat), 24, n), n), []];
+  const h = otagSec(pencere(adaylar.filter(x => x.n === 1), 24, 13), 13);
+  const d = otagSec(pencere(adaylar.filter(x => x.n !== 1), 48, 9), 9, OTAG_KOTA);   // büyük haberin yanında onun değerlendirmesi de olabilir
+  return [h, d];
+}
+const otagGun = ms => new Date(ms + 3*3600e3).toISOString().slice(0, 10);   // İstanbul günü
+function otagGunleri(){ if(!S.otagZaman) return null; const g = new Set(); for(let i = 0; i < S.otagZaman; i++) g.add(otagGun(Date.now() - i*864e5)); return g; }
+function otagAylari(){
+  const aylar = (S.otagDizin && S.otagDizin.aylar) || [], gunler = otagGunleri();
+  return gunler ? aylar.filter(a => [...gunler].some(g => g.startsWith(a))) : aylar;
+}
+function otagHazir(){   // seçili aralığın verisi elde mi, taze mi
+  if(S.otagZaman === 1) return {var: !!S.otagVeri, taze: !!S.otagVeri && Date.now() - S.otagAlindi < OTAG_TAZE};
+  if(!S.otagDizin) return {var: false, taze: false};
+  const aylar = otagAylari(), buAy = otagGun(Date.now()).slice(0, 7);
+  return {var: aylar.every(a => S.otagAy[a]),
+          taze: Date.now() - S.otagDizin.alindi < OTAG_TAZE && aylar.every(a => S.otagAy[a] && (a < buAy || Date.now() - S.otagAy[a].alindi < OTAG_TAZE))};
+}
+let otagSuruyor = null;
+function otagGetir(zorla){
+  if(otagSuruyor) return otagSuruyor;
+  const canli = S.otagZaman === 1;
+  otagSuruyor = (async () => {
+    try{
+      if(canli){
+        const v = await yedekliGetir("otag.json");
+        if(!v || !v.y) throw new Error("otag.json");
+        S.otagVeri = v; S.otagAlindi = Date.now();
+      } else {
+        if(zorla || !S.otagDizin || Date.now() - S.otagDizin.alindi > OTAG_TAZE){
+          const d = await yedekliGetir("otag/dizin.json");
+          S.otagDizin = {aylar: Array.isArray(d && d.aylar) ? d.aylar : [], alindi: Date.now()};
+        }
+        const buAy = otagGun(Date.now()).slice(0, 7);
+        for(const a of otagAylari()){
+          const k = S.otagAy[a];
+          if(k && !zorla && (a < buAy || Date.now() - k.alindi < OTAG_TAZE)) continue;   // geçmiş ayın kaydı değişmez
+          try{ const v = await yedekliGetir("otag/" + a + ".json"); if(!v || !v.gunler) throw new Error(a); S.otagAy[a] = {v, alindi: Date.now()}; }
+          catch(e){ if(!k) throw e; }
+        }
+      }
+      S.otagHata = 0;
+    }catch(e){ S.otagHata = Date.now(); }
+    otagSuruyor = null;
+    if(S.otag && S.ekran === "feed" && !S.yukleniyor) otagYenidenCiz();
+  })();
+  return otagSuruyor;
+}
+function otagYenidenCiz(){
+  const capa = capaBul(), yy = scrollY;
+  cizAkis();
+  try{ if(donus && !ACILIS && !okurDokundu){ yerineDon(); return; } }catch(e){}
+  const el = capa && document.querySelector('.entry[data-yid="' + CSS.escape(capa.id) + '"]');
+  if(el) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - capa.ust)); else scrollTo(0, yy);
+}
+// Canlı (24 saat): akışın süzgeçlerinden geçen yazılar, sunucunun puanıyla
+function otagCanliAdaylar(liste){
+  const v = S.otagVeri.y || {}, simdi = Date.now(), turu = new Map(S.kaynaklar.map(k => [k.ad, k.tur || "kurum"]));
+  const gorulen = new Set(), out = [];
+  for(const y of liste){
+    const a = v[y.id]; if(!a || y.tef || gorulen.has(y.id)) continue;
+    const z = yaziZamani(y); if(z === -Infinity) continue;
+    gorulen.add(y.id);
+    out.push({y, ad: y.kaynak, tur: turu.get(y.kaynak) || "kurum", p: +a[0] || 0, k: a[1], sn: a[2] || 1, un: a[3] || 0, n: a[4] ? 1 : 0, yas: (simdi - z) / 3600000, z});
+  }
+  return out.sort((a, b) => b.p - a.p || b.z - a.z);
+}
+// Günlük kayıttaki yazı: ajans arşivinden düşmüş olsa da kartı çizilebilsin
+const otagNesne = (id, d) => Object.assign({id, kaynak: d.k, baslik: d.b || "", ozet: d.o || "", link: d.l || "", tarih: d.z || ""},
+  d.g ? {gorsel: d.g} : {}, d.a ? {yazar: d.a} : {}, d.c ? {pay: d.c} : {},
+  d.r !== undefined ? {tr: d.r} : {}, Array.isArray(d.r) && d.r[0] ? {ara: d.r[0]} : {});
+function otagJetonlari(s){
+  const j = new Set(), o = new Set();
+  for(const p of String(s || "").split(" ")){ if(!p) continue; const oz = p.endsWith("*"), k = oz ? p.slice(0, -1) : p; j.add(k); if(oz) o.add(k); }
+  return {j, o};
+}
+/* Günler arası: robotun o gün aynı konu dediği yazılar tek konu; farklı günlerde aynı konunun imzası (kümedeki başlıkların
+   en sık kökleri) benzeşiyorsa yine tek konu: haftalık panoda bir konu bir kez görünür */
+function otagGrupla(adaylar){
+  const liderler = [], dizin = new Map(), gunKonu = new Map();
+  for(const a of adaylar){
+    let k = -1;
+    for(const x of a.dk) if(gunKonu.has(x)){ k = gunKonu.get(x); break; }
+    if(k < 0){
+      const bak = new Set(); for(const t of a.j) for(const l of (dizin.get(t) || [])) bak.add(l);
+      for(const l of [...bak].sort((x, y) => x - y)){
+        const b = liderler[l]; let ortak = 0, oz = 0;
+        for(const t of a.j) if(b.j.has(t)){ ortak++; if(a.o.has(t) && b.o.has(t)) oz++; }
+        if((ortak >= 3 && oz >= 2) || (ortak >= 2 && ortak / (a.j.size + b.j.size - ortak) >= 0.3)){ k = l; break; }
+      }
+    }
+    if(k < 0){ k = liderler.length; liderler.push(a); for(const t of a.j){ let x = dizin.get(t); if(!x) dizin.set(t, x = []); x.push(k); } }
+    a.k = k;
+    for(const x of a.dk) if(!gunKonu.has(x)) gunKonu.set(x, k);
+  }
+}
+// 7 gün, 30 gün, tümü: günlük kayıtlardaki yazılar, puanın tazelik payı olmadan karşılaştırılır
+function otagKayitAdaylari(){
+  const gunler = otagGunleri(), birlesik = new Map(), konular = new Map();
+  for(const a of otagAylari()){
+    const v = S.otagAy[a] && S.otagAy[a].v; if(!v) continue;
+    for(const [g, gn] of Object.entries(v.gunler || {})){
+      if(gunler && !gunler.has(g)) continue;
+      for(const id of [...(gn.h || []), ...(gn.d || []), ...Object.values(gn.s || {}).flat()]){
+        const d = v.y && v.y[id]; if(!d) continue;
+        const e = birlesik.get(id); if(!e || (+d.p || 0) > (+e.p || 0)) birlesik.set(id, d);
+        if(gn.k && gn.k[id] !== undefined){ let x = konular.get(id); if(!x) konular.set(id, x = new Set()); x.add(g + ":" + gn.k[id]); }
+      }
+    }
+  }
+  const acik = new Set(S.kaynaklar.filter(k => k.acik).map(k => k.ad)), nesneler = [];
+  for(const [id, d] of birlesik){
+    if(!acik.has(d.k)) continue;
+    let y = S.tum.get(id);
+    if(!y || (y.tr === undefined && d.r !== undefined)){ y = otagNesneleri.get(id); if(!y){ y = otagNesne(id, d); otagNesneleri.set(id, y); } }
+    if(taze(y)) nesneler.push([y, d]);
+  }
+  const gecen = new Set(suzgectenGecir(nesneler.map(x => x[0]), false));
+  const adaylar = nesneler.filter(([y]) => gecen.has(y)).map(([y, d]) => { const j = otagJetonlari(d.j);
+    return {y, ad: d.k, tur: d.t || turBul(d.k), p: +d.p || 0, sn: d.s || 1, un: d.u || 0, n: d.n ? 1 : 0, yas: 0, j: j.j, o: j.o, dk: konular.get(y.id) || new Set(), z: yaziZamani(y)}; });
+  adaylar.sort((a, b) => b.p - a.p || b.z - a.z);
+  otagGrupla(adaylar);
+  return adaylar;
+}
+function otagHazirla(liste){
+  const h = otagHazir();
+  if(!h.taze && !otagSuruyor && Date.now() - S.otagHata > 60e3) otagGetir();
+  if(!h.var) return {yazilar: [], bilgi: new Map(), durum: S.otagHata && !otagSuruyor ? "hata" : "yukleniyor"};
+  const kat = S.suzgec !== "hepsi" ? turBul(S.suzgec) : S.kategori;
+  const [hb, db] = otagSecki(S.otagZaman === 1 ? otagCanliAdaylar(liste) : otagKayitAdaylari(), kat);
+  const secki = [...hb, ...db];
+  S.otagEk = secki.map(a => a.y);
+  return {yazilar: S.otagEk.slice(), bilgi: new Map(secki.map((a, i) => [a.y.id, {sira: i + 1, sn: a.sn, un: a.un}])), durum: "tamam"};
+}
+function otagIsaret(b){
+  if(!b) return "";
+  return `<span class="otag-sira" aria-hidden="true">${sayi(b.sira)}</span>` +
+    (b.sn >= 3 ? `<span class="otag-rozet"><bdi>${kac(t("otag_kaynak", sayi(b.sn)))}${b.un ? " · " + kac(t("otag_ulke", sayi(b.un))) : ""}</bdi></span>` : "");
+}
+function otagDurumu(ot){
+  if(ot.durum === "yukleniyor") return `<div class="state"><p>${t("yukleniyor")}</p></div>`;
+  const isaret = `<img class="mark" src="logo-seffaf.png?v=20261129" alt="" aria-hidden="true">`;
+  if(ot.durum === "hata") return `<div class="state">${isaret}<h3>${t("otag_hata")}</h3><p>${t("hic_aciklama")}</p>
+      <button class="go" data-otag-yenile="1">${t("yeniden_dene")}</button></div>`;
+  if(ot.yazilar.length) return "";
+  const sonraki = S.otagZaman === 1 ? 7 : S.otagZaman === 7 ? 30 : 0;
+  return `<div class="state">${isaret}<h3>${t("otag_bos")}</h3>
+      ${sonraki ? `<button class="go" data-zaman="${sonraki}">${kac(t("zaman_genislet", t("zaman_"+sonraki)))}</button>` : `<button class="go" data-otag="1">${t("tum_akisa_don")}</button>`}</div>`;
+}
+
+/* Dar ekranda araç satırı tek satıra sığmazsa sırayla: Gözdeler yalnız yıldızla, Otağ yalnız simgeyle, düğmeler daha sık.
+   Açık Gözdeler düğmesi taşmaz, daralıp yazısını keser: o da sığmamak sayılır. */
+function cubuguSigdir(){
+  const c = document.querySelector("#cubukYeri .cubuk:not(.kayit-cubuk)"); if(!c) return;
+  const g = c.querySelector(".gozde-grup > .etk");
+  const sigmiyor = () => c.scrollWidth > c.clientWidth + 1 || (g && g.scrollWidth > g.clientWidth + 1);
+  c.classList.remove("dar1", "dar2", "dar3");
+  for(const s of ["dar1", "dar2", "dar3"]){ if(!sigmiyor()) break; c.classList.add(s); }
+}
+
+/* Akışın süzgeçleri: bölüm, tek kaynak, Gözdeler, zaman, konu, arama. Otağ da bunlardan geçen yazılardan seçer
+   (zaman hariç: Otağ'ın kendi aralığı var). */
+function suzgectenGecir(liste, zamanla){
   if(S.kategori!=="hepsi") liste = liste.filter(y=>turBul(y.kaynak)===S.kategori);
   if(S.suzgec!=="hepsi")   liste = liste.filter(y=>y.kaynak===S.suzgec);
   if(S.gozdeFiltre)        liste = liste.filter(y=>S.gozde.has(y.kaynak));
-  if(S.zaman){             // yayıncının verdiği yayın saatine göre; tarihi olmayan yazı yalnız bütün akışta
+  if(zamanla && S.zaman){  // yayıncının verdiği yayın saatine göre; tarihi olmayan yazı yalnız bütün akışta
     const sinir = Date.now() - S.zaman*86400000;
     liste = liste.filter(y=>{ const d = tarihOku(y.tarih); return d && d.getTime() >= sinir; });
   }
@@ -2698,12 +2912,20 @@ function cizAkis(){
       return kelimeler.every(w=>m.includes(w));
     });
   }
-  if(S.kategori==="hepsi" && S.suzgec==="hepsi" && !S.gozdeFiltre && !S.etiket && !S.ara.trim()) liste = kotala(liste);
+  return liste;
+}
+
+function cizAkis(){
+  if(S.yukleniyor) return;
+  let liste = suzgectenGecir(S.yazilar, !S.otag);
+  const ot = S.otag ? otagHazirla(liste) : null;
+  if(ot) liste = ot.yazilar;
+  else if(S.kategori==="hepsi" && S.suzgec==="hepsi" && !S.gozdeFiltre && !S.etiket && !S.ara.trim()) liste = kotala(liste);
   $("#count").textContent = S.yazilar.length
     ? t("kaynak_yazi", sayi(S.kaynaklar.filter(k=>k.acik).length), sayi(S.yazilar.length))
     : "";
 
-  if(!liste.length){
+  if(!liste.length && !ot){
     if(S.zaman && S.yazilar.length){
       const sonraki = S.zaman===1 ? 7 : S.zaman===7 ? 30 : 0;
       $("#feed").innerHTML = `<div class="state">
@@ -2749,19 +2971,21 @@ function cizAkis(){
       </div>`;
     return;
   }
-  const parca = liste.slice(0, S.goster);
+  const parca = ot ? liste : liste.slice(0, S.goster);
   const cevrilmemis = parca.filter(topluCevrilmeli).length;
   const cevrilmis = parca.filter(y => trOf(y)).length;
+  const zz = ot ? S.otagZaman : S.zaman;
   const cubuk = `<div class="cubuk">
       <button class="mini" data-yeni="1"${S.yukleniyor?" disabled":""}>${S.yukleniyor ? t("yenileniyor") : (S.yenileMesaj || t("yenile"))}</button>
-      <span class="zaman-kutu"><button class="mini${S.zaman?" secili":""}" data-zaman-ac="1" aria-haspopup="menu" aria-expanded="false"${S.zaman?"":` aria-label="${t("zaman_araligi")}" title="${t("zaman_araligi")}"`}>${S.zaman ? t("zaman_k"+S.zaman) : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`}${S.zaman ? "" : `<span class="ok" aria-hidden="true">▾</span>`}</button><div class="zaman-menu" role="menu" hidden>${
-        [1,7,30,0].map(g=>`<button role="menuitemradio" aria-checked="${S.zaman===g}" data-zaman="${g}">${t("zaman_"+g)}</button>`).join("")}</div></span>
+      <span class="zaman-kutu"><button class="mini${zz?" secili":""}" data-zaman-ac="1" aria-haspopup="menu" aria-expanded="false"${zz?"":` aria-label="${t("zaman_araligi")}" title="${t("zaman_araligi")}"`}>${zz ? t("zaman_k"+zz) : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`}${zz ? "" : `<span class="ok" aria-hidden="true">▾</span>`}</button><div class="zaman-menu" role="menu" hidden>${
+        [1,7,30,0].map(g=>`<button role="menuitemradio" aria-checked="${zz===g}" data-zaman="${g}">${t("zaman_"+g)}</button>`).join("")}</div></span>
       ${cevrilmemis ? `<button class="mini" data-toplu="1"${S.topluCeviri?" disabled":""}>${
           S.topluCeviri ? t("cevriliyor_n", S.topluKalan||0) : t("hepsini_cevir", sayi(cevrilmemis))}</button>`
         : (cevrilmis ? `<button class="mini" data-orj-toplu="1">${t("ceviri_acik")}</button>` : "")}
       ${S.gozdeFiltre
-        ? `<span class="mini secili kaynak-sec gozde-grup"><button class="etk" data-gozde-filtre="1" aria-pressed="true" title="${kac(t("tum_akisa_don"))}">★ ${S.suzgec!=="hepsi" ? kac(kaynakAdi(S.suzgec)) : t("gozdeler")+(S.gozde.size ? " ("+sayi(S.gozde.size)+")" : "")}</button><button class="ok" data-gozde-ac="1" aria-haspopup="dialog" aria-label="${kac(t("gozdeler"))}">▾</button></span>`
-        : `<button class="mini" data-gozde-filtre="1" aria-pressed="false">★ ${t("gozdeler")}${S.gozde.size ? " ("+sayi(S.gozde.size)+")" : ""}</button>`}
+        ? `<span class="mini secili kaynak-sec gozde-grup"><button class="etk" data-gozde-filtre="1" aria-pressed="true" title="${kac(t("tum_akisa_don"))}">★ ${S.suzgec!=="hepsi" ? kac(kaynakAdi(S.suzgec)) : `<span class="dar-gizle">${t("gozdeler")}</span>`+(S.gozde.size ? " ("+sayi(S.gozde.size)+")" : "")}</button><button class="ok" data-gozde-ac="1" aria-haspopup="dialog" aria-label="${kac(t("gozdeler"))}">▾</button></span>`
+        : `<button class="mini" data-gozde-filtre="1" aria-pressed="false" aria-label="${kac(t("gozdeler"))}">★ <span class="dar-gizle">${t("gozdeler")}</span>${S.gozde.size ? " ("+sayi(S.gozde.size)+")" : ""}</button>`}
+      <button class="mini otag-mini${ot?" secili":""}" data-otag="1" aria-pressed="${!!ot}" aria-label="${kac(t("otag"))}" title="${kac(t("otag_aciklama"))}">${OTAG_SIMGE}<span>${kac(t("otag"))}</span></button>
       <button class="mini ara-mini${S.aramaAcik?" secili":""}" id="aramaAc" aria-pressed="${!!S.aramaAcik}" aria-label="${kac(t("ara_ac"))}" title="${kac(t("ara_ac"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/></svg></button>
       ${S.dolu ? `<span class="uyari">${t("depo_doldu")}</span>` : ""}
     </div>`;
@@ -2769,8 +2993,9 @@ function cizAkis(){
   const dahaFazla = kalan
     ? `<div class="daha"><button class="mini" data-daha="1">${t("daha_eski", sayi(kalan))}</button></div>`
     : (liste.length>40 ? `<div class="daha"><span class="son">${t("arsiv_sonu", sayi(liste.length))}</span></div>` : "");
-  $("#cubukYeri").innerHTML = cubuk;
-  $("#feed").innerHTML = parca.map(kart).join("") + dahaFazla + altBaglantilar();
+  $("#cubukYeri").innerHTML = cubuk + (ot ? `<p class="otag-aciklama">${kac(t("otag_aciklama"))}</p>` : "");
+  cubuguSigdir();
+  $("#feed").innerHTML = (ot ? otagDurumu(ot) : "") + parca.map(y => kart(y, ot ? otagIsaret(ot.bilgi.get(y.id)) : "")).join("") + dahaFazla + altBaglantilar();
   requestAnimationFrame(() => { kartlariSigdir(); dugmeIpucu(); });
   if(S.otoCeviri && !S.topluCeviri && cevrilmemis) setTimeout(hepsiniCevir, 0);
 }
@@ -2878,14 +3103,14 @@ document.addEventListener("click", e=>{
   const tc = e.target.closest("[data-tefcevir]");
   if(tc){ tefYaziyiCevir(tc.dataset.tefcevir); return; }
   if(e.target.closest("[data-tefgeri]")){ tefKapat(); return; }
-  const h = e.target.closest("#aramaAc,[data-kaynak-git],[data-gozde-filtre],[data-gozde-ekle],[data-kay],[data-cev],[data-orj],[data-suz],[data-git],[data-ac],[data-sil],[data-yeni],[data-oku],[data-toplu],[data-orj-toplu],[data-daha],[data-etiket],[data-sifirla],[data-pay],[data-kat],[data-kkat],[data-kapat],#tema");
+  const h = e.target.closest("#aramaAc,[data-otag],[data-otag-yenile],[data-kaynak-git],[data-gozde-filtre],[data-gozde-ekle],[data-kay],[data-cev],[data-orj],[data-suz],[data-git],[data-ac],[data-sil],[data-yeni],[data-oku],[data-toplu],[data-orj-toplu],[data-daha],[data-etiket],[data-sifirla],[data-pay],[data-kat],[data-kkat],[data-kapat],#tema");
   if(!h) return;
   if(h.dataset.oku){
     okunduIsaretle(h.dataset.oku); const en=h.closest(".entry"); if(en) en.classList.add("okundu");
     // tarayıcıda yeni sekme açma: aynı sekmede aç, geri gelince okur kaldığı yeri bulsun
     if(h.tagName==="A" && !kuruluMu()){
       e.preventDefault();
-      try{ sessionStorage.setItem("ti.donus", JSON.stringify({ekran:S.ekran, kategori:S.kategori, suzgec:S.suzgec, goster:S.goster, y:Math.round(scrollY)})); }catch(_){}
+      try{ sessionStorage.setItem("ti.donus", JSON.stringify({ekran:S.ekran, kategori:S.kategori, suzgec:S.suzgec, goster:S.goster, otag:!!S.otag, otagZaman:S.otagZaman, y:Math.round(scrollY)})); }catch(_){}
       location.assign(h.href);
     }
     return;
@@ -2911,6 +3136,11 @@ document.addEventListener("click", e=>{
     gez("ic", () => { S.gozdeFiltre = !S.gozdeFiltre; if(!S.gozdeFiltre) S.suzgec = "hepsi"; S.goster = 40; S.ekran = "feed"; });   // Gözdeler'e yeniden dokunan tüm akışa döner
     return;
   }
+  if(h.dataset.otag){   // Otağ: her açılışta 24 saatlik panoyla başlar; yeniden dokunan akışa döner
+    gez("ic", () => { S.otag = !S.otag; if(S.otag) S.otagZaman = 1; S.goster = 40; S.ekran = "feed"; });
+    return;
+  }
+  if(h.dataset.otagYenile){ S.otagHata = 0; otagGetir(true); cizAkis(); return; }
   if(h.dataset.gozdeEkle){
     const ad = h.dataset.gozdeEkle;
     if(S.gozde.has(ad)) S.gozde.delete(ad); else S.gozde.add(ad);
@@ -2981,7 +3211,7 @@ document.addEventListener("click", e=>{
   if(e.target.closest("[data-kgozde]")){ S.kayitGozde = !S.kayitGozde; cizKayitli(); scrollTo({top:0}); return; }
   if(e.target.closest("[data-ksifirla]")){ S.kayitKat = "hepsi"; S.kayitZaman = 0; S.kayitGozde = false; cizKayitli(); scrollTo({top:0}); return; }
   const z = e.target.closest("[data-zaman]");
-  if(z){ S.zaman = +z.dataset.zaman || 0; S.goster = 40; cizAkis(); scrollTo({top:0}); return; }
+  if(z){ const g = +z.dataset.zaman || 0; if(S.otag && S.ekran === "feed") S.otagZaman = g; else S.zaman = g; S.goster = 40; cizAkis(); scrollTo({top:0}); return; }
   if(!e.target.closest(".zaman-kutu")) zamanMenuKapat();
 });
 document.addEventListener("keydown", e=>{ if(e.key === "Escape") zamanMenuKapat(); });
@@ -3305,7 +3535,7 @@ function capaBul(){
 function kaldigiYeriKaydet(){
   if(document.documentElement.classList.contains("acilis-var")) return;   // açılış videosu sürerken çıkan okur bir dahaki sefere videoyu yine görsün
   try{ localStorage.setItem("ti.kaldigi", JSON.stringify({ t: Date.now(), ekran: S.ekran, kategori: S.kategori, suzgec: S.suzgec, goster: S.goster,
-    gozdeFiltre: !!S.gozdeFiltre, zaman: S.zaman || 0, tef: S.tefAcik || null, y: Math.round(scrollY), capa: capaBul() })); }catch(e){}
+    gozdeFiltre: !!S.gozdeFiltre, zaman: S.zaman || 0, otag: !!S.otag, otagZaman: S.otagZaman, tef: S.tefAcik || null, y: Math.round(scrollY), capa: capaBul() })); }catch(e){}
 }
 addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden"){ kaldigiYeriKaydet(); konumuYaz(); } });
 addEventListener("pagehide", () => { kaldigiYeriKaydet(); konumuYaz(); });
@@ -3318,6 +3548,7 @@ if(donus && !ACILIS){
   S.suzgec = donus.suzgec || S.suzgec; S.goster = Math.min(120, Math.max(40, donus.goster || 40));   // açılış hafif kalsın: en çok 120 kart
   if(donus.gozdeFiltre) S.gozdeFiltre = true;
   if(donus.zaman) S.zaman = donus.zaman;
+  if(donus.otag){ S.otag = true; S.otagZaman = [1,7,30,0].includes(donus.otagZaman) ? donus.otagZaman : 1; }
 }
 const yerineDon = () => {
   if(!donus || ACILIS) return;

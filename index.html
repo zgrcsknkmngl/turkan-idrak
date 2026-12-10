@@ -2814,12 +2814,14 @@ S.otagVeri = null; S.otagAlindi = 0; S.otagDizin = null; S.otagAy = {}; S.otagHa
 const OTAG_TAZE = 30*60e3, OTAG_KOTA = {kurum:4, dergi:2, rapor:1, kitap:1}, OTAG_PAY_ESIK = 3;
 const OTAG_SIMGE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.6h16.8"/><path d="M5 19.6v-6.1c0-.6.3-1.1.8-1.4L12 8l6.2 4.1c.5.3.8.8.8 1.4v6.1"/><path d="M10.2 19.6v-3.4a1.8 1.8 0 0 1 3.6 0v3.4"/><path d="M12 8V3.2"/><path d="M12 3.4h3.8l-1.1 1.4 1.1 1.4H12"/></svg>`;
 const otagNesneleri = new Map();
-/* Seçim (tara.js'teki kopyasıyla aynı): her konudan tek yazı, her kaynaktan en çok iki (havuzda az kaynak varsa payı büyür:
-   tek kaynakta 13'ün hepsi o kaynaktan); kota verilirse önce paylar doldurulur, paya yalnız eşiği geçen yazı girer
-   (10 Aralık 2026: payı dolduracak layık yazı yoksa yer en yükseğe kalır) */
-function otagSec(adaylar, n, kota){
-  const out = [], alinan = new Set(), konu = new Set(), kaynak = new Map(), tur = new Map();
-  const tavan = Math.max(2, Math.ceil(n / Math.max(1, new Set(adaylar.map(a => a.ad)).size)));
+/* Seçim (tara.js'teki kopyasıyla aynı): her konudan tek yazı; her gözde panoda tek iğne (10 Aralık 2026: haber ve tahlil
+   birlikte, bir kaynak 22 iğneden yalnız birini alır; konunun en iyi yazısının kaynağı doluysa aynı konuyu yazan başka bir
+   gözde gelir). Havuzda az kaynak varsa (bir bölüm, tek kaynak süzgeci) pay büyür: tek kaynakta 13'ün hepsi o kaynaktan.
+   Kota verilirse önce paylar doldurulur, paya yalnız eşiği geçen yazı girer (payı dolduracak layık yazı yoksa yer en yükseğe kalır) */
+function otagSec(adaylar, n, kota, kaynak = new Map()){
+  const out = [], alinan = new Set(), konu = new Set(), tur = new Map();
+  const tavan = Math.max(1, Math.ceil(n / Math.max(1, new Set(adaylar.map(a => a.ad)).size)));
+  if(tavan > 1) kaynak = new Map();   // az kaynaklı havuzda haber ile tahlil birbirinin payını yemesin
   for(const asama of (kota ? [1, 2] : [2])){
     for(const a of adaylar){
       if(out.length >= n) break;
@@ -2833,8 +2835,9 @@ function otagSec(adaylar, n, kota){
 function otagSecki(adaylar, kat, n = 13){
   const pencere = (liste, saat, adet) => { const a = liste.filter(x => x.yas <= saat); return a.length >= adet * 3 ? a : liste.filter(x => x.yas <= 72); };
   if(kat !== "hepsi") return [otagSec(pencere(adaylar.filter(x => x.tur === kat), 24, n), n), []];
-  const h = otagSec(pencere(adaylar.filter(x => x.n === 1), 24, 13), 13);
-  const d = otagSec(pencere(adaylar.filter(x => x.n !== 1), 48, 9), 9, OTAG_KOTA);   // büyük haberin yanında onun değerlendirmesi de olabilir
+  const kaynak = new Map();   // haber ve tahlil aynı sayaçla: bir gözde panoda tek iğne
+  const h = otagSec(pencere(adaylar.filter(x => x.n === 1), 24, 13), 13, null, kaynak);
+  const d = otagSec(pencere(adaylar.filter(x => x.n !== 1), 48, 9), 9, OTAG_KOTA, kaynak);   // büyük haberin yanında onun değerlendirmesi de olabilir
   return [h, d];
 }
 const otagGun = ms => new Date(ms + 3*3600e3).toISOString().slice(0, 10);   // İstanbul günü

@@ -2095,7 +2095,7 @@ const OTAG_LISTE = otagIfade("reading list|okuma listesi|gift guide|hediye rehbe
 const OTAG_SAYFA = /\/(yazar|etiket|author|authors|tag|tags|topic|topics|people|person|experts?|category|kategori|section)\//i;
 const OTAG_BELGE = /\bP\d{6}\b|[A-Z]{3,}\s*,\s*[A-Z]{3,}/;
 const OTAG_KOTA = { kurum: 4, dergi: 2, rapor: 1, kitap: 1 };   // Tümü'nün 9 değerlendirmesi: önce bu paylar, kalan yer en yükseğe
-const OTAG_SURUM = 2;   // seçim kuralları değişince son üç günün kaydı bir kez yeniden çıkarılır (7 günlük görünüm de temizlensin)
+const OTAG_SURUM = 3;   // seçim kuralları değişince son üç günün kaydı bir kez yeniden çıkarılır (7 günlük görünüm de temizlensin)
 const OTAG_PAY_ESIK = 3;   // paya yalnız bu puanı geçen yazı girer: payı dolduracak layık yazı yoksa yer en yükseğe kalır
 const OTAG_BOLUMLER = ["ajans", "kurum", "dergi", "rapor", "kitap"];
 
@@ -2254,7 +2254,7 @@ function otagPuanla(sonuc, ref, gecmis) {
       x.p = (genis * tazelik + uye) * ceza;
     } else {   // değerlendirme daha yavaş eskir
       let ceza = 1;
-      if (OTAG_BASIN.test(String(x.y.link || "") + " " + String(x.y.ozet || ""))) ceza *= 0.3;   // basın açıklaması
+      if (OTAG_BASIN.test(String(x.y.link || "") + " " + String(x.y.ozet || ""))) { x.p0 = x.p = 0; continue; }   // basın açıklaması tahlil değil
       if (OTAG_HABERCE.test(otagKelimeler(b0).slice(0, 7).join(" ").toLowerCase()) || OTAG_HABERCE_TR.test(otagKucuk(x.bas))) ceza *= 0.4;   // haber kalıbı
       if (OTAG_LISTE.test(x.iki)) ceza *= 0.3;
       if (OTAG_MEDYA.test(x.iki)) ceza *= 0.3;
@@ -2308,6 +2308,9 @@ function otagPuanla(sonuc, ref, gecmis) {
     }
     return en ? en.c : null;
   };
+  // Puan iki haneye yuvarlanır: uygulama otag.json'daki yuvarlanmış puanla seçer; eşit puanda yeni yazı önce gelir. Her gözdenin
+  // tek iğnesi olduğundan sıranın küçük farkı bile seçimi değiştirir; sunucu ile uygulama aynı sırayı görmeli.
+  for (const x of yazilar) x.p = Math.round(x.p * 100) / 100;
   const puanli = yazilar.filter(x => x.p > 0).sort((a, b) => b.p - a.p || b.t - a.t || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const liderler = [], lidx = new Map(), kumeKonu = new Map();
   for (const x of puanli) {
@@ -2332,11 +2335,14 @@ function otagPuanla(sonuc, ref, gecmis) {
   return { puanli, kumeler };
 }
 
-/* Seçim (uygulamadaki kopyasıyla aynı): her konudan tek yazı, her kaynaktan en çok iki (havuzda az kaynak varsa payı
-   büyür: tek kaynakta 13'ün hepsi o kaynaktan); kota verilirse önce paylar doldurulur, paya yalnız eşiği geçen yazı girer */
-function otagSec(adaylar, n, kota) {
-  const out = [], alinan = new Set(), konu = new Set(), kaynak = new Map(), tur = new Map();
-  const tavan = Math.max(2, Math.ceil(n / Math.max(1, new Set(adaylar.map(a => a.ad)).size)));
+/* Seçim (uygulamadaki kopyasıyla aynı): her konudan tek yazı; her gözde panoda tek iğne (10 Aralık 2026: haber ve tahlil
+   birlikte, bir kaynak 22 iğneden yalnız birini alır; konunun en iyi yazısının kaynağı doluysa aynı konuyu yazan başka bir
+   gözde gelir). Havuzda az kaynak varsa (bir bölüm, tek kaynak süzgeci) pay büyür: tek kaynakta 13'ün hepsi o kaynaktan.
+   Kota verilirse önce paylar doldurulur, paya yalnız eşiği geçen yazı girer */
+function otagSec(adaylar, n, kota, kaynak = new Map()) {
+  const out = [], alinan = new Set(), konu = new Set(), tur = new Map();
+  const tavan = Math.max(1, Math.ceil(n / Math.max(1, new Set(adaylar.map(a => a.ad)).size)));
+  if (tavan > 1) kaynak = new Map();   // az kaynaklı havuzda haber ile tahlil birbirinin payını yemesin
   for (const asama of (kota ? [1, 2] : [2])) {
     for (const a of adaylar) {
       if (out.length >= n) break;
@@ -2351,8 +2357,9 @@ function otagSec(adaylar, n, kota) {
 function otagSecki(adaylar, kat, n = 13) {
   const pencere = (liste, saat, adet) => { const a = liste.filter(x => x.yas <= saat); return a.length >= adet * 3 ? a : liste.filter(x => x.yas <= 72); };
   if (kat !== "hepsi") return [otagSec(pencere(adaylar.filter(x => x.tur === kat), 24, n), n), []];
-  const h = otagSec(pencere(adaylar.filter(x => x.n === 1), 24, 13), 13);
-  const d = otagSec(pencere(adaylar.filter(x => x.n !== 1), 48, 9), 9, OTAG_KOTA);
+  const kaynak = new Map();   // haber ve tahlil aynı sayaçla: bir gözde panoda tek iğne
+  const h = otagSec(pencere(adaylar.filter(x => x.n === 1), 24, 13), 13, null, kaynak);
+  const d = otagSec(pencere(adaylar.filter(x => x.n !== 1), 48, 9), 9, OTAG_KOTA, kaynak);
   return [h, d];
 }
 

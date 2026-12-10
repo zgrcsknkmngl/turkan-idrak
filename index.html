@@ -746,6 +746,57 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   #cubukYeri .cubuk.dar2 .otag-mini{gap:0} #cubukYeri .cubuk.dar2 .otag-mini>span{display:none}
   #cubukYeri .cubuk.dar3{gap:2px!important} #cubukYeri .cubuk.dar3 .mini:not(.gozde-grup){padding:6px 5px!important}
   @media (max-width:480px){ #cubukYeri .cubuk:not(.kayit-cubuk){gap:3px} #cubukYeri .cubuk:not(.kayit-cubuk) .mini:not(.gozde-grup){padding:6px 7px} #cubukYeri .gozde-grup>.etk{padding-left:8px;padding-right:5px} #cubukYeri .gozde-grup>.ok{padding-left:5px;padding-right:7px} }
+  /* Bilgisayar ve yatay tablet (10 Aralık 2026): telefondaki Türkan, ekranın tamamında, kenarda boşluk yok.
+     Başlık telefondaki gibi tek satır; manzara bütün genişlikte ince bir şerit: ortada bugünkü manzara olduğu gibi, yanlarda kendi
+     kenarlarından alınmış göğü ve denizi. Altında dört kart yan yana (dar ekranda üç, küçük pencerede iki); aynı sıradaki kartlarda resimler eş boyda, altlarındaki satır aynı hizada.
+     Yan çevrilmiş telefon (alçak ekran) bugünkü yatay düzende kalır. */
+  @media (orientation:landscape) and (min-width:700px) and (min-height:560px){
+    :root{--sutun:4}
+    .masthead .bas{align-items:center!important;padding:10px 18px 0!important}
+    .masthead .kose{flex-direction:row!important;gap:8px!important;align-items:center!important}
+    .manzara{aspect-ratio:auto!important;height:max(128px,10vw)!important;background:linear-gradient(#00336A 0%,#01346C 5%,#00346B 10%,#01366B 15%,#023670 20%,#053870 25%,#093A6A 30%,#123D6A 35%,#1B3E69 40%,#234065 45%,#283F5F 50%,#243B5A 55%,#1A3452 60%,#1A3254 65%,#1A3456 70%,#1C3456 75%,#25304B 80%,#162943 85%,#132844 90%,#132743 95%,#142847 100%)!important}
+    :root[data-tema="acik"] .manzara{background:linear-gradient(#9BC6E5 0%,#9FC7E5 5%,#A5C9E7 10%,#A8C9E5 15%,#AFCDE4 20%,#B3CFE3 25%,#B6CFDF 30%,#BCD1DD 35%,#BFCFD8 40%,#B6C4CD 45%,#BBC4CC 50%,#BCC4CC 55%,#A6B7C8 60%,#9BB2CB 65%,#9DB3CB 70%,#9CB4CD 75%,#7F8697 80%,#97AFC5 85%,#91AAC3 90%,#95ADC6 95%,#92ABC2 100%)!important}
+    :root.bayram .manzara{background:linear-gradient(#133263 0%,#133565 5%,#153867 10%,#133A6C 15%,#173C6C 20%,#1B3F6E 25%,#23426E 30%,#2C4370 35%,#33466D 40%,#3B4969 45%,#414863 50%,#3A435E 55%,#373C4F 60%,#273752 65%,#263755 70%,#243451 75%,#292629 80%,#20232E 85%,#1B2B49 90%,#1D2D47 95%,#1D2D4A 100%)!important}
+    :root.bayram[data-tema="acik"] .manzara{background:linear-gradient(#A5C7E6 0%,#A1C5E7 5%,#A5C8E7 10%,#A7C9E5 15%,#ACCAE3 20%,#B3CADF 25%,#BACADA 30%,#BFCBD5 35%,#C7CACD 40%,#CACAC6 45%,#CBC5BD 50%,#BAB7B2 55%,#887D7A 60%,#747D8C 65%,#6A798D 70%,#657589 75%,#313030 80%,#242930 85%,#59677C 90%,#576E87 95%,#5A738D 100%)!important}
+    .manzara::before{height:55%}
+    /* Manzara ortada; iki yanında kendi kenar renkleri uzar ve dışa doğru eriyip yanların göğüne, denizine karışır: arada çizgi görünmez */
+    .manzara::after{content:"";position:absolute;top:0;left:50%;z-index:0;height:100%;aspect-ratio:2560/397;transform:translateX(-50%);
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 18.75%,#000 81.25%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18.75%,#000 81.25%,transparent);
+      background:url(dunya-gece.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#0256A7 0%,#0C5BA6 5%,#145FA9 10%,#1761AA 15%,#2066B0 20%,#2C6CB4 25%,#427BB9 30%,#5484BE 35%,#4D7AB1 40%,#5179AD 45%,#385C8A 50%,#355888 55%,#375987 60%,#365885 65%,#2A4F7C 70%,#264268 75%,#0E1E32 80%,#081A27 85%,#112232 90%,#0D2135 95%,#1C304F 100%) 0 0/19% 100% no-repeat,linear-gradient(#00336A 0%,#01346C 5%,#00346B 10%,#01366B 15%,#023670 20%,#053870 25%,#093A6A 30%,#123D6A 35%,#1B3E69 40%,#234065 45%,#283F5F 50%,#243B5A 55%,#1A3452 60%,#1A3254 65%,#1A3456 70%,#1C3456 75%,#25304B 80%,#162943 85%,#132844 90%,#132743 95%,#142847 100%) 100% 0/19% 100% no-repeat;background-image:image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#0256A7 0%,#0C5BA6 5%,#145FA9 10%,#1761AA 15%,#2066B0 20%,#2C6CB4 25%,#427BB9 30%,#5484BE 35%,#4D7AB1 40%,#5179AD 45%,#385C8A 50%,#355888 55%,#375987 60%,#365885 65%,#2A4F7C 70%,#264268 75%,#0E1E32 80%,#081A27 85%,#112232 90%,#0D2135 95%,#1C304F 100%),linear-gradient(#00336A 0%,#01346C 5%,#00346B 10%,#01366B 15%,#023670 20%,#053870 25%,#093A6A 30%,#123D6A 35%,#1B3E69 40%,#234065 45%,#283F5F 50%,#243B5A 55%,#1A3452 60%,#1A3254 65%,#1A3456 70%,#1C3456 75%,#25304B 80%,#162943 85%,#132844 90%,#132743 95%,#142847 100%)}
+    :root[data-tema="acik"] .manzara::after{background:url(dunya-gunduz.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#E0EDF2 0%,#E3EDF4 5%,#E6EEF4 10%,#E7F0F4 15%,#EBF3F5 20%,#EDF3F5 25%,#F6F5F2 30%,#F9F5EA 35%,#F7EEDE 40%,#FCF0DB 45%,#D3CABD 50%,#D4CAC3 55%,#DAD0CB 60%,#D9D3CE 65%,#CCCBCD 70%,#A4A6A8 75%,#6C695E 80%,#525A4B 85%,#6E6E60 90%,#94988B 95%,#CBCCC8 100%) 0 0/19% 100% no-repeat,linear-gradient(#9BC6E5 0%,#9FC7E5 5%,#A5C9E7 10%,#A8C9E5 15%,#AFCDE4 20%,#B3CFE3 25%,#B6CFDF 30%,#BCD1DD 35%,#BFCFD8 40%,#B6C4CD 45%,#BBC4CC 50%,#BCC4CC 55%,#A6B7C8 60%,#9BB2CB 65%,#9DB3CB 70%,#9CB4CD 75%,#7F8697 80%,#97AFC5 85%,#91AAC3 90%,#95ADC6 95%,#92ABC2 100%) 100% 0/19% 100% no-repeat;background-image:image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#E0EDF2 0%,#E3EDF4 5%,#E6EEF4 10%,#E7F0F4 15%,#EBF3F5 20%,#EDF3F5 25%,#F6F5F2 30%,#F9F5EA 35%,#F7EEDE 40%,#FCF0DB 45%,#D3CABD 50%,#D4CAC3 55%,#DAD0CB 60%,#D9D3CE 65%,#CCCBCD 70%,#A4A6A8 75%,#6C695E 80%,#525A4B 85%,#6E6E60 90%,#94988B 95%,#CBCCC8 100%),linear-gradient(#9BC6E5 0%,#9FC7E5 5%,#A5C9E7 10%,#A8C9E5 15%,#AFCDE4 20%,#B3CFE3 25%,#B6CFDF 30%,#BCD1DD 35%,#BFCFD8 40%,#B6C4CD 45%,#BBC4CC 50%,#BCC4CC 55%,#A6B7C8 60%,#9BB2CB 65%,#9DB3CB 70%,#9CB4CD 75%,#7F8697 80%,#97AFC5 85%,#91AAC3 90%,#95ADC6 95%,#92ABC2 100%)}
+    :root.bayram .manzara::after{background:url(dunya-gece-bayram.jpg) 50% 50%/62.5% 100% no-repeat,url(dunya-gece.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#225595 0%,#285997 5%,#2E5D9B 10%,#3363A0 15%,#3768A3 20%,#3D6FA9 25%,#4474AD 30%,#4C73A7 35%,#5D7DAB 40%,#5D779D 45%,#637797 50%,#606C88 55%,#5B647D 60%,#576074 65%,#48536F 70%,#0C161E 75%,#07101D 80%,#18222D 85%,#121D2A 90%,#0F1A26 95%,#1B2D42 100%) 0 0/19% 100% no-repeat,linear-gradient(#133263 0%,#133565 5%,#153867 10%,#133A6C 15%,#173C6C 20%,#1B3F6E 25%,#23426E 30%,#2C4370 35%,#33466D 40%,#3B4969 45%,#414863 50%,#3A435E 55%,#373C4F 60%,#273752 65%,#263755 70%,#243451 75%,#292629 80%,#20232E 85%,#1B2B49 90%,#1D2D47 95%,#1D2D4A 100%) 100% 0/19% 100% no-repeat;
+      background-image:image-set(url(dunya-gece-bayram.webp) type("image/webp"), url(dunya-gece-bayram.jpg) type("image/jpeg")),image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#225595 0%,#285997 5%,#2E5D9B 10%,#3363A0 15%,#3768A3 20%,#3D6FA9 25%,#4474AD 30%,#4C73A7 35%,#5D7DAB 40%,#5D779D 45%,#637797 50%,#606C88 55%,#5B647D 60%,#576074 65%,#48536F 70%,#0C161E 75%,#07101D 80%,#18222D 85%,#121D2A 90%,#0F1A26 95%,#1B2D42 100%),linear-gradient(#133263 0%,#133565 5%,#153867 10%,#133A6C 15%,#173C6C 20%,#1B3F6E 25%,#23426E 30%,#2C4370 35%,#33466D 40%,#3B4969 45%,#414863 50%,#3A435E 55%,#373C4F 60%,#273752 65%,#263755 70%,#243451 75%,#292629 80%,#20232E 85%,#1B2B49 90%,#1D2D47 95%,#1D2D4A 100%)}
+    :root.bayram[data-tema="acik"] .manzara::after{background:url(dunya-gunduz-bayram.jpg) 50% 50%/62.5% 100% no-repeat,url(dunya-gunduz.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#DCE8F1 0%,#DCE7F4 5%,#E0EAF2 10%,#E3EDF1 15%,#E9EEF3 20%,#EEF0EF 25%,#F3F2EC 30%,#F5EDE1 35%,#FBF1E1 40%,#FDEAD9 45%,#FDEAD4 50%,#F9E5CB 55%,#F2E0C3 60%,#EDDBC1 65%,#E0CEB9 70%,#1F2C2C 75%,#0D1825 80%,#2E383E 85%,#1D2934 90%,#18262F 95%,#80807F 100%) 0 0/19% 100% no-repeat,linear-gradient(#A5C7E6 0%,#A1C5E7 5%,#A5C8E7 10%,#A7C9E5 15%,#ACCAE3 20%,#B3CADF 25%,#BACADA 30%,#BFCBD5 35%,#C7CACD 40%,#CACAC6 45%,#CBC5BD 50%,#BAB7B2 55%,#887D7A 60%,#747D8C 65%,#6A798D 70%,#657589 75%,#313030 80%,#242930 85%,#59677C 90%,#576E87 95%,#5A738D 100%) 100% 0/19% 100% no-repeat;
+      background-image:image-set(url(dunya-gunduz-bayram.webp) type("image/webp"), url(dunya-gunduz-bayram.jpg) type("image/jpeg")),image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#DCE8F1 0%,#DCE7F4 5%,#E0EAF2 10%,#E3EDF1 15%,#E9EEF3 20%,#EEF0EF 25%,#F3F2EC 30%,#F5EDE1 35%,#FBF1E1 40%,#FDEAD9 45%,#FDEAD4 50%,#F9E5CB 55%,#F2E0C3 60%,#EDDBC1 65%,#E0CEB9 70%,#1F2C2C 75%,#0D1825 80%,#2E383E 85%,#1D2934 90%,#18262F 95%,#80807F 100%),linear-gradient(#A5C7E6 0%,#A1C5E7 5%,#A5C8E7 10%,#A7C9E5 15%,#ACCAE3 20%,#B3CADF 25%,#BACADA 30%,#BFCBD5 35%,#C7CACD 40%,#CACAC6 45%,#CBC5BD 50%,#BAB7B2 55%,#887D7A 60%,#747D8C 65%,#6A798D 70%,#657589 75%,#313030 80%,#242930 85%,#59677C 90%,#576E87 95%,#5A738D 100%)}
+    :is(#feed,#saved){grid-template-columns:repeat(var(--sutun),minmax(0,1fr))}
+    /* kaydırınca sıra sıra oturur */
+    :is(#feed,#saved) > .entry:nth-of-type(2n+1){scroll-snap-align:none;scroll-snap-stop:normal}
+    :is(#feed,#saved) > .entry:nth-of-type(4n+1){scroll-snap-align:start;scroll-snap-stop:always}
+    /* Paylaşılan yazı kutusu: resim bir kart genişliğinde solda, başlık, özet ve düğmeler yanında */
+    #acilanAlan .acilan{display:flow-root}
+    #acilanAlan .acilan .kapak-alan{float:left;float:inline-start;width:calc((100% - 14px * (var(--sutun) - 1)) / var(--sutun));max-height:none;
+      aspect-ratio:16/9;margin:2px 22px 10px 0;margin-block:2px 10px;margin-inline:0 22px}
+    /* kart altındaki düğmeler biraz sık: kaynağın adına yer kalsın */
+    .serit .act{width:30px}
+    /* Tefekkür de dört sütun; bir sıradaki kartlar aynı boyda, kaydet ve paylaş en altta, anka kapağı yazı resimleriyle aynı ölçüde */
+    #tefekkur{display:grid;grid-template-columns:repeat(var(--sutun),minmax(0,1fr));column-gap:14px;align-items:stretch}
+    #tefekkur > :not(.entry){grid-column:1 / -1}
+    #tefekkur .tef-entry{margin:0 0 14px;display:flex;flex-direction:column}
+    #tefekkur .tef-entry .acts{margin-top:auto}
+    #tefekkur .tef-entry .kapak-alan.resimsiz{aspect-ratio:1200/630}
+  }
+  /* Dar bilgisayar ve yatay tablette üç kart yan yana: kart telefondaki kart kadar geniş kalsın, kaynağın adı sığsın */
+  @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (max-width:1269px){
+    :root{--sutun:3}
+    :is(#feed,#saved) > .entry:nth-of-type(4n+1){scroll-snap-align:none;scroll-snap-stop:normal}
+    :is(#feed,#saved) > .entry:nth-of-type(3n+1){scroll-snap-align:start;scroll-snap-stop:always}
+  }
+  /* Küçük bilgisayar penceresinde iki kart yan yana */
+  @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (max-width:999px){
+    :root{--sutun:2}
+    :is(#feed,#saved) > .entry:nth-of-type(3n+1){scroll-snap-align:none;scroll-snap-stop:normal}
+    :is(#feed,#saved) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
+  }
 </style>
 </head>
 <body>
@@ -2512,48 +2563,87 @@ function kapakCercevele(img){
 function kapaklariCercevele(){
   for (const img of document.querySelectorAll(".kapak-alan img.kapak")) if (img.complete) kapakCercevele(img);
 }
+/* Bir kartı sığdırır. sabit: resmin yüksekliğine dokunulmaz (yan yana kartlarda resim satırın ortak boyunda), yazı ona göre sığar */
+function kartiSigdir(e, sabit){
+  const s = e.querySelector(".sum"), k = e.querySelector(".kapak-alan"), y = e.querySelector(".kyz"), b = e.querySelector("h2");
+  if (y) y.style.display = "";
+  if (b) { b.style.display = ""; b.style.webkitLineClamp = ""; b.style.webkitBoxOrient = ""; b.style.overflow = ""; }
+  let h = y || b;
+  if (k && !sabit) { k.style.height = ""; k.style.flex = ""; }
+  const g = e.querySelector(".govde");
+  const alt = () => Math.min(e.getBoundingClientRect().bottom - 9, g ? g.getBoundingClientRect().bottom : Infinity);
+  if (s) {
+    if (s.dataset.tam === undefined) s.dataset.tam = s.textContent;
+    s.style.display = ""; let ok = "";
+    const parca = cumleler(s.dataset.tam); let aday = "";
+    for (let i = 0; i < parca.length; i++) {
+      aday = birlestir(aday, parca[i]); s.textContent = aday;
+      if (s.getBoundingClientRect().bottom > alt() + 0.5) break;
+      // yazarın kendi üç noktasıyla biten bir cümlede durma; özetin sonu değilse bir sonrakine bak
+      if (i === parca.length - 1 || !/(…|\.\.\.)["'”’»)\]]*$/.test(aday)) ok = aday;
+    }
+    if (!ok && k && parca.length && !sabit) {
+      // İlk tam cümle bile sığmıyorsa resim, kartın en az %35'i kalacak kadar kısalır; özet yarım cümleyle değil tam cümleyle görünür
+      let ilk = "";
+      for (let i = 0; i < parca.length; i++) { ilk = birlestir(ilk, parca[i]); if (i === parca.length - 1 || !/(…|\.\.\.)["'”’»)\]]*$/.test(ilk)) break; }
+      s.textContent = ilk; s.style.display = "";
+      const kh = k.getBoundingClientRect().height, enAz = e.getBoundingClientRect().height * 0.35;
+      const asim = s.getBoundingClientRect().bottom - alt();
+      if (asim > 0 && kh - asim - 2 >= enAz) { k.style.height = (kh - asim - 2) + "px"; k.style.flex = "none"; ok = ilk; }
+    }
+    if (ok) s.textContent = ok; else s.style.display = "none";
+  }
+  if (h && k) {   // çok uzun bir başlık kesilmesin: resim alanı gerektiği kadar kısalır
+    let tas = h.getBoundingClientRect().bottom - alt();
+    // Resim kartın %45'inin altına inecekse önce yazar satırı çekilir; fotoğraf ufalıp kenarları bulanık kalmasın
+    if (tas > 0 && y && b && (sabit || k.getBoundingClientRect().height - tas < e.getBoundingClientRect().height * 0.45)) {
+      y.style.display = "none"; h = b; tas = h.getBoundingClientRect().bottom - alt();
+    }
+    if (tas > 0 && sabit && b) {   // resim satırın ortak boyundayken sığmayan başlık, son sığan satırında üç noktayla biter
+      const lh = parseFloat(getComputedStyle(b).lineHeight) || 20;
+      b.style.display = "-webkit-box"; b.style.webkitBoxOrient = "vertical"; b.style.overflow = "hidden";
+      b.style.webkitLineClamp = String(Math.max(1, Math.floor((alt() - b.getBoundingClientRect().top) / lh)));
+    } else if (tas > 0) { k.style.height = Math.max(60, k.getBoundingClientRect().height - tas - 2) + "px"; k.style.flex = "none"; }
+  }
+}
 function kartlariSigdirAsil(){
-  for (const e of document.querySelectorAll(":is(#feed,#saved) .entry")) {
-    const s = e.querySelector(".sum"), k = e.querySelector(".kapak-alan"), y = e.querySelector(".kyz"), b = e.querySelector("h2");
-    if (y) y.style.display = "";
-    let h = y || b;
-    if (k) { k.style.height = ""; k.style.flex = ""; }
-    const g = e.querySelector(".govde");
-    const alt = () => Math.min(e.getBoundingClientRect().bottom - 9, g ? g.getBoundingClientRect().bottom : Infinity);
-    if (s) {
-      if (s.dataset.tam === undefined) s.dataset.tam = s.textContent;
-      s.style.display = ""; let ok = "";
-      const parca = cumleler(s.dataset.tam); let aday = "";
-      for (let i = 0; i < parca.length; i++) {
-        aday = birlestir(aday, parca[i]); s.textContent = aday;
-        if (s.getBoundingClientRect().bottom > alt() + 0.5) break;
-        // yazarın kendi üç noktasıyla biten bir cümlede durma; özetin sonu değilse bir sonrakine bak
-        if (i === parca.length - 1 || !/(…|\.\.\.)["'”’»)\]]*$/.test(aday)) ok = aday;
-      }
-      if (!ok && k && parca.length) {
-        // İlk tam cümle bile sığmıyorsa resim, kartın en az %35'i kalacak kadar kısalır; özet yarım cümleyle değil tam cümleyle görünür
-        let ilk = "";
-        for (let i = 0; i < parca.length; i++) { ilk = birlestir(ilk, parca[i]); if (i === parca.length - 1 || !/(…|\.\.\.)["'”’»)\]]*$/.test(ilk)) break; }
-        s.textContent = ilk; s.style.display = "";
-        const kh = k.getBoundingClientRect().height, enAz = e.getBoundingClientRect().height * 0.35;
-        const asim = s.getBoundingClientRect().bottom - alt();
-        if (asim > 0 && kh - asim - 2 >= enAz) { k.style.height = (kh - asim - 2) + "px"; k.style.flex = "none"; ok = ilk; }
-      }
-      if (ok) s.textContent = ok; else s.style.display = "none";
-    }
-    if (h && k) {   // çok uzun bir başlık kesilmesin: resim alanı gerektiği kadar kısalır
-      let tas = h.getBoundingClientRect().bottom - alt();
-      // Resim kartın %45'inin altına inecekse önce yazar satırı çekilir; fotoğraf ufalıp kenarları bulanık kalmasın
-      if (tas > 0 && y && b && k.getBoundingClientRect().height - tas < e.getBoundingClientRect().height * 0.45) {
-        y.style.display = "none"; h = b; tas = h.getBoundingClientRect().bottom - alt();
-      }
-      if (tas > 0) { k.style.height = Math.max(60, k.getBoundingClientRect().height - tas - 2) + "px"; k.style.flex = "none"; }
-    }
-    if (k) {   // Özet sığmadıysa ya da kısa kaldıysa kartın altında boşluk kalmasın: artan yeri fotoğraf doldurur
+  const kartlar = [...document.querySelectorAll(":is(#feed,#saved) .entry")];
+  const yanYana = matchMedia("(orientation:landscape)").matches;
+  for (const e of kartlar) {
+    kartiSigdir(e, false);
+    const k = e.querySelector(".kapak-alan");
+    if (k && !yanYana) {   // Özet sığmadıysa ya da kısa kaldıysa kartın altında boşluk kalmasın: artan yeri fotoğraf doldurur
+      const b = e.querySelector("h2"), y = e.querySelector(".kyz"), s = e.querySelector(".sum"), g = e.querySelector(".govde");
+      const alt = Math.min(e.getBoundingClientRect().bottom - 9, g ? g.getBoundingClientRect().bottom : Infinity);
       let enAlt = 0;
       for (const x of [b, y, s]) if (x && x.style.display !== "none" && x.offsetParent) enAlt = Math.max(enAlt, x.getBoundingClientRect().bottom);
-      const bos = enAlt ? alt() - enAlt : 0;
+      const bos = enAlt ? alt - enAlt : 0;
       if (bos > 14) { k.style.height = (k.getBoundingClientRect().height + bos - 4) + "px"; k.style.flex = "none"; }
+    }
+  }
+  if (yanYana) {   // Yan yana kartlarda (10 Aralık 2026): aynı sıradaki resimler en kısasının boyunda, altlarındaki satır hepsinde aynı hizada
+    const satirlar = new Map();
+    for (const e of kartlar) {
+      if (!e.offsetParent) continue;
+      const a = e.parentElement.id + ":" + Math.round(e.offsetTop);
+      if (!satirlar.has(a)) satirlar.set(a, []);
+      satirlar.get(a).push(e);
+    }
+    for (const sat of satirlar.values()) {
+      const ks = sat.map(e => e.querySelector(".kapak-alan")).filter(Boolean);
+      if (!ks.length) continue;
+      const enKisa = Math.min(...ks.map(k => k.getBoundingClientRect().height));
+      for (const k of ks) { k.style.height = enKisa + "px"; k.style.flex = "none"; }
+      for (const e of sat) kartiSigdir(e, true);
+      // Sıradaki bütün kartların altında boşluk kaldıysa resimler, en az boşluk kalan kart dolana dek birlikte uzar
+      const bosluk = e => {
+        const g = e.querySelector(".govde"), alt = Math.min(e.getBoundingClientRect().bottom - 9, g ? g.getBoundingClientRect().bottom : Infinity);
+        let enAlt = 0;
+        for (const x of e.querySelectorAll("h2,.kyz,.sum")) if (x.style.display !== "none" && x.offsetParent) enAlt = Math.max(enAlt, x.getBoundingClientRect().bottom);
+        return enAlt ? alt - enAlt : 0;
+      };
+      const az = Math.min(...sat.map(bosluk));
+      if (az > 14) for (const k of ks) k.style.height = (enKisa + az - 4) + "px";
     }
   }
   kapaklariCercevele();
@@ -2572,9 +2662,17 @@ function dugmeIpucu(){
 function yerlesimiOlc(){
   const blok = $("#ustBlok"), nav = document.querySelector("nav"); if (!blok || !nav) return;
   const ust = blok.getBoundingClientRect().height, alt = nav.getBoundingClientRect().height, ara = 10;
-  const yanYana = matchMedia("(orientation:landscape)").matches;   // bilgisayarda iki kart yan yana
-  const y = yanYana ? Math.max(170, Math.floor(window.innerHeight - ust - alt - ara * 2 - 14))
-                    : Math.max(200, Math.floor((window.innerHeight - ust - alt - ara * 3) / 2));
+  const yanYana = matchMedia("(orientation:landscape)").matches;   // yan çevrilmiş telefonda iki kart yan yana
+  const masa = matchMedia("(orientation:landscape) and (min-width:700px) and (min-height:560px)").matches;   // bilgisayar ve yatay tablet: dört kart yan yana
+  let y;
+  if (masa) {
+    const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sutun"), 10) || 4;
+    const kap = ["feed", "saved"].map(id => document.getElementById(id)).find(e => e && e.clientWidth);
+    const W = kap ? kap.clientWidth : document.documentElement.clientWidth - 36;
+    const en = (W - 14 * (n - 1)) / n;
+    y = Math.max(220, Math.min(Math.floor(window.innerHeight - ust - alt - 34), Math.round(en * 1.1)));
+  } else y = yanYana ? Math.max(170, Math.floor(window.innerHeight - ust - alt - ara * 2 - 14))
+                     : Math.max(200, Math.floor((window.innerHeight - ust - alt - ara * 3) / 2));
   const r = document.documentElement.style;
   r.setProperty("--ust-y", ust + "px"); r.setProperty("--alt-y", alt + "px"); r.setProperty("--kart-y", y + "px");
   kartlariSigdir();

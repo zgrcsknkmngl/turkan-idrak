@@ -1478,11 +1478,11 @@ function siteDosyalari(oncekiTaban) {
     if (y !== m) { fs.writeFileSync(dosya, y); console.log(`${dosya}: adresler ${TABAN} olarak güncellendi`); }
   }
 
-  // Site haritası: ana sayfa, Hakkında, Gizlilik ve Tefekkür yazıları
+  // Site haritası: ana sayfa, Hakkında, Gizlilik, Tefekkür Yayın İlkeleri ve Tefekkür yazıları
   let tef = [];
   try { tef = JSON.parse(fs.readFileSync("tefekkur.json", "utf8")); } catch (e) { tef = []; }
   const bugun = new Date().toISOString().slice(0, 10);
-  const adresler = [[TABAN, bugun], [TABAN + "hakkinda.html", ""], [TABAN + "gizlilik.html", ""]]
+  const adresler = [[TABAN, bugun], [TABAN + "hakkinda.html", ""], [TABAN + "gizlilik.html", ""], [TABAN + "tefekkur-ilkeleri.html", ""]]
     .concat((Array.isArray(tef) ? tef : []).filter(t => t && t.yol)
       .map(t => [TABAN + String(t.yol).replace(/^\/+/, ""), String(t.tarih || "").slice(0, 10)]));
   degistiyseYaz("sitemap.xml",
@@ -1934,7 +1934,16 @@ const trImza = y => crypto.createHash("sha1").update(String(y.baslik || "") + "\
 async function trParti(liste) {           // liste: [yazı, satırlar] — aynı dilde; her yazı 1 (başlık) ya da 2 (başlık, özet) satır
   const satirlar = liste.flatMap(([, s]) => s);
   const { metin, dil } = await ceviriIste(satirlar.join("\n"));
-  if (/^tr/i.test(dil)) { for (const [y] of liste) { y.tr = ""; y.trk = trImza(y); } return; }
+  if (/^tr/i.test(dil)) {
+    if (liste.length > 1) {                 // paket bütün olarak Türkçe sanıldı: yazı yazı karar verilsin
+      const yari = Math.ceil(liste.length / 2);
+      await trParti(liste.slice(0, yari));
+      await trParti(liste.slice(yari));
+      return;
+    }
+    const [y] = liste[0]; y.tr = ""; y.trk = trImza(y) + "!";
+    return;
+  }
   const gelen = metin.split("\n").map(x => x.trim());
   if (gelen.length === satirlar.length && gelen.every(Boolean)) {
     let i = 0;
@@ -1969,9 +1978,11 @@ async function hazirCeviriler(sonuc, onceki) {
       // Türkçe kaynağın Türkçe yazısı: çevrilecek bir şey yok, uygulama da kapıya sormasın diye boş işaret
       if (turkce && !trIngilizceMi(y.baslik)) { y.tr = ""; delete y.trk; continue; }
       const imza = trImza(y);
-      if (y.tr !== undefined && y.trk === imza) { hazir++; continue; }
+      // Türkçe olmayan kaynakta eski yöntemle (paket hâlinde) verilmiş "zaten Türkçe" işareti bir kez yeniden sorulur
+      const hazirMi = v => v.tr !== undefined && (v.trk === imza + "!" || (v.trk === imza && !(v.tr === "" && !turkce)));
+      if (hazirMi(y)) { hazir++; continue; }
       const e = eski.get(y.id);
-      if (e && e.trk === imza) { y.tr = e.tr; y.trk = e.trk; hazir++; continue; }
+      if (e && hazirMi(e)) { y.tr = e.tr; y.trk = e.trk; hazir++; continue; }
       delete y.tr; delete y.trk;
       bekleyen.push([turkce ? "en" : grup, y, d ? d.getTime() : 0]);
     }
@@ -2140,7 +2151,7 @@ function otagPuanla(sonuc, ref, gecmis) {
   kumeler.sort((a, b) => b.kaynak - a.kaynak);
   // gündem: en kalabalık 15 konunun imzası (en sık 8 kök + özel adlar)
   const gundem = kumeler.filter(c => c.kaynak >= 3).slice(0, 15).map(c => ({
-    kaynak: c.kaynak, jet: new Set(enSik(c.jet, 8).map(([t]) => t)), oz: new Set(c.uyeler.flatMap(x => [...x.o])) }));
+    c, kaynak: c.kaynak, jet: new Set(enSik(c.jet, 8).map(([t]) => t)), oz: new Set(c.uyeler.flatMap(x => [...x.o])) }));
 
   // --- Değerlendirmeler ---
   const ANALIZ = new Set(["kurum", "rapor", "dergi", "kitap"]);
@@ -2206,17 +2217,36 @@ function otagPuanla(sonuc, ref, gecmis) {
     if (nadir && (adlar >= 2 || ortak >= 2)) return true;
     return ortak >= 4 || (ortak >= 2 && ortak / (x.j.size + z.j.size - ortak) >= 0.25);
   };
+  // Değerlendirmenin bağlı olduğu gündem konusu: kümenin en sık kökleriyle en az iki ortak kök ve konuyu belirleyen ortak bir ad.
+  // (10 Aralık 2026) Büyük bir konu birkaç kümeye bölünebiliyor (Eisenkot haberleri); o konuya bağlanan değerlendirmeler, haberle
+  // aynı konuyu alır: panoda her büyük konunun yanında tek değerlendirme durur.
+  const gundemKonusu = x => {
+    let en = null, enO = 0;
+    for (const g of gundem) {
+      const ortak = otagOrtak(x.j, g.jet); if (ortak < 2) continue;
+      let ad = false; for (const t of x.o) if (g.oz.has(t) && belirleyici(t)) { ad = true; break; }
+      if (ad && (!en || g.kaynak > en.kaynak || (g.kaynak === en.kaynak && ortak > enO))) { en = g; enO = ortak; }
+    }
+    return en ? en.c : null;
+  };
   const puanli = yazilar.filter(x => x.p > 0).sort((a, b) => b.p - a.p || b.t - a.t || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const liderler = [], lidx = new Map(), kumeKonu = new Map();
   for (const x of puanli) {
     const kumeli = x.kume && x.kume.uyeler.length > 1;
     if (kumeli && kumeKonu.has(x.kume)) { x.k = kumeKonu.get(x.kume); continue; }
+    if (!x.n && !kumeli) { const g = gundemKonusu(x);
+      if (g && kumeKonu.has(g)) { const k = x.k = kumeKonu.get(g);
+        if (liderler[k].length < 6) { const i = imza(x); liderler[k].push(i); for (const t of new Set([...i.j, ...i.o])) otagEkle(lidx, t, k); }
+        continue; } }
+    // konunun ilk yazısıyla ya da ona katılan ilk birkaç yazıdan biriyle benzeşen aynı konudandır
     const i = imza(x);
     const adaylar = new Set(); for (const t of i.j) for (const l of (lidx.get(t) || [])) adaylar.add(l);
     for (const t of i.o) for (const l of (lidx.get(t) || [])) adaylar.add(l);
     let k = -1;
-    for (const l of [...adaylar].sort((a, b) => a - b)) if (benzer(i, liderler[l])) { k = l; break; }
-    if (k < 0) { k = liderler.length; liderler.push(i); for (const t of new Set([...i.j, ...i.o])) otagEkle(lidx, t, k); }
+    for (const l of [...adaylar].sort((a, b) => a - b)) if (liderler[l].some(u => benzer(i, u))) { k = l; break; }
+    if (k < 0) { k = liderler.length; liderler.push([i]); }
+    else if (liderler[k].length < 6) liderler[k].push(i); else { x.k = k; if (kumeli) kumeKonu.set(x.kume, k); continue; }
+    for (const t of new Set([...i.j, ...i.o])) otagEkle(lidx, t, k);
     x.k = k;
     if (kumeli) kumeKonu.set(x.kume, k);
   }

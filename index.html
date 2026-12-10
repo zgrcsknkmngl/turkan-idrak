@@ -472,10 +472,11 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .dugme.ana{background:var(--ember);border-color:var(--ember);color:#fff}
 
   /* Tefekkur */
-  .tef-giris{padding:24px 6px 6px;text-align:center}
-  .tef-giris h3{font-family:var(--serif);font-weight:500;font-size:32px;letter-spacing:.01em;margin:0 0 8px}
-  .tef-giris p{font-family:var(--serif);font-size:15.5px;line-height:1.6;color:var(--ozet);margin:0 0 12px}
-  .tef-giris .tef-ilke{color:var(--gold);white-space:nowrap;text-underline-offset:3px}
+  /* 10 Aralık 2026: büyük başlık ve giriş yazısı yerine sağ üstte bilgi işareti; Tefekkür'ün ne olduğu ve Yayın İlkeleri Hakkında'da */
+  .tef-ust{display:flex;justify-content:flex-end;padding:10px 4px 2px}
+  .tef-bilgi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--rule);color:var(--dim);text-decoration:none}
+  .tef-bilgi svg{width:18px;height:18px}
+  #tefekkur .tef-entry .kapak-alan.resimsiz{aspect-ratio:2.6/1}   /* resimsiz yazıda anka kapağı İdrak'taki ölçüde */
   .tef-kart{display:block;position:relative;overflow:hidden;padding:17px 16px 15px 26px;margin:14px 0;background:var(--kart);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--golge);text-decoration:none;color:inherit}
   .tef-kart::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:8px;background:linear-gradient(90deg,var(--ember) 0 50%,var(--turkuaz) 50% 100%)}
   /* Tefekkür yazısı uygulamanın içinde okunur: başlık, panorama ve kaydırma şeridi yerinde kalır */
@@ -730,17 +731,16 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .gozde-grup>.ok{padding:6px 11px 6px 8px;font-size:10px;opacity:.85;border-inline-start:1px solid rgba(46,196,207,.35)}
   @media (max-width:480px){ #cubukYeri .cubuk:not(.kayit-cubuk){flex-wrap:nowrap;gap:5px} #cubukYeri .cubuk:not(.kayit-cubuk) .mini:not(.gozde-grup){padding:6px 10px;white-space:nowrap} #cubukYeri .gozde-grup>.etk{padding-left:10px;padding-right:6px} #cubukYeri .gozde-grup>.ok{padding-left:6px;padding-right:9px} #cubukYeri .cubuk .ara-mini{padding-left:9px;padding-right:9px} }
   /* Otağ (10 Aralık 2026): Gözdeler'in sağında. Açıkken araç satırının altında tek satır açıklama (üst blokla birlikte durur,
-     kartlar ekrana yine ikişer sığar); kartın resminde sol üstte sıra, sağ üstte kaç kaynağın ve ülkenin yazdığı */
+     kartlar ekrana yine ikişer sığar); kartın resminde sol üstte sıra numarası */
   .cubuk .otag-mini{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
   .cubuk .otag-mini svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #cubukYeri .otag-aciklama{margin:-1px 0 0;padding:0 20px 7px;font:italic 600 17px/1.25 var(--serif);letter-spacing:.01em;color:#DCE6F2}
   :root[data-tema="acik"] #cubukYeri .otag-aciklama{color:#1C2F4A}
-  .kapak-alan .otag-sira,.kapak-alan .otag-rozet{position:absolute;top:8px;z-index:3;background:rgba(8,18,34,.74);color:#fff;font:600 12px/1 var(--sans);
+  .kapak-alan .otag-sira{position:absolute;top:8px;z-index:3;background:rgba(8,18,34,.74);color:#fff;font:600 12px/1 var(--sans);
     -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
   .kapak-alan .otag-sira{inset-inline-start:8px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;display:grid;place-items:center;border-radius:6px}
-  .kapak-alan .otag-rozet{inset-inline-end:8px;padding:4px 9px;border-radius:999px;font-size:11.5px;white-space:nowrap}
   .kapak-alan.resimsiz:has(> .otag-sira){container-type:inline-size}   /* resimsiz kartta Türkan bandının altına */
-  .kapak-alan.resimsiz > .otag-sira,.kapak-alan.resimsiz > .otag-rozet{top:calc(100cqw * 154 / 1200 + 8px)}
+  .kapak-alan.resimsiz > .otag-sira{top:calc(100cqw * 154 / 1200 + 8px);inset-inline-start:auto;inset-inline-end:8px}   /* sol altta kaynağın simgesi var */
   /* Araç satırı dar ekranda tek satıra sığmazsa sırayla: Gözdeler yalnız yıldızla, Otağ yalnız simgeyle, düğmeler daha sık */
   #cubukYeri .cubuk.dar1 .dar-gizle{display:none}
   #cubukYeri .cubuk.dar2 .otag-mini{gap:0} #cubukYeri .cubuk.dar2 .otag-mini>span{display:none}
@@ -1024,9 +1024,7 @@ const SOZLUK = {
     kapali:"kapalı", ulasilamadi:"ulaşılamadı", ulasilamadi_duruyor:n=>`ulaşılamadı · ${n} yazı duruyor`,
     kaynak_silinsin:a=>`${a} kaynağı silinsin mi?`,
     paylasilan_yazi:"Paylaşılan yazı", kapat:"kapat", kaynakta_oku:"Kaynakta oku", dilde_oku:d=>`${d} oku`,
-    tef_baslik:"Tefekkür",
-    tef_giris:"Tefekkür, davet ettiğimiz yazarların yalnızca Türkan İdrak Tefekkür için kaleme aldığı yazılardan oluşur. Yazılar herkese açık ve reklamsızdır; yazarlarımız gönüllülük esasıyla yazar.",
-    tef_ilkeler:"Yayın ilkelerimiz",
+    tef_bilgi:"Tefekkür nedir · Yayın ilkeleri",
     yer_avrupa:"Avrupa", yer_balkanlar:"Balkanlar", yer_kuresel:"Küresel", yer_uluslararasi:"Uluslararası", yer_yafa:"Yafa", yer_filistin:"Filistin",
     tef_yakinda:"İlk yazılar yakında", tef_yakinda_aciklama:"Davetli yazarlarımızın yazıları geldikçe burada yayımlanacak.",
     yukleniyor:"yükleniyor…",
@@ -1044,7 +1042,7 @@ const SOZLUK = {
     gozde_bos:"Gözde kaynaklarında şu an yazı yok",
     gozde_nasil:"Bir kaynağı seçip ☆ Gözdelere ekle'ye dokun ya da Kaynaklar ekranında yıldızlara dokun. Diğer kaynaklar akışta kalmaya devam eder.",
     tum_akisa_don:"Bütün akışa dön", tum_gozdeler:"Tüm gözdeler",
-    otag:"Otağ", otag_aciklama:"Panoya İğnelenenler", otag_kaynak:n=>`${n} kaynak`, otag_ulke:n=>`${n} ülke`,
+    otag:"Otağ", otag_aciklama:"Panoya İğnelenenler",
     otag_bos:"Bu seçimde panoya iğnelenen yazı yok.", otag_hata:"Pano şu an açılamadı"
   },
   en: {
@@ -1086,9 +1084,7 @@ const SOZLUK = {
     kapali:"off", ulasilamadi:"unreachable", ulasilamadi_duruyor:n=>`unreachable · ${n} articles kept`,
     kaynak_silinsin:a=>`Remove ${a}?`,
     paylasilan_yazi:"Shared article", kapat:"close", kaynakta_oku:"Read at the source", dilde_oku:d=>`Read in ${d}`,
-    tef_baslik:"Tefekkür",
-    tef_giris:"Tefekkür brings together pieces that our invited writers write exclusively for Türkan İdrak Tefekkür. All pieces are open to everyone and free of ads; our writers contribute voluntarily.",
-    tef_ilkeler:"Our writers’ principles",
+    tef_bilgi:"About Tefekkür · Writers’ principles",
     yer_avrupa:"Europe", yer_balkanlar:"Balkans", yer_kuresel:"Global", yer_uluslararasi:"International", yer_yafa:"Jaffa", yer_filistin:"Palestine",
     tef_yakinda:"First pieces coming soon", tef_yakinda_aciklama:"Pieces from our invited writers will be published here as they arrive.",
     yukleniyor:"loading…",
@@ -1106,7 +1102,7 @@ const SOZLUK = {
     gozde_bos:"No articles from your favorite sources right now",
     gozde_nasil:"Pick a source and tap ☆ Add to favorites, or tap the stars on the Sources screen. Other sources stay in the feed.",
     tum_akisa_don:"Back to the full feed", tum_gozdeler:"All favorites",
-    otag:"Otağ", otag_aciklama:"Pinned to the Board", otag_kaynak:n=>`${n} sources`, otag_ulke:n=>`${n} ${n==="1"||n===1?"country":"countries"}`,
+    otag:"Otağ", otag_aciklama:"Pinned to the Board",
     otag_bos:"Nothing is pinned to the board for this selection.", otag_hata:"The board couldn't be opened right now"
   }
 };
@@ -1521,7 +1517,16 @@ S.orjIstek = new Set();   // bu oturumda okurun tek tek "orijinali" dediği yaz�
    o oturum için açar; saklı çeviri varsa ağa gitmeden anında gelir. */
 S.ceviriGoster = false; S.tekCevrilen = new Set();
 try{ localStorage.removeItem("ti.otoCeviri"); localStorage.removeItem("ti.ceviri"); }catch(e){}   // eski çeviriler silinir: yeni yöntemle yeniden çevrilsinler
-const topluCevrilmeli = y => !S.orjIstek.has(y.id) && (cevrilmeli(y) || (!S.ceviriGoster && !S.tekCevrilen.has(y.id) && !(S.ceviri[y.id]||{}).ayni));
+const topluCevrilmeli = y => !S.orjIstek.has(y.id) && !okurunDilinde(y) && (cevrilmeli(y) || (!S.ceviriGoster && !S.tekCevrilen.has(y.id) && !(S.ceviri[y.id]||{}).ayni));
+/* Yazı zaten okurun dilinde mi (10 Aralık 2026): Tefekkür yazıları Türkçe; Türkçe okurda robotun "zaten Türkçe" işareti (tr boş) ya da çevirisi (tr dolu)
+   belirleyicidir; işaret yoksa kaynağın dili. Okurun dilindeki yazıda "Çevir" düğmesi çıkmaz, toplu çeviri de ona dokunmaz. */
+function okurunDilinde(y){
+  const hedef = String(S.ceviriDili || "").split("-")[0].toLowerCase();
+  if(y.tef) return hedef === "tr";   // Tefekkür yazıları Türkçe
+  if(hedef === "tr"){ if(y.tr === "") return true; if(Array.isArray(y.tr)) return false; }
+  const kd = String((S.bilgi[y.kaynak] || y.kb || {}).dil || "").split(/[-_]/)[0].toLowerCase();
+  return !!kd && kd === hedef;
+}
 
 /* Makine çevirisinin bilinen yanlışları, kaynağın kendi sözüne bakılarak düzeltilir (şimdilik Türkçe):
    "midterm elections" → ara sınav değil ara seçim; "swing state" → salıncak değil kararsız eyalet. */
@@ -1733,7 +1738,9 @@ const kayitliMi = id => S.kayitli.some(x=>x.id===id);
    kaynak oradan okunur. Kart onizlemesi y/<kod>/ sayfasindan gelir. */
 function paylasimAdresi(y){
   const taban = new URL("./", location.href).href.split("?")[0].split("#")[0];
-  if(y.tef) return taban + y.tef;   // Tefekkür: yazının kendi sayfası (önizleme için), açınca uygulamanın içine yönlenir
+  // Tefekkür: yazının kendi sayfası (önizleme için). #ac işaretiyle açılan uygulamanın içine yönlenir; işaretsiz adres (Google'dan
+  // gelen) yazının kendi sayfasında kalır, böylece yazı aramada çıkar (10 Aralık 2026)
+  if(y.tef) return taban + y.tef + "#ac";
   return y.pay ? taban+"y/"+y.pay+"/" : taban+"?y="+encodeURIComponent(y.id);
 }
 async function paylas(id, dugme){
@@ -1800,6 +1807,7 @@ function yaziyiKapat(){
 }
 function ceviriDugmesi(y){
   if(trOf(y)) return `<button class="act" data-orj="${y.id}">${I.dil}<span>${t("orijinal")}</span></button>`;
+  if(okurunDilinde(y)) return "";
   // Çevirisi telefonda saklı ama şu an gösterilmeyen yazıda da "Çevir" görünür (2 Aralık 2026: önceden düğme hiç çıkmıyordu);
   // dokununca saklı çeviri ağa gitmeden gelir. Yalnızca zaten okurun dilinde olan yazıda düğme yoktur.
   const c = S.ceviri[y.id];
@@ -1905,8 +1913,10 @@ function tefKart(y, listede){
   const ust = listede
     ? `<span class="src">${kac(y.yazar)}</span><span class="when">${kac(tarihYaz(y.tarih))}</span>`
     : `<span class="src">${kac(t("nav_tefekkur"))}</span><span class="yazar">${kac(y.yazar)}</span><span class="when">${kac(tarihYaz(y.tarih))}</span>`;
-  // Kapak görseli varsa İdrak kartlarındaki gibi en üstte durur; dokununca yazı açılır
-  const kapak = y.gorsel ? kapakAlani(y, t("nav_tefekkur"), "").replace('<div class="kapak-alan', `<div data-tefac="${kac(y.tef)}" role="link" class="kapak-alan`) : "";
+  // Kapak görseli İdrak kartlarındaki gibi en üstte durur; dokununca yazı açılır. Görseli olmayan yazıda İdrak'ın resimsiz kapağı
+  // (deniz üstündeki iki anka); köşede harf yok, yazarın adı hemen altında
+  const kapak = kapakAlani(y, t("nav_tefekkur"), "").replace('<div class="kapak-alan', `<div data-tefac="${kac(y.tef)}" role="link" class="kapak-alan`)
+    .replace(/<span class="harf">[^<]*<\/span>/, "");
   return `<article class="entry tef-entry${y.gorsel ? " tef-gorselli" : ""}">${kapak}<div class="meta">${ust}</div>
     <div class="govde"><div class="yazi" data-tefac="${kac(y.tef)}" role="link" tabindex="0">
       <h2>${kac(c ? c.baslik : y.baslik)}</h2>${c ? `<p class="orig">${kac(y.baslik)}</p>` : ""}
@@ -2212,7 +2222,7 @@ function cizTefekkur(){
   }
   const liste = S.tefekkur || [];
   $("#count").textContent = liste.length ? t("yazi_sayisi", sayi(liste.length)) : "";
-  const giris = `<div class="tef-giris"><h3>${t("tef_baslik")}</h3><p>${t("tef_giris")} <a class="tef-ilke" href="tefekkur-ilkeleri.html${S.arayuz === "tr" ? "" : "#en"}">${kac(t("tef_ilkeler"))}</a></p></div>`;
+  const giris = `<div class="tef-ust"><a class="tef-bilgi" href="hakkinda.html#${S.arayuz === "tr" ? "tefekkur" : "tefekkur-en"}" aria-label="${kac(t("tef_bilgi"))}" title="${kac(t("tef_bilgi"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg></a></div>`;
   const govde = S.tefekkur===null
     ? `<div class="state"><p>${t("yukleniyor")}</p></div>`
     : liste.length
@@ -2855,12 +2865,11 @@ function otagHazirla(liste){
   const [hb, db] = otagSecki(S.otagZaman === 1 ? otagCanliAdaylar(liste) : otagKayitAdaylari(), kat);
   const secki = [...hb, ...db];
   S.otagEk = secki.map(a => a.y);
-  return {yazilar: S.otagEk.slice(), bilgi: new Map(secki.map((a, i) => [a.y.id, {sira: i + 1, sn: a.sn, un: a.un}])), durum: "tamam"};
+  return {yazilar: S.otagEk.slice(), bilgi: new Map(secki.map((a, i) => [a.y.id, {sira: i + 1}])), durum: "tamam"};
 }
 function otagIsaret(b){
   if(!b) return "";
-  return `<span class="otag-sira" aria-hidden="true">${sayi(b.sira)}</span>` +
-    (b.sn >= 3 ? `<span class="otag-rozet"><bdi>${kac(t("otag_kaynak", sayi(b.sn)))}${b.un ? " · " + kac(t("otag_ulke", sayi(b.un))) : ""}</bdi></span>` : "");
+  return `<span class="otag-sira" aria-hidden="true">${sayi(b.sira)}</span>`;
 }
 function otagDurumu(ot){
   if(ot.durum === "yukleniyor") return `<div class="state"><p>${t("yukleniyor")}</p></div>`;
@@ -2974,10 +2983,12 @@ function cizAkis(){
   const parca = ot ? liste : liste.slice(0, S.goster);
   const cevrilmemis = parca.filter(topluCevrilmeli).length;
   const cevrilmis = parca.filter(y => trOf(y)).length;
+  // Saat düğmesi: akışta "tümü", Otağ'da "24 saat" kendi başlangıcıdır ve her zamanki saat işaretiyle görünür; başka aralık seçilince yazısıyla
   const zz = ot ? S.otagZaman : S.zaman;
+  const zYazi = ot ? (zz === 1 ? "" : zz ? t("zaman_k"+zz) : t("tumu")) : (zz ? t("zaman_k"+zz) : "");
   const cubuk = `<div class="cubuk">
       <button class="mini" data-yeni="1"${S.yukleniyor?" disabled":""}>${S.yukleniyor ? t("yenileniyor") : (S.yenileMesaj || t("yenile"))}</button>
-      <span class="zaman-kutu"><button class="mini${zz?" secili":""}" data-zaman-ac="1" aria-haspopup="menu" aria-expanded="false"${zz?"":` aria-label="${t("zaman_araligi")}" title="${t("zaman_araligi")}"`}>${zz ? t("zaman_k"+zz) : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`}${zz ? "" : `<span class="ok" aria-hidden="true">▾</span>`}</button><div class="zaman-menu" role="menu" hidden>${
+      <span class="zaman-kutu"><button class="mini${zYazi?" secili":""}" data-zaman-ac="1" aria-haspopup="menu" aria-expanded="false"${zYazi?"":` aria-label="${t("zaman_araligi")}" title="${t("zaman_araligi")}"`}>${zYazi || `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`}${zYazi ? "" : `<span class="ok" aria-hidden="true">▾</span>`}</button><div class="zaman-menu" role="menu" hidden>${
         [1,7,30,0].map(g=>`<button role="menuitemradio" aria-checked="${zz===g}" data-zaman="${g}">${t("zaman_"+g)}</button>`).join("")}</div></span>
       ${cevrilmemis ? `<button class="mini" data-toplu="1"${S.topluCeviri?" disabled":""}>${
           S.topluCeviri ? t("cevriliyor_n", S.topluKalan||0) : t("hepsini_cevir", sayi(cevrilmemis))}</button>`

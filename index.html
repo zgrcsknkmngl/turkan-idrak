@@ -2811,11 +2811,12 @@ function kotala(liste){
    Dosyalar ilk dokunuşta iner, açılışa yük olmaz; çevrimdışıyken son alınan kopya gelir (sw.js). */
 S.otag = false; S.otagZaman = 1; S.otagEk = [];
 S.otagVeri = null; S.otagAlindi = 0; S.otagDizin = null; S.otagAy = {}; S.otagHata = 0;
-const OTAG_TAZE = 30*60e3, OTAG_KOTA = {kurum:4, dergi:2, rapor:1, kitap:1};
+const OTAG_TAZE = 30*60e3, OTAG_KOTA = {kurum:4, dergi:2, rapor:1, kitap:1}, OTAG_PAY_ESIK = 3;
 const OTAG_SIMGE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.6h16.8"/><path d="M5 19.6v-6.1c0-.6.3-1.1.8-1.4L12 8l6.2 4.1c.5.3.8.8.8 1.4v6.1"/><path d="M10.2 19.6v-3.4a1.8 1.8 0 0 1 3.6 0v3.4"/><path d="M12 8V3.2"/><path d="M12 3.4h3.8l-1.1 1.4 1.1 1.4H12"/></svg>`;
 const otagNesneleri = new Map();
 /* Seçim (tara.js'teki kopyasıyla aynı): her konudan tek yazı, her kaynaktan en çok iki (havuzda az kaynak varsa payı büyür:
-   tek kaynakta 13'ün hepsi o kaynaktan); kota verilirse önce paylar doldurulur */
+   tek kaynakta 13'ün hepsi o kaynaktan); kota verilirse önce paylar doldurulur, paya yalnız eşiği geçen yazı girer
+   (10 Aralık 2026: payı dolduracak layık yazı yoksa yer en yükseğe kalır) */
 function otagSec(adaylar, n, kota){
   const out = [], alinan = new Set(), konu = new Set(), kaynak = new Map(), tur = new Map();
   const tavan = Math.max(2, Math.ceil(n / Math.max(1, new Set(adaylar.map(a => a.ad)).size)));
@@ -2823,7 +2824,7 @@ function otagSec(adaylar, n, kota){
     for(const a of adaylar){
       if(out.length >= n) break;
       if(alinan.has(a) || konu.has(a.k) || (kaynak.get(a.ad) || 0) >= tavan) continue;
-      if(asama === 1 && (tur.get(a.tur) || 0) >= (kota[a.tur] || 0)) continue;
+      if(asama === 1 && ((tur.get(a.tur) || 0) >= (kota[a.tur] || 0) || a.p < OTAG_PAY_ESIK)) continue;
       out.push(a); alinan.add(a); konu.add(a.k); kaynak.set(a.ad, (kaynak.get(a.ad) || 0) + 1); tur.set(a.tur, (tur.get(a.tur) || 0) + 1);
     }
   }

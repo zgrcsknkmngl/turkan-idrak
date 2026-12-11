@@ -735,17 +735,14 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .gozde-grup>.ok{padding:6px 11px 6px 8px;font-size:10px;opacity:.85;border-inline-start:1px solid rgba(46,196,207,.35)}
   @media (max-width:480px){ #cubukYeri .cubuk:not(.kayit-cubuk){flex-wrap:nowrap;gap:5px} #cubukYeri .cubuk:not(.kayit-cubuk) .mini:not(.gozde-grup){padding:6px 10px;white-space:nowrap} #cubukYeri .gozde-grup>.etk{padding-left:10px;padding-right:6px} #cubukYeri .gozde-grup>.ok{padding-left:6px;padding-right:9px} #cubukYeri .cubuk .ara-mini{padding-left:9px;padding-right:9px} }
   /* Otağ (10 Aralık 2026): Gözdeler'in sağında. Açıkken araç satırının altında tek satır açıklama (üst blokla birlikte durur,
-     kartlar ekrana yine ikişer sığar); kartın resminde sol üstte sıra numarası */
+     kartlar ekrana yine ikişer sığar). 11 Aralık 2026'dan beri iğneler yeniden eskiye dizilir, sıra numarası yok */
   .cubuk .otag-mini{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
   .cubuk .otag-mini svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #cubukYeri .otag-aciklama{margin:-1px 0 0;padding:0 20px 7px;font:italic 600 17px/1.25 var(--serif);letter-spacing:.01em;color:#DCE6F2}
   :root[data-tema="acik"] #cubukYeri .otag-aciklama{color:#1C2F4A}
-  .kapak-alan .otag-sira{position:absolute;top:8px;z-index:3;background:rgba(8,18,34,.74);color:#fff;font:600 12px/1 var(--sans);
-    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
-  .kapak-alan .otag-sira{inset-inline-start:8px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;display:grid;place-items:center;border-radius:6px}
-  .kapak-alan.resimsiz:has(> .otag-sira){container-type:inline-size}   /* resimsiz kartta Türkan bandının altına */
-  .kapak-alan.resimsiz > .otag-sira{top:calc(100cqw * 154 / 1200 + 8px);inset-inline-start:auto;inset-inline-end:8px}   /* sol altta kaynağın simgesi var */
-  /* Araç satırı dar ekranda tek satıra sığmazsa sırayla: Gözdeler yalnız yıldızla, Otağ yalnız simgeyle, düğmeler daha sık */
+  /* Araç satırı dar ekranda tek satıra sığmazsa sırayla: düğmeler biraz sıklaşır, Gözdeler yalnız yıldızla, Otağ yalnız simgeyle, düğmeler daha sık */
+  #cubukYeri .cubuk.dar0{gap:2px!important} #cubukYeri .cubuk.dar0 .mini:not(.gozde-grup){padding-left:6px!important;padding-right:6px!important}
+  #cubukYeri .cubuk.dar0 .gozde-grup>.etk{padding-left:7px!important;padding-right:4px!important} #cubukYeri .cubuk.dar0 .gozde-grup>.ok{padding-left:4px!important;padding-right:6px!important}
   #cubukYeri .cubuk.dar1 .dar-gizle{display:none}
   #cubukYeri .cubuk.dar2 .otag-mini{gap:0} #cubukYeri .cubuk.dar2 .otag-mini>span{display:none}
   #cubukYeri .cubuk.dar3{gap:2px!important} #cubukYeri .cubuk.dar3 .mini:not(.gozde-grup){padding:6px 5px!important}
@@ -2992,16 +2989,12 @@ function otagKayitAdaylari(){
 function otagHazirla(liste){
   const h = otagHazir();
   if(!h.taze && !otagSuruyor && Date.now() - S.otagHata > 60e3) otagGetir();
-  if(!h.var) return {yazilar: [], bilgi: new Map(), durum: S.otagHata && !otagSuruyor ? "hata" : "yukleniyor"};
+  if(!h.var) return {yazilar: [], durum: S.otagHata && !otagSuruyor ? "hata" : "yukleniyor"};
   const kat = S.suzgec !== "hepsi" ? turBul(S.suzgec) : S.kategori;
   const [hb, db] = otagSecki(S.otagZaman === 1 ? otagCanliAdaylar(liste) : otagKayitAdaylari(), kat);
-  const secki = [...hb, ...db];
-  S.otagEk = secki.map(a => a.y);
-  return {yazilar: S.otagEk.slice(), bilgi: new Map(secki.map((a, i) => [a.y.id, {sira: i + 1}])), durum: "tamam"};
-}
-function otagIsaret(b){
-  if(!b) return "";
-  return `<span class="otag-sira" aria-hidden="true">${sayi(b.sira)}</span>`;
+  // iğneler önem puanıyla seçilir, panoda yeniden eskiye dizilir (11 Aralık 2026); aynı saattekiler önem sırasında kalır
+  S.otagEk = [...hb, ...db].map(a => a.y).sort((a, b) => yaziZamani(b) - yaziZamani(a));
+  return {yazilar: S.otagEk.slice(), durum: "tamam"};
 }
 function otagDurumu(ot){
   if(ot.durum === "yukleniyor") return `<div class="state"><p>${t("yukleniyor")}</p></div>`;
@@ -3014,14 +3007,17 @@ function otagDurumu(ot){
       ${sonraki ? `<button class="go" data-zaman="${sonraki}">${kac(t("zaman_genislet", t("zaman_"+sonraki)))}</button>` : `<button class="go" data-otag="1">${t("tum_akisa_don")}</button>`}</div>`;
 }
 
-/* Dar ekranda araç satırı tek satıra sığmazsa sırayla: Gözdeler yalnız yıldızla, Otağ yalnız simgeyle, düğmeler daha sık.
-   Açık Gözdeler düğmesi taşmaz, daralıp yazısını keser: o da sığmamak sayılır. */
+/* Dar ekranda araç satırı tek satıra sığmazsa sırayla: düğmeler biraz sıklaşır ("Özgün", "Çevir"den geniş; Gözdeler yazısı
+   bu yüzden düşmesin), Gözdeler yalnız yıldızla, Otağ yalnız simgeyle, düğmeler daha sık.
+   Açık Gözdeler düğmesi taşmaz, daralıp yazısını keser: bir nokta kesilmesi de sığmamak sayılır. */
 function cubuguSigdir(){
   const c = document.querySelector("#cubukYeri .cubuk:not(.kayit-cubuk)"); if(!c) return;
   const g = c.querySelector(".gozde-grup > .etk");
-  const sigmiyor = () => c.scrollWidth > c.clientWidth + 1 || (g && g.scrollWidth > g.clientWidth + 1);
-  c.classList.remove("dar1", "dar2", "dar3");
-  for(const s of ["dar1", "dar2", "dar3"]){ if(!sigmiyor()) break; c.classList.add(s); }
+  const sigmiyor = () => c.scrollWidth > c.clientWidth + 1 || (g && g.scrollWidth > g.clientWidth);
+  c.classList.remove("dar0", "dar1", "dar2", "dar3");
+  for(const s of ["dar0", "dar1", "dar2", "dar3"]){ if(!sigmiyor()) break; c.classList.add(s); }
+  // yazı yine de düştüyse sıklaşma gereksiz kalabilir: düğmeler eski aralığına döner
+  if(c.classList.contains("dar1")){ c.classList.remove("dar0"); if(sigmiyor()) c.classList.add("dar0"); }
 }
 
 /* Akışın süzgeçleri: bölüm, tek kaynak, Gözdeler, zaman, konu, arama. Otağ da bunlardan geçen yazılardan seçer
@@ -3138,7 +3134,7 @@ function cizAkis(){
     : (liste.length>40 ? `<div class="daha"><span class="son">${t("arsiv_sonu", sayi(liste.length))}</span></div>` : "");
   $("#cubukYeri").innerHTML = cubuk + (ot ? `<p class="otag-aciklama">${kac(t("otag_aciklama"))}</p>` : "");
   cubuguSigdir();
-  $("#feed").innerHTML = (ot ? otagDurumu(ot) : "") + parca.map(y => kart(y, ot ? otagIsaret(ot.bilgi.get(y.id)) : "")).join("") + dahaFazla + altBaglantilar();
+  $("#feed").innerHTML = (ot ? otagDurumu(ot) : "") + parca.map(y => kart(y)).join("") + dahaFazla + altBaglantilar();
   requestAnimationFrame(() => { kartlariSigdir(); dugmeIpucu(); });
   if(S.otoCeviri && !S.topluCeviri && cevrilmemis) setTimeout(hepsiniCevir, 0);
 }

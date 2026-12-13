@@ -1478,11 +1478,11 @@ function siteDosyalari(oncekiTaban) {
     if (y !== m) { fs.writeFileSync(dosya, y); console.log(`${dosya}: adresler ${TABAN} olarak güncellendi`); }
   }
 
-  // Site haritası: ana sayfa, Hakkında, Gizlilik, Tefekkür Yayın İlkeleri ve Tefekkür yazıları
+  // Site haritası: ana sayfa, Hakkında, Gizlilik, İletişim (13 Aralık 2026), Tefekkür Yayın İlkeleri ve Tefekkür yazıları
   let tef = [];
   try { tef = JSON.parse(fs.readFileSync("tefekkur.json", "utf8")); } catch (e) { tef = []; }
   const bugun = new Date().toISOString().slice(0, 10);
-  const adresler = [[TABAN, bugun], [TABAN + "hakkinda.html", ""], [TABAN + "gizlilik.html", ""], [TABAN + "tefekkur-ilkeleri.html", ""]]
+  const adresler = [[TABAN, bugun], [TABAN + "hakkinda.html", ""], [TABAN + "gizlilik.html", ""], [TABAN + "iletisim.html", ""], [TABAN + "tefekkur-ilkeleri.html", ""]]
     .concat((Array.isArray(tef) ? tef : []).filter(t => t && t.yol)
       .map(t => [TABAN + String(t.yol).replace(/^\/+/, ""), String(t.tarih || "").slice(0, 10)]));
   degistiyseYaz("sitemap.xml",

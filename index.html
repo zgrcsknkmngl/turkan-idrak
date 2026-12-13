@@ -1556,9 +1556,9 @@ async function elleYenile(){
 }
 
 /* ---------- Çeviri: okurun seçtiği dile, yalnızca istenince ---------- */
-const trOf = y => { if(!y || S.orjIstek.has(y.id) || !(S.ceviriGoster || S.tekCevrilen.has(y.id))) return null; const c = S.ceviri[y.id]; if (!(c && (c.dil||"tr")===S.ceviriDili && !c.ayni)) return null;
+const trOf = y => { if(!y || S.orjIstek.has(y.id) || !(S.ceviriGoster || S.tekCevrilen.has(y.id))) return null; const c = S.ceviri[y.id]; if (!(c && (c.dil||"tr")===S.ceviriDili && !c.ayni && !ceviriEski(y, c))) return null;
   return {...c, baslik: ceviriDuzelt(c.baslik, y.baslik, c.dil||S.ceviriDili), ozet: ceviriDuzelt(c.ozet, y.ozet, c.dil||S.ceviriDili)}; };   // eski kayıtlı çeviriler de düzelir
-const cevrilmeli = y => { const c = S.ceviri[y.id]; return !(c && (c.dil||"tr")===S.ceviriDili); };
+const cevrilmeli = y => { const c = S.ceviri[y.id]; return !(c && (c.dil||"tr")===S.ceviriDili && !ceviriEski(y, c)); };
 S.orjIstek = new Set();   // bu oturumda okurun tek tek "orijinali" dediği yazılar: toplu ve kendiliğinden çeviri bunlara dokunmaz
 /* Telefonda saklı çeviriler kendiliğinden gösterilmez: açılış hep özgün metinle. "Çevir" (hepsi) ya da kartın çevir düğmesi
    o oturum için açar; saklı çeviri varsa ağa gitmeden anında gelir. */
@@ -1631,6 +1631,34 @@ function cumleDuzeni(baslik, ozet){
   }
   return parcalar.map(p => p.ara + p.k).join("") + b.slice(son);
 }
+/* Anlam ayırıcı (13 Aralık 2026): İngilizcede "strike" hem grev hem saldırı demek. Özeti olmayan kısa başlıkta çeviri motoru
+   bağlamı göremeyip grevi seçebiliyor ("Russian strike on bus" → "otobüse yaptığı grev"). Düzeltme çıktıda değil, çeviriye giden
+   metinde yapılır; böylece 95 dilin hepsine birden gider. Başlıkta ya da özette savaş izi (öldü, yaralı, ölü sayısı, savaş,
+   insansız hava aracı, füze, bomba, hasar…) varsa ve grev izi (genel grev, ulusal grev, açlık grevi, işçi, sendika, ücret…) ya da
+   doğa olayı yoksa kelime "attack" olur; "strike back", "strike a deal", "strike down" gibi deyimler yerinde kalır. Ekranda görünen
+   özgün metin değişmez, yalnız çeviriye giden metin. tara.js'teki anlamAyir ile aynı (birinde değişirse ötekinde de değişmeli). */
+const AA_STRIKE = /\bstrikes?\b/i;
+const AA_GREV = new RegExp([
+  "\\b(hunger|lightning|bird|general|national|nationwide|rail|labou?r|transport|warning|sympathy|wildcat)\\s+strikes?\\b",
+  "\\b(workers?|staff|employees|drivers|nurses|doctors|teachers|pilots|miners|dockers|dockworkers|truckers|unions?|students|farmers|lawyers|writers|actors)['’]?\\s+((to|will|would|plan|plans|threaten|threatens|vote|votes|go|goes|went|are|were|on|begin|begins|launch|launched|call|called|stage|staged|continue|end|announce)\\s+){0,2}(a\\s+)?(\\w+\\s+)?strik",
+  "\\bstrikes?\\s+by\\s+(\\w+\\s+)?(workers|staff|employees|drivers|nurses|doctors|teachers|pilots|miners|dockers|truckers|unions?|students|farmers|lawyers)",
+  "\\b(on|go on|went on|call a|called a|end the|ended the)\\s+strike\\b", "\\bstrikers\\b", "\\bstrike\\s+(over|action|ballot|vote|pay|fund|price|zone)\\b",
+  "\\btrade unions?\\b|\\blabou?r unions?\\b|\\bwalk-?outs?\\b|\\bpicket", "\\bwages?\\b|\\bsalar(y|ies)\\b|\\bpensions?\\b",
+  "\\b(tragedy|disasters?|lightning|earthquakes?|quakes?|storms?|floods?|famine|crisis|cholera|disease|illness|catastrophe|misfortune|recession|cold|heatwaves?|tornado(e)?s?|cyclones?|typhoons?|hurricanes?)\\s+((could|may|can|might|to|will|would)\\s+)?strikes?\\b"
+].join("|"), "i");
+const AA_SAVAS = /\b(kill(s|ed|ing)?|dead|deaths?|toll|injur\w*|wound\w*|casualt\w*|wars?|shelling|damag\w*|destroy\w*|drones?|missiles?|rockets?|artillery|bomb\w*|airstrikes?|invasion|military|army|troops|attack(s|ed)?|ceasefire|truce)\b/i;
+const AA_KELIME = /\b(strike|Strike|STRIKE)(s|S)?\b(?!\s+(back|a|an|deals?|balance|chord|tone|out|down|off|up|gold|fear|accord|agreement|bargain|compromise)\b)/g;
+function anlamAyir(metin, baglam){
+  const s = String(metin || "");
+  if (!AA_STRIKE.test(s)) return s;
+  const b = s + "\n" + String(baglam || "");
+  if (AA_GREV.test(b) || !AA_SAVAS.test(b)) return s;
+  return s.replace(AA_KELIME, (t, w, c) => (w === "STRIKE" ? "ATTACK" : w === "Strike" ? "Attack" : "attack") + (c || ""));
+}
+// Kural bu yazının başlığına ya da özetine dokunuyor mu
+const aaDegisir = y => anlamAyir(y.baslik, y.ozet) !== String(y.baslik || "") || anlamAyir(y.ozet, y.baslik) !== String(y.ozet || "");
+// Telefonda anlam ayırıcıdan önce saklanmış çeviri ("aa" işareti yok), kuralın dokunduğu yazıda geçersizdir: yeniden çevrilir
+const ceviriEski = (y, c) => !!c && !c.aa && aaDegisir(y);
 async function cevir(m){
   if(!m) return {metin:"", dil:""};
   const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="
@@ -1641,7 +1669,7 @@ async function cevir(m){
 }
 /* Yedek yol: hızlı çeviri kapısı yanıt vermezse yazının başlığı ve özeti Google Çeviri'nin kendi sayfasında açılır */
 function gtAdresi(y){
-  const metin = [y && y.baslik, y && y.ozet].filter(Boolean).join("\n\n").slice(0, 1800);
+  const metin = [y && anlamAyir(y.baslik, y.ozet), y && anlamAyir(y.ozet, y.baslik)].filter(Boolean).join("\n\n").slice(0, 1800);
   return "https://translate.google.com/?sl=auto&tl=" + encodeURIComponent(gKod(S.ceviriDili)) + "&op=translate&text=" + encodeURIComponent(metin);
 }
 let ceviriUyariSayaci = 0;
@@ -1664,16 +1692,18 @@ function ceviriUyarisi(y){
    hiç sormaz. Daha eski yazılarda ve öteki dillerde eskisi gibi canlı çeviri. */
 function hazirCeviri(y, hedef){
   if (!y || !/^tr/i.test(hedef || "") || y.tr === undefined) return null;
-  if (y.tr === "") return {baslik: y.baslik, ozet: y.ozet, dil: hedef, kd: "tr", ayni: true};   // robot yazıyı zaten Türkçe buldu
+  if (y.tr === "") return {baslik: y.baslik, ozet: y.ozet, dil: hedef, kd: "tr", ayni: true, aa: 1};   // robot yazıyı zaten Türkçe buldu
   if (!Array.isArray(y.tr) || !y.tr[0]) return null;
-  return {baslik: y.tr[0], ozet: y.tr[1] || "", dil: hedef, kd: "", ayni: false};
+  // Anlam ayırıcının dokunduğu yazıda robotun çevirisi imzasında "s" yoksa ondan önce yapılmıştır: kullanılmaz, canlı çevrilir
+  if (aaDegisir(y) && !/s!?$/.test(y.trk || "")) return null;
+  return {baslik: y.tr[0], ozet: y.tr[1] || "", dil: hedef, kd: "", ayni: false, aa: 1};
 }
 async function ikisiniCevir(y){
   const hedef = S.ceviriDili;
   const hazir = hazirCeviri(y, hedef);
   if (hazir) return hazir;
   const tek = x => String(x || "").replace(/\s*\n+\s*/g, " ").trim();
-  const baslik = cumleDuzeni(tek(y.baslik), y.ozet), ozet = tek(y.ozet);
+  const baslik = anlamAyir(cumleDuzeni(tek(y.baslik), y.ozet), y.ozet), ozet = tek(anlamAyir(y.ozet, y.baslik));
   let b, o;
   if (ozet) {   // başlık, özetiyle birlikte tek seferde çevrilir: motor başlığı bağlamıyla görür, istek de yarıya iner
     try {
@@ -1682,9 +1712,9 @@ async function ikisiniCevir(y){
       if (parca.length === 2) { b = {metin: parca[0], dil: ortak.dil}; o = {metin: parca[1], dil: ortak.dil}; }
     } catch(e) {}
   }
-  if (!b) [b,o] = await Promise.all([cevir(baslik), cevir(y.ozet)]);   // ayrılamazsa eskisi gibi ikisi ayrı ayrı
+  if (!b) [b,o] = await Promise.all([cevir(baslik), cevir(anlamAyir(y.ozet, y.baslik))]);   // ayrılamazsa eskisi gibi ikisi ayrı ayrı
   const kok = x => String(x||"").toLowerCase().split("-")[0];
-  return {baslik:b.metin, ozet:o.metin, dil:hedef, kd:kok(b.dil), ayni: !!b.dil && kok(b.dil)===kok(hedef)};
+  return {baslik:b.metin, ozet:o.metin, dil:hedef, kd:kok(b.dil), ayni: !!b.dil && kok(b.dil)===kok(hedef), aa: 1};
 }
 function ceviriSakla(id, c){
   S.ceviri[id] = c;

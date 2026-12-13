@@ -747,11 +747,12 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   #cubukYeri .cubuk.dar2 .otag-mini{gap:0} #cubukYeri .cubuk.dar2 .otag-mini>span{display:none}
   #cubukYeri .cubuk.dar3{gap:2px!important} #cubukYeri .cubuk.dar3 .mini:not(.gozde-grup){padding:6px 5px!important}
   @media (max-width:480px){ #cubukYeri .cubuk:not(.kayit-cubuk){gap:3px} #cubukYeri .cubuk:not(.kayit-cubuk) .mini:not(.gozde-grup){padding:6px 7px} #cubukYeri .gozde-grup>.etk{padding-left:8px;padding-right:5px} #cubukYeri .gozde-grup>.ok{padding-left:5px;padding-right:7px} }
-  /* Bilgisayar ve yatay tablet (10 Aralık 2026): telefondaki Türkan, ekranın tamamında, kenarda boşluk yok.
+  /* Bilgisayar (10 Aralık 2026): telefondaki Türkan, ekranın tamamında, kenarda boşluk yok.
      Başlık telefondaki gibi tek satır; manzara bütün genişlikte ince bir şerit: ortada bugünkü manzara olduğu gibi, yanlarda kendi
      kenarlarından alınmış göğü ve denizi. Altında dört kart yan yana (dar ekranda üç, küçük pencerede iki); aynı sıradaki kartlarda resimler eş boyda, altlarındaki satır aynı hizada.
-     Yan çevrilmiş telefon (alçak ekran) bugünkü yatay düzende kalır. */
-  @media (orientation:landscape) and (min-width:700px) and (min-height:560px){
+     Yalnız fareyle kullanılan ekranda (pointer:fine). Tablet ve yan çevrilmiş telefon dokunmatik: onlarda telefondaki Türkan kalır,
+     manzara soldan sağa tam genişlik, iki kart yan yana (13 Aralık 2026). */
+  @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (pointer:fine){
     :root{--sutun:4}
     .masthead .bas{align-items:center!important;padding:10px 18px 0!important}
     .masthead .kose{flex-direction:row!important;gap:8px!important;align-items:center!important}
@@ -781,14 +782,14 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     .serit .act{width:30px}
     /* Tefekkür de İdrak gibi dört sütun (kuralları ortak) */
   }
-  /* Dar bilgisayar ve yatay tablette üç kart yan yana: kart telefondaki kart kadar geniş kalsın, kaynağın adı sığsın */
-  @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (max-width:1269px){
+  /* Dar bilgisayar ekranında üç kart yan yana: kart telefondaki kart kadar geniş kalsın, kaynağın adı sığsın */
+  @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (pointer:fine) and (max-width:1269px){
     :root{--sutun:3}
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(4n+1){scroll-snap-align:none;scroll-snap-stop:normal}
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(3n+1){scroll-snap-align:start;scroll-snap-stop:always}
   }
   /* Küçük bilgisayar penceresinde iki kart yan yana */
-  @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (max-width:999px){
+  @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (pointer:fine) and (max-width:999px){
     :root{--sutun:2}
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(3n+1){scroll-snap-align:none;scroll-snap-stop:normal}
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
@@ -2692,7 +2693,7 @@ function yerlesimiOlc(){
   const blok = $("#ustBlok"), nav = document.querySelector("nav"); if (!blok || !nav) return;
   const ust = blok.getBoundingClientRect().height, alt = nav.getBoundingClientRect().height, ara = 10;
   const yanYana = matchMedia("(orientation:landscape)").matches;   // yan çevrilmiş telefonda iki kart yan yana
-  const masa = matchMedia("(orientation:landscape) and (min-width:700px) and (min-height:560px)").matches;   // bilgisayar ve yatay tablet: dört kart yan yana
+  const masa = matchMedia("(orientation:landscape) and (min-width:700px) and (min-height:560px) and (pointer:fine)").matches;   // bilgisayar (fareyle): dört kart yan yana; tablette iki
   let y;
   if (masa) {
     const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sutun"), 10) || 4;

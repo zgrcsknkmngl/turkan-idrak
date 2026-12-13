@@ -850,8 +850,35 @@ function ahramKuyrugu(y, kaynakAd) {
   y.baslik = p.join(" - ").trim();
 }
 
+/* The Guardian'ın bölüm ve etiket sayfaları (13 Aralık 2026): kurucu tablette akışın başında başlığı "Books + Culture" olan,
+   özetsiz, resimsiz bir kart gördü. Yazı değil, kitap bölümünün sayfasıydı. Aynı gün akışta 22 tane daha vardı: "Books + Reviews",
+   "Book of the day", "Books | Page 2 of 6873", "Jane Austen", "Reviews" (kendi adreslerinde), Google Haberler'den çözülmeden kalan
+   "Middle East and north Africa", "Gadi Eisenkot", "G20", "Europe live", "The far right", "Maggie O'Farrell". Ajanslar için
+   bu kuralların bir kısmı vardı; kitap ve film kaynaklarına uygulanmıyordu. Şimdi bütün Guardian kaynaklarında:
+   1. Guardian'ın her yazısının adresinde tarihi vardır (/2026/dec/13/); tarihsiz adres bölüm, etiket ya da dizi sayfasıdır.
+   2. "Books + Culture", "Gaza + Israel" gibi artılı başlık etiket birleşimidir.
+   3. "Page 2 of 6873" sayfa numarasıdır.
+   4. Google Haberler bağlantısı çözülemeyip özetsiz kalan, beş ya da daha az sözcüklü, cümle işareti, yıl ve yazı türü
+      (anma, eleştiri, söyleşi...) taşımayan başlık bölüm ya da etiket adıdır. "Klaus Flugge obituary", "The best poetry books
+      of 2026" kalır. Akıştaki 210 Guardian yazısında denendi: yalnız bu 23 kayıt elendi, başka kaynaktan hiçbir yazıya dokunmadı. */
+const GUARDIAN_YAZI_TURU = /\b(?:obituar(?:y|ies)|reviews?|interview|letters?|explainer|cartoon|quiz|podcast|video|recipes?|poems?|briefing|crossword)\b/i;
+function guardianBolumu(y, kaynakAd) {
+  let u = null; try { u = new URL(y.link); } catch (e) {}
+  const guardianAdresi = !!u && /(^|\.)theguardian\.com$/.test(u.hostname);
+  if (!guardianAdresi && !/guardian/i.test(String(kaynakAd || ""))) return false;
+  const b = String(y.baslik || "").trim();
+  if (guardianAdresi && !/\/\d{4}\/[a-z]{3}\/\d{1,2}\//.test(u.pathname)) return true;                     // 1. tarihsiz adres
+  if (/^[^+]{2,40}\s\+\s[^+]{2,40}$/.test(b)) return true;                                                  // 2. "Books + Culture"
+  if (/\bpage\s+\d+\s+of\s+\d+\s*$/i.test(b)) return true;                                                 // 3. "Page 2 of 6873"
+  const gn = !!u && /(^|\.)news\.google\.com$/.test(u.hostname);
+  if (gn && !y.ozet && b.split(/\s+/).length <= 5 && !/[:;?!,–—|"“”‘]|\s-\s|['’]\s|\s['’]/.test(b) &&
+      !/\b(?:1[89]|20)\d{2}\b/.test(b) && !GUARDIAN_YAZI_TURU.test(b)) return true;                         // 4. "Middle East and north Africa"
+  return false;
+}
+
 function copMu(y, kaynakAd) {
   let yol = null; try { yol = new URL(y.link).pathname; } catch (e) {}
+  if (guardianBolumu(y, kaynakAd)) return true;                                               // Guardian'ın bölüm ve etiket sayfaları
   if (yol !== null && /\/register(?:-|\/|$)/i.test(yol)) return true;                       // etkinlik kayıt sayfası
   if (yol !== null && (yol === "/" || /^\/(?:[a-z]{2}(?:-[a-z]{2})?)\/?$/i.test(yol) || COP_YOL.test(yol))) return true;
   const b = String(y.baslik || "").trim();
@@ -2664,15 +2691,20 @@ function otagYaz(sonuc) {
   console.log(`Google Haberler baglantisi: ${cozuldu} cozuldu (${gorselli} gorsel), ${gnCozulen} denendi, ${bekleyen.length - cozuldu} kaldi`);
 
   // Ajans gürültüsü: çözülen bağlantının yolu da görüldükten sonra son eleme
-  let gurultu = 0;
+  let gurultu = 0, bolum = 0;
   for (const k of KAYNAKLAR) {
     const kayit = sonuc.kaynaklar[k.ad];
-    if (k.tur !== "ajans" || !kayit) continue;
+    if (!kayit) continue;
+    // Guardian'ın bölüm sayfası: çözülen adres tarihsizse bu taramada çıkar (bütün Guardian kaynakları, 13 Aralık 2026)
+    const once0 = kayit.yazilar.length;
+    kayit.yazilar = kayit.yazilar.filter(y => !guardianBolumu(y, k.ad));
+    bolum += once0 - kayit.yazilar.length;
+    if (k.tur !== "ajans") continue;
     const once = kayit.yazilar.length;
     kayit.yazilar = kayit.yazilar.filter(y => !ajansGurultusu(y, k));
     gurultu += once - kayit.yazilar.length;
   }
-  console.log(`Ajans gürültüsü: ${gurultu} yazı çözülen adresine göre ayıklandı`);
+  console.log(`Ajans gürültüsü: ${gurultu} yazı çözülen adresine göre ayıklandı; Guardian bölüm sayfası: ${bolum}`);
 
   // Sitesi sunucuya kapalı, beslemesi fotoğrafsız kaynaklar: görsel yayının kendi Bluesky kartından
   try { await blueskyGorselleri(sonuc); } catch (e) { console.log("Bluesky görselleri atlandı: " + e.message); }

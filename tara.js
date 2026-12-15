@@ -164,14 +164,18 @@ const KAYNAKLAR = [
   // trafik kazaları, sağlık tavsiyeleri, dizi reyting listeleri); akışı kirletiyordu. Çin'i öbür beş ajans karşılıyor.
   { ad:"Xinhua", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:english.news.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
   { ad:"CGTN", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://www.cgtn.com/subscribe/rss/section/world.xml", yedek:"https://news.google.com/rss/search?q=site:cgtn.com+when:7d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Global Times", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:globaltimes.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
+  // 15 Aralık 2026: Global Times'ın yazılarının yarısı Google Haberler'den 15-17 saat geç geliyordu; artık kendi haber site haritasından (Google yedekte)
+  { ad:"Global Times", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://www.globaltimes.cn/sitemap.xml", harita:true, yedek:"https://news.google.com/rss/search?q=site:globaltimes.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"China Daily", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:chinadaily.com.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
   { ad:"Kyiv Independent", ulke:"Ukrayna", tur:"ajans", url:"https://kyivindependent.com/news-archive/rss/", yedek:"https://news.google.com/rss/search?q=site:kyivindependent.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"The Young Turks", ulke:"ABD", tur:"ajans", url:"https://www.youtube.com/feeds/videos.xml?channel_id=UC1yBKRuGpC1tSM73A0ZjYjQ" },   // Cenk Uygur; yazılı yayını ve açık beslemesi yok, YouTube kanalının kendi beslemesi
   { ad:"Politico Europe", ulke:"Belçika", tur:"ajans", url:"https://www.politico.eu/feed/", yedek:"https://news.google.com/rss/search?q=site:politico.eu+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"AA Analiz", ulke:"Türkiye", nitelik:"devlet",          tur:"ajans", ulke:"Türkiye", kimlik:"kamu", url:"https://www.aa.com.tr/tr/rss/default?cat=analiz" },
   { ad:"BirGün", ulke:"Türkiye", tur:"ajans", url:"https://www.birgun.net/rss/home", yalnizTurkce:true, yedek:"https://news.google.com/rss/search?q=site:birgun.net+when:1d&hl=tr&gl=TR&ceid=TR:tr" },
-  { ad:"soL Haber", ulke:"Türkiye", tur:"ajans", url:"https://news.google.com/rss/search?q=site:sol.org.tr+when:3d&hl=tr&gl=TR&ceid=TR:tr", coz:true },
+  // 15 Aralık 2026: Google Haberler soL'un haberlerinin bir kısmını hiç getirmiyordu (13 bin ton kayıp buğday haberi gibi) ve saatleri
+  // üç saat erken veriyordu (sayfanın kendi yayın etiketi de üç saat erken). Kendi beslemesi yok; artık sitenin kendi haritasından:
+  // haritada her haberin adresi ve doğru saati (+03:00) var, başlık ve fotoğraf yazının kendi sayfasından okunur. Google yedekte.
+  { ad:"soL Haber", ulke:"Türkiye", tur:"ajans", alan:"sol.org.tr", url:"https://haber.sol.org.tr/sitemap-news.xml", harita:true, haritaSaati:"lastmod", haritaGun:3, yedek:"https://news.google.com/rss/search?q=site:sol.org.tr+when:3d&hl=tr&gl=TR&ceid=TR:tr", coz:true },
   // Raporlar ve endeksler (16 Ekim 2026)
   { ad:"Heritage", ulke:"ABD", tur:"kurum", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:heritage.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
   // --- G20 genişlemesi (24 Ekim 2026): Suudi Arabistan dahil bütün G20 ülkelerinden düşünce kuruluşu ---
@@ -375,7 +379,8 @@ const KAYNAKLAR = [
   { ad:"Christian Sci. Monitor", ulke:"ABD", tur:"ajans", ucretli:true, url:"https://rss.csmonitor.com/feeds/world", yedek:"https://news.google.com/rss/search?q=site:csmonitor.com+when:14d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"The Brazilian Report", ulke:"Brezilya", tur:"ajans", ucretli:true, url:"https://rss.beehiiv.com/feeds/EPWB5hzRfW.xml", yedek:"https://news.google.com/rss/search?q=site:newsletters.brazilian.report+when:30d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"The East African", ulke:"Kenya", tur:"ajans", ucretli:true, url:"https://news.google.com/rss/search?q=site:theeastafrican.co.ke+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
-  { ad:"The Jakarta Post", ulke:"Endonezya", tur:"ajans", ucretli:true, url:"https://news.google.com/rss/search?q=site:thejakartapost.com+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
+  // 15 Aralık 2026: Google Haberler yazıları yarım saatle üç saat arası geç getiriyordu; artık kendi haber site haritasından (Google yedekte)
+  { ad:"The Jakarta Post", ulke:"Endonezya", tur:"ajans", ucretli:true, url:"https://www.thejakartapost.com/sitemap_news.xml", harita:true, yedek:"https://news.google.com/rss/search?q=site:thejakartapost.com+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
   { ad:"Foreign Affairs", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://www.foreignaffairs.com/rss.xml", yedek:"https://news.google.com/rss/search?q=site:foreignaffairs.com+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"Foreign Policy", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://foreignpolicy.com/feed/", yedek:"https://news.google.com/rss/search?q=site:foreignpolicy.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"World Politics Review", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://www.worldpoliticsreview.com/feed/", yedek:"https://news.google.com/rss/search?q=site:worldpoliticsreview.com+when:60d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
@@ -383,7 +388,8 @@ const KAYNAKLAR = [
   { ad:"The Diplomat", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://thediplomat.com/feed/", yedek:"https://news.google.com/rss/search?q=site:thediplomat.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"The Economist", ulke:"İngiltere", tur:"dergi", ucretli:true, url:"https://www.economist.com/latest/rss.xml", yedek:"https://news.google.com/rss/search?q=site:economist.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // ✓ son 300 yazı; geri alındı
   { ad:"Le Monde Diplomatique", ulke:"Fransa", tur:"dergi", ucretli:true, url:"https://news.google.com/rss/search?q=site:mondediplo.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
-  { ad:"Caixin", ulke:"Çin", tur:"dergi", ucretli:true, url:"https://news.google.com/rss/search?q=site:caixinglobal.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
+  // 15 Aralık 2026: 14 Aralık'ta Caixin'in yayımladığı 20 yazının 9'u Google Haberler'den hiç gelmedi; artık kendi haber site haritasından (Google yedekte)
+  { ad:"Caixin", ulke:"Çin", tur:"dergi", ucretli:true, url:"https://www.caixinglobal.com/sitemap_news.xml", harita:true, yedek:"https://news.google.com/rss/search?q=site:caixinglobal.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
   { ad:"Nikkei Asia", ulke:"Japonya", tur:"dergi", ucretli:true, url:"https://asia.nikkei.com/rss/feed/nar", yedek:"https://news.google.com/rss/search?q=site:asia.nikkei.com+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"Bloomberg Opinion", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://www.bloomberg.com/feeds/bview/news.rss", yedek:"https://news.google.com/rss/search?q=site:bloomberg.com/opinion+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"Project Syndicate", ulke:"Çekya", tur:"dergi", kimlik:"bağımsız", ucretli:true, url:"https://www.project-syndicate.org/rss", yedek:"https://news.google.com/rss/search?q=site:project-syndicate.org+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
@@ -407,7 +413,7 @@ const ARSIV_SINIRI = 70;
 const AJANS_ARSIV_SAAT = 72, AJANS_ARSIV_TAVAN = 150;
 function arsivKes(liste, tur) {
   if (tur !== "ajans") return liste.slice(0, ARSIV_SINIRI);
-  liste = ajansSeyrelt(liste);                                   // günde en çok 30 yazı (yukarıda, "Ajans gürültüsü")
+  liste = ajansSeyrelt(liste);                                   // günde en çok 40 yazı (yukarıda, "Ajans gürültüsü")
   const z = y => { const d = tarihOku(y.tarih); return d ? d.getTime() : 0; };
   const sirali = liste.map((y, i) => [z(y), i, y]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
   const sinir = Date.now() - AJANS_ARSIV_SAAT * 3600e3;
@@ -611,8 +617,8 @@ function ajansElenir(blok, link, baslik) {
    3. Yazı olmayan kayıtlar: Euronews'un etiket ve yazar sayfaları ("Page 35 Qatar | Euronews"), The Guardian'ın bölüm sayfaları
       ("Religion", "Gaza + Israel"), başlık yerine bölüm adı gelen kayıtlar ("Omni sports", "International"), canlı yayın
       özetleri ve günlük haber bültenleri.
-   4. Günlük sınır: bir ajanstan son 24 saatte en çok 30 yazı. 30'u geçmeyen ajanslara dokunulmaz. Geçerse boş yer kadar yazı
-      seçilir: her seferinde akıştakilere zamanca en uzak olan, eşitlikte en yenisi. İlk taramada 30 yazı güne eşit yayılır,
+   4. Günlük sınır: bir ajanstan son 24 saatte en çok 40 yazı (15 Aralık 2026'ya kadar 30). Sınırı geçmeyen ajanslara dokunulmaz. Geçerse boş yer kadar yazı
+      seçilir: her seferinde akıştakilere zamanca en uzak olan, eşitlikte en yenisi. İlk taramada 40 yazı güne eşit yayılır,
       sonra her boşalan yere en yeni haber girer. Akışa giren yazı "sy" ile işaretlenir, sonraki taramalar onu yerinden etmez;
       okurun gördüğü yazı kaybolmaz. Sınıra takılan eski yazı (24 saati geçmiş, işaretsiz) arşive alınmaz. */
 const SINIR_ON = "(?<![\\p{L}\\p{N}])", SINIR_SON = "(?![\\p{L}\\p{N}])";
@@ -692,7 +698,9 @@ function ajansGurultusu(y, k) {
   if (kendiReklami(b, k)) return true;
   return false;
 }
-const AJANS_GUNLUK = 30;
+// 15 Aralık 2026: 30'dan 40'a çıkarıldı (kurucunun kararı). soL günde 40 kadar haber yayımlıyor; 30'luk kota her gün doluyor,
+// sonradan gelen önemli haber (13 bin ton kayıp buğday) eskisi 24 saati doldurup yer açana kadar akışa giremiyordu.
+const AJANS_GUNLUK = 40;
 function ajansSeyrelt(liste) {
   const z = y => { const d = tarihOku(y.tarih); return d ? d.getTime() : null; };
   const simdi = Date.now(), gun = 86400e3;
@@ -966,7 +974,9 @@ function sayfaMetasi(bas, url) {
   const ham = meta("article:published_time") || meta("og:article:published_time") || meta("datePublished") ||
               meta("parsely-pub-date") || meta("sailthru.date") || meta("publish-date") || meta("pubdate") ||
               ((bas.match(/"datePublished"\s*:\s*"([^"]+)"/) || [])[1]) || "";
-  return { aciklama, gorsel, yayin: yayinZamani(ham) };
+  // yazının başlığı (yalnız kendi site haritasından okunan kaynaklarda kullanılır; haritada başlık yoksa)
+  const baslik = temiz(coz(meta("og:title") || meta("twitter:title") || ((bas.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]) || ""));
+  return { aciklama, gorsel, yayin: yayinZamani(ham), baslik };
 }
 // geçerli ve makul bir yayın zamanıysa UTC biçiminde döndürür (gelecekten ya da 2000 öncesinden gelen değer sayılmaz)
 function yayinZamani(ham) {
@@ -1058,6 +1068,9 @@ async function cek(kaynak, deneme = 0) {
     throw new Error("HTTP " + c.status);
   }
   const metin = await c.text();
+  // kaynağın kendi site haritası (15 Aralık 2026); harita yerine başka bir şey döndüyse aşağıda besleme gibi okunmaya çalışılır,
+  // o da olmazsa yedek yola (Google Haberler) geçilir
+  if (kaynak.harita && !gn && /<(urlset|sitemapindex)[\s>]/i.test(metin)) return haritaYazilari(kaynak, metin);
   try {
     const yazilar = ayikla(metin, kaynak.ad);
     yazilar.dil = ((metin.match(/<language>\s*([^<\s]+)\s*<\/language>/i) || [])[1] || "").toLowerCase();
@@ -1606,6 +1619,88 @@ const adresAnahtari = u => {
 };
 const baslikAnahtari = s => String(s || "").toLocaleLowerCase("en").normalize("NFKD").replace(/[̀-ͯ]/g, "")
   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/* ---------- Kaynağın kendi site haritasından okuma (15 Aralık 2026) ----------
+   Kendi beslemesi olmayan kaynaklar Google Haberler'den geliyor. Google bazı kaynakların haberlerinin bir kısmını hiç
+   getirmiyor (soL'un 15 Aralık'taki 13 bin ton kayıp buğday haberi; Caixin'in 14 Aralık'taki 20 yazısından 9'u), bazılarını
+   saatlerce geç getiriyor (Global Times'ın yazılarının yarısı 15-17 saat sonra), bazılarının saatini yanlış veriyor (soL'da
+   üç saat erken). Bu kaynaklar "harita: true" ile kendi site haritalarından okunur; Google Haberler yedek yolda kalır.
+   - Haritadaki yayın saati kullanılır: haber haritasında news:publication_date, soL gibi düz haritada lastmod
+     ("haritaSaati"). Saati olmayan girdi alınmaz. Saat yazının ilk görüldüğü taramada sabitlenir (hz): yazı sonradan
+     güncellenip haritadaki saati değişse de akıştaki yeri kaymaz. Haritada yalnız gün varsa saat yazının sayfasından alınır.
+   - Başlık haritada yoksa yazının kendi sayfasından okunur (og:title, sitenin adını taşıyan son ek atılır); bir taramada
+     kaynak başına en çok 30 sayfaya gidilir, kalan yazılar sonraki taramalarda gelir.
+   - Daha önce Google'dan gelmiş aynı yazı (aynı yayıncı adresi) kimliğini, paylaşım kodunu, görselini ve özetini korur;
+     yalnız saati haritadakiyle düzelir.
+   - Ajanslarda spor, magazin ve yaşam bölümleri, her kaynakta video ve canlı yayın yolları beslemedeki gibi elenir. */
+const ESKI_ADRESLER = new Map();   // önceki akıştaki yazılar, yayıncı adresine göre (taramanın başında doldurulur)
+const HARITA_SAYFA_HAKKI = 30;
+function siteEkiniAt(baslik, k) {
+  const b = String(baslik || "").trim(), m = b.match(/^(.{12,}?)\s+[|–—-]\s+([^|–—]{2,40})$/);
+  if (!m) return b;
+  const ek = baslikAnahtari(m[2]), ad = baslikAnahtari(k.ad), alan = String(alanBul(k) || "").split(".")[0];
+  return (ad.includes(ek) || ek.includes(ad) || (alan.length >= 3 && ek.replace(/ /g, "").includes(alan))) ? m[1].trim() : b;
+}
+async function haritaYazilari(k, metin) {
+  if (/<sitemapindex[\s>]/i.test(metin)) {          // dizin döndüyse ilk (en yeni) harita
+    const ilk = haritaKonumlari(metin)[0];
+    metin = ilk ? await haritaMetni(ilk) : "";
+  }
+  const simdi = Date.now(), sinir = simdi - (k.haritaGun || 3) * 864e5;
+  const girdiler = [];
+  let dil = "";
+  for (const m of metin.matchAll(/<url>([\s\S]*?)<\/url>/gi)) {
+    const b = m[1], loc = xmlDeger(b, "loc");
+    if (!/^https?:\/\//i.test(loc)) continue;
+    const ham = (k.haritaSaati === "lastmod" ? xmlDeger(b, "lastmod") : xmlDeger(b, "news:publication_date")).trim();
+    const t = Date.parse(ham);
+    if (!t || t < sinir || t > simdi + 36e5) continue;
+    if (!dil) dil = xmlDeger(b, "news:language").toLowerCase();
+    let gorsel = xmlDeger(b, "image:loc");
+    if (gorsel) { try { gorsel = temizUrl(new URL(gorsel, loc).href) || ""; } catch (e) { gorsel = ""; } }
+    girdiler.push({ loc, t, gunluk: /^\d{4}-\d{2}-\d{2}$/.test(ham), baslik: temiz(xmlDeger(b, "news:title")), gorsel });
+  }
+  girdiler.sort((a, b) => b.t - a.t);
+  const yazilar = [];
+  let sayfa = 0;
+  for (const g of girdiler.slice(0, k.haritaSiniri || 120)) {
+    if (yolElendi(g.loc)) continue;
+    let eski = ESKI_ADRESLER.get(adresAnahtari(g.loc));
+    if (eski && eski.kaynak !== k.ad) eski = null;
+    let baslik = g.baslik || (eski && eski.baslik) || "";
+    const sabit = eski && eski.hz && eski.ytarih;        // saati önceki taramada haritadan sabitlenmiş
+    let tarih = sabit || new Date(g.t).toUTCString(), saatli = !!sabit || !g.gunluk;
+    // haritada yalnız gün var ve yazı daha önce gelmişse önceki saati korunur (sayfasına yeniden gidilmez)
+    if (!saatli && eski && (eski.ytarih || eski.tarih)) { tarih = eski.ytarih || eski.tarih; saatli = true; }
+    const y = { id: eski ? eski.id : kimlik(g.loc), kaynak: k.ad, baslik, ozet: (eski && eski.ozet) || "",
+                yazar: (eski && eski.yazar) || "", gorsel: g.gorsel || (eski && eski.gorsel) || "", link: g.loc, tarih };
+    if (eski && eski.pay) y.pay = eski.pay;
+    if (!baslik || !saatli) {
+      if (sayfa < HARITA_SAYFA_HAKKI && SAYFA_HAKKI > 0) {
+        sayfa++; SAYFA_HAKKI--;
+        const s = await sayfaBilgisi(g.loc);
+        if (s) {
+          if (!baslik && s.baslik) baslik = siteEkiniAt(s.baslik, k);
+          if (!y.gorsel && s.gorsel) y.gorsel = s.gorsel;
+          if (!y.ozet && s.aciklama) {
+            const o = ozetDuzelt(s.aciklama, baslik, y.yazar), oa = baslikAnahtari(o);
+            // "Başlık | soL haber" gibi açıklamadan geriye yalnız sitenin adı kalıyorsa özet sayılmaz
+            if (oa.length >= 25 && !baslikAnahtari(k.ad).includes(oa) && oa !== baslikAnahtari(baslik)) y.ozet = kisalt(o);
+          }
+          if (!saatli && s.yayin) { tarih = s.yayin; saatli = true; }   // haritada yalnız gün vardı
+        }
+        y.zng = 1; y.zng2 = 1;
+      }
+      if (!baslik) continue;                              // sayfasına bu taramada gidilemedi: sonraki taramada
+    }
+    if (k.tur === "ajans" && ajansElenir("", g.loc, baslik)) continue;
+    y.baslik = baslik; y.tarih = tarih;
+    if (saatli) { y.ytarih = tarih; y.hz = 1; }
+    yazilar.push(y);
+  }
+  yazilar.dil = dil;
+  return yazilar;
+}
 
 async function haritaGorselleri(sonuc) {
   const sinir = Date.now() - HARITA_PENCERE_GUN * 864e5;
@@ -2542,6 +2637,9 @@ function otagYaz(sonuc) {
     adlariTopla(onceki);
     if (!onceki.kaynaklar) onceki = { kaynaklar: {} };
   } catch (e) { /* ilk çalışma */ }
+  // kendi site haritasından okunan kaynaklar için: daha önce gelmiş yazı yayıncı adresinden tanınır
+  for (const k of Object.values(onceki.kaynaklar || {})) for (const y of (k.yazilar || []))
+    if (y.link && !gnMi(y.link)) ESKI_ADRESLER.set(adresAnahtari(y.link), y);
 
   const sonuc = { guncellendi: new Date().toISOString(), taban: TABAN, kaynaklar: {} };
   const simgeler = await simgeleriHazirla();
@@ -2578,7 +2676,7 @@ function otagYaz(sonuc) {
         if (!y.ozet && e.ozet) y.ozet = e.ozet;
         if (e.zng) y.zng = 1;
         if (e.zng2) y.zng2 = 1;
-        if (e.ytarih) { y.tarih = e.ytarih; y.ytarih = e.ytarih; }
+        if (e.ytarih && !y.hz) { y.tarih = e.ytarih; y.ytarih = e.ytarih; }   // site haritasından gelen saat (hz) kendi kararını verdi
         if (gnMi(y.link) && e.link && !gnMi(e.link)) y.link = e.link;
         if (e.czd) y.czd = e.czd;
         if (e.pay && !y.pay) y.pay = e.pay;

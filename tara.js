@@ -89,7 +89,6 @@ const KAYNAKLAR = [
   { ad:"Public Domain Review", ulke:"İngiltere", tur:"kitap", kimlik:"bağımsız", url:"https://publicdomainreview.org/rss.xml", yedek:"https://news.google.com/rss/search?q=site:publicdomainreview.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: tarih, sanat, eski metinler
   { ad:"bioGraphic", ulke:"ABD", tur:"dergi", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:biographic.com+when:60d&hl=en-US&gl=US&ceid=US:en", kesfet:true },   // Hakai Magazine Aralık 2024'te kapandı, ekibi Ocak 2025'te bioGraphic'le birleşti: doğa ve deniz bilimi
   { ad:"Pesquisa FAPESP", ulke:"Brezilya", tur:"dergi", kimlik:"kamu", url:"https://revistapesquisa.fapesp.br/feed/", yedek:"https://news.google.com/rss/search?q=site:revistapesquisa.fapesp.br+when:30d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },   // yeni: São Paulo Araştırma Vakfı'nın bilim dergisi
-  { ad:"The Wire Science", ulke:"Hindistan", tur:"dergi", kimlik:"bağımsız", url:"https://science.thewire.in/feed/", yedek:"https://news.google.com/rss/search?q=site:science.thewire.in+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: bilim ve bilim politikası
   { ad:"SciDev.Net", ulke:"Uluslararası", tur:"dergi", kimlik:"bağımsız", url:"https://www.scidev.net/global/feed/", yedek:"https://news.google.com/rss/search?q=site:scidev.net+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: Küresel Güney'de bilim ve kalkınma
   { ad:"Sarkaç", ulke:"Türkiye", tur:"dergi", kimlik:"bağımsız", url:"https://sarkac.org/feed/", yedek:"https://news.google.com/rss/search?q=site:sarkac.org+when:30d&hl=tr&gl=TR&ceid=TR:tr" },   // yeni: bilim, felsefe, tarih
   { ad:"Le Grand Continent", ulke:"Fransa", tur:"dergi", url:"https://legrandcontinent.eu/fr/feed/", yedek:"https://news.google.com/rss/search?q=site:legrandcontinent.eu+when:30d&hl=fr&gl=FR&ceid=FR:fr" },
@@ -175,7 +174,10 @@ const KAYNAKLAR = [
   // 15 Aralık 2026: Google Haberler soL'un haberlerinin bir kısmını hiç getirmiyordu (13 bin ton kayıp buğday haberi gibi) ve saatleri
   // üç saat erken veriyordu (sayfanın kendi yayın etiketi de üç saat erken). Kendi beslemesi yok; artık sitenin kendi haritasından:
   // haritada her haberin adresi ve doğru saati (+03:00) var, başlık ve fotoğraf yazının kendi sayfasından okunur. Google yedekte.
-  { ad:"soL Haber", ulke:"Türkiye", tur:"ajans", alan:"sol.org.tr", url:"https://haber.sol.org.tr/sitemap-news.xml", harita:true, haritaSaati:"lastmod", haritaGun:3, yedek:"https://news.google.com/rss/search?q=site:sol.org.tr+when:3d&hl=tr&gl=TR&ceid=TR:tr", coz:true },
+  // İlk gerçek taramada harita GitHub'ın sunucusuna 403 verdi; yazılar yine Google'dan geldi. O yoldan gelen ve yazının
+  // sayfasından saat alınan haberlerde (/haber/ ile başlayan adresler) saat 74 haberin 74'ünde tam üç saat erkendi; köşe yazısı,
+  // Ortaklaşa, infografik ve fotoğraf galerisi sayfalarının saati doğruydu. sayfaSaati yalnız o haber sayfalarını üç saat ileri alır.
+  { ad:"soL Haber", ulke:"Türkiye", tur:"ajans", alan:"sol.org.tr", url:"https://haber.sol.org.tr/sitemap-news.xml", harita:true, haritaSaati:"lastmod", haritaGun:3, sayfaSaati:{ yol:"/haber/", dakika:180 }, yedek:"https://news.google.com/rss/search?q=site:sol.org.tr+when:3d&hl=tr&gl=TR&ceid=TR:tr", coz:true },
   // Raporlar ve endeksler (16 Ekim 2026)
   { ad:"Heritage", ulke:"ABD", tur:"kurum", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:heritage.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
   // --- G20 genişlemesi (24 Ekim 2026): Suudi Arabistan dahil bütün G20 ülkelerinden düşünce kuruluşu ---
@@ -190,9 +192,9 @@ const KAYNAKLAR = [
   { ad:"East Asia Institute", ulke:"Güney Kore", tur:"kurum", url:"https://news.google.com/rss/search?q=site:eai.or.kr+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CCG", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ccg.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CIIS", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ciis.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en" },
-  // 4 Aralık 2026: Tsinghua Üniversitesi Uluslararası Güvenlik ve Strateji Merkezi. (Aynı gün eklenen SIIS çıkarıldı: sitesinin beslemesi
-  // yok, Google Haberler de dizinlemiyor; ilk taramada 0 yazı geldi.)
-  { ad:"CISS Tsinghua", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ciss.tsinghua.edu.cn+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  // 4 Aralık 2026: Tsinghua Üniversitesi Uluslararası Güvenlik ve Strateji Merkezi eklenmişti (aynı gün eklenen SIIS de çıkarılmıştı:
+  // beslemesi yok, Google Haberler dizinlemiyordu). 15 Aralık 2026: CISS Tsinghua da çıkarıldı; üç ayda gelen üç kaydı "People",
+  // "Young Talent Programs" gibi sayfalardı, tek yazı yoktu.
   { ad:"CSIS Endonezya", ulke:"Endonezya", tur:"kurum", url:"https://www.csis.or.id/feed/", yedek:"https://news.google.com/rss/search?q=site:csis.or.id+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CEBRI", ulke:"Brezilya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:cebri.org+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
   { ad:"Instituto Igarapé", ulke:"Brezilya", tur:"kurum", url:"https://igarape.org.br/en/feed/", yedek:"https://news.google.com/rss/search?q=site:igarape.org.br+when:60d&hl=en-US&gl=US&ceid=US:en" },
@@ -206,7 +208,6 @@ const KAYNAKLAR = [
   { ad:"WCPP", ulke:"İngiltere", tur:"kurum", url:"https://wcpp.org.uk/feed/", yedek:"https://news.google.com/rss/search?q=site:wcpp.org.uk+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CIPS Indonesia", ulke:"Endonezya", tur:"kurum", url:"https://cips-indonesia.org/feed/", yedek:"https://news.google.com/rss/search?q=site:cips-indonesia.org+when:60d&hl=id&gl=ID&ceid=ID:id" },
   { ad:"CISDI", ulke:"Endonezya", tur:"kurum", url:"https://cisdi.org/feed/", yedek:"https://news.google.com/rss/search?q=site:cisdi.org+when:60d&hl=id&gl=ID&ceid=ID:id" },
-  { ad:"Kaleka", ulke:"Endonezya", tur:"kurum", url:"https://kaleka.id/feed/", yedek:"https://news.google.com/rss/search?q=site:kaleka.id+when:60d&hl=id&gl=ID&ceid=ID:id" },
   { ad:"LPEM FEB UI", ulke:"Endonezya", tur:"kurum", url:"https://lpem.org/feed/", yedek:"https://news.google.com/rss/search?q=site:lpem.org+when:60d&hl=id&gl=ID&ceid=ID:id" },
   { ad:"PSHK", ulke:"Endonezya", tur:"kurum", url:"https://pshk.or.id/feed/", yedek:"https://news.google.com/rss/search?q=site:pshk.or.id+when:60d&hl=id&gl=ID&ceid=ID:id" },
   { ad:"oiip", ulke:"Avusturya", tur:"kurum", url:"https://oiip.ac.at/feed/", yedek:"https://news.google.com/rss/search?q=site:oiip.ac.at+when:60d&hl=de&gl=DE&ceid=DE:de" },
@@ -225,14 +226,11 @@ const KAYNAKLAR = [
   { ad:"ME Council", ulke:"Katar", tur:"kurum", url:"https://mecouncil.org/feed/", yedek:"https://news.google.com/rss/search?q=site:mecouncil.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"GLPS", ulke:"Kosova", tur:"kurum", url:"https://legalpoliticalstudies.org/feed/", yedek:"https://news.google.com/rss/search?q=site:legalpoliticalstudies.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Aapti", ulke:"Hindistan", tur:"kurum", url:"https://aapti.in/feed/", yedek:"https://news.google.com/rss/search?q=site:aapti.in+when:60d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"CPDI", ulke:"Pakistan", tur:"kurum", url:"https://cpdi-pakistan.org/feed/", yedek:"https://news.google.com/rss/search?q=site:cpdi-pakistan.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Martin Chautari", ulke:"Nepal", tur:"kurum", url:"https://martinchautari.org.np/feed/", yedek:"https://news.google.com/rss/search?q=site:martinchautari.org.np+when:60d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"PRIME", ulke:"Pakistan", tur:"kurum", url:"https://primeinstitute.org/feed/", yedek:"https://news.google.com/rss/search?q=site:primeinstitute.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Sustainable Futures", ulke:"Hindistan", tur:"kurum", url:"https://sustainablefutures.org/feed/", yedek:"https://news.google.com/rss/search?q=site:sustainablefutures.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"ACET", ulke:"Gana", tur:"kurum", url:"https://acetforafrica.org/feed/", yedek:"https://news.google.com/rss/search?q=site:acetforafrica.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Afrobarometer", ulke:"Gana", tur:"kurum", url:"https://afrobarometer.org/feed/", yedek:"https://news.google.com/rss/search?q=site:afrobarometer.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"APHRC", ulke:"Kenya", tur:"kurum", url:"https://aphrc.org/feed/", yedek:"https://news.google.com/rss/search?q=site:aphrc.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Bajeti Hub", ulke:"Kenya", tur:"kurum", url:"https://bajetihub.org/feed/", yedek:"https://news.google.com/rss/search?q=site:bajetihub.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CDD West Africa", ulke:"Nijerya", tur:"kurum", url:"https://cddwestafrica.org/feed/", yedek:"https://news.google.com/rss/search?q=site:cddwestafrica.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CODE", ulke:"Nijerya", tur:"kurum", url:"https://connecteddevelopment.org/feed/", yedek:"https://news.google.com/rss/search?q=site:connecteddevelopment.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CSEA", ulke:"Nijerya", tur:"kurum", url:"https://cseaafrica.org/feed/", yedek:"https://news.google.com/rss/search?q=site:cseaafrica.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
@@ -265,14 +263,11 @@ const KAYNAKLAR = [
   { ad:"ELIAMEP", ulke:"Yunanistan", tur:"kurum", url:"https://eliamep.gr/feed/", yedek:"https://news.google.com/rss/search?q=site:eliamep.gr+when:60d&hl=el&gl=GR&ceid=GR:el" },
   { ad:"Kultura Liberalna", ulke:"Polonya", tur:"dergi", url:"https://kulturaliberalna.pl/feed/", yedek:"https://news.google.com/rss/search?q=site:kulturaliberalna.pl+when:60d&hl=pl&gl=PL&ceid=PL:pl" },
   { ad:"SIPRI", ulke:"İsveç", tur:"kurum", url:"https://news.google.com/rss/search?q=site:sipri.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"STEAR", ulke:"Belçika", tur:"kurum", url:"https://stearthinktank.com/feed/", yedek:"https://news.google.com/rss/search?q=site:stearthinktank.com+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"U4", ulke:"Norveç", tur:"kurum", url:"https://news.google.com/rss/search?q=site:u4.no+when:60d&hl=en-US&gl=US&ceid=US:en" },
   // 4 Aralık 2026: FUSADES çıkarıldı — sitesi beslemesi olmayan ve yazılarına tarih koymayan yeni bir sisteme geçti, Google Haberler de dizinlemiyor
-  { ad:"CAPRI", ulke:"Jamaika", tur:"kurum", url:"https://capricaribbean.org/feed/", yedek:"https://news.google.com/rss/search?q=site:capricaribbean.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CEDICE Libertad", ulke:"Venezuela", tur:"kurum", url:"https://cedice.org.ve/feed/", yedek:"https://news.google.com/rss/search?q=site:cedice.org.ve+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
   { ad:"Espacio Público", ulke:"Şili", tur:"kurum", url:"https://espaciopublico.cl/feed/", yedek:"https://news.google.com/rss/search?q=site:espaciopublico.cl+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
   { ad:"Ethos", ulke:"Meksika", tur:"kurum", url:"https://ethos.org.mx/feed/", yedek:"https://news.google.com/rss/search?q=site:ethos.org.mx+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
-  { ad:"Grupo FARO", ulke:"Ekvador", tur:"kurum", url:"https://grupofaro.org/feed/", yedek:"https://news.google.com/rss/search?q=site:grupofaro.org+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
   { ad:"FGV", ulke:"Brezilya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:portal.fgv.br+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
   { ad:"Ideas para la Paz", ulke:"Kolombiya", tur:"kurum", url:"https://ideaspaz.org/feed/", yedek:"https://news.google.com/rss/search?q=site:ideaspaz.org+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
   { ad:"Fundar Argentina", ulke:"Arjantin", tur:"kurum", url:"https://fund.ar/feed/", yedek:"https://news.google.com/rss/search?q=site:fund.ar+when:60d&hl=es-419&gl=US&ceid=US:es-419" },
@@ -299,12 +294,21 @@ const KAYNAKLAR = [
   { ad:"Centre for Civil Society", ulke:"Hindistan", tur:"kurum", url:"https://ccs.in/feed/", yedek:"https://news.google.com/rss/search?q=site:ccs.in+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Samriddhi", ulke:"Nepal", tur:"kurum", url:"https://samriddhi.org/feed/", yedek:"https://news.google.com/rss/search?q=site:samriddhi.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"SDPI", ulke:"Pakistan", tur:"kurum", url:"https://sdpi.org/feed/", yedek:"https://news.google.com/rss/search?q=site:sdpi.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
+  /* 15 Aralık 2026 — ölü ve boş kaynaklar ayıklandı ("niteliksiz nicelik istemem"). Son 60 günde gerçek bir yazı
+     getirmeyen, gelen kayıtları iş ilanı, ihale, kayıt sayfası olan kaynaklar çıkarıldı:
+     Bajeti Hub (Kenya; beslemesi de Google'daki karşılığı da boş, son kaydı bir konferans kayıt sayfası),
+     CAPRI (Jamaika; sitesi robotu reddediyor, Google'dan gelenler "Graphic Design Intern" gibi sayfalar),
+     CPDI ve PRIME (Pakistan; "Procurement", "Invitation for Bid", "Articles"), Grupo FARO (Ekvador; tek kaydı "CC01"),
+     Institut Concorde (Gabon; eylülden beri yazı yok), STEAR (Belçika; 65 günde tek yazı), The Wire Science (Hindistan;
+     beslemesi 90 gündür boş), Kaleka (Endonezya; düşünce kuruluşu değil, saha kuruluşu), CISS Tsinghua (yukarıda).
+     Pakistan'ın iki kaynağının yerine ISSI geldi: haftada bir-iki "Issue Brief" yayımlıyor (Bangladeş, Hindistan-ABD, İndus suları,
+     COP31); WordPress kategorisinin kendi beslemesinden, açılmazsa Google Haberler'de yalnız "Issue Brief" başlıklı yazıları. */
+  { ad:"ISSI", ulke:"Pakistan", tur:"kurum", url:"https://issi.org.pk/category/issi-publications/issi-publications-articles/brief/feed/", yedek:"https://news.google.com/rss/search?q=site:issi.org.pk+%22Issue+Brief%22+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Takshashila", ulke:"Hindistan", tur:"kurum", url:"https://takshashila.org.in/feed/", yedek:"https://news.google.com/rss/search?q=site:takshashila.org.in+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"ACED", ulke:"Benin", tur:"kurum", url:"https://acedafrica.org/feed/", yedek:"https://news.google.com/rss/search?q=site:acedafrica.org+when:60d&hl=fr&gl=FR&ceid=FR:fr" },
   { ad:"Africa Policy Research Institute", ulke:"Nijerya", tur:"kurum", url:"https://afripoli.org/feed/", yedek:"https://news.google.com/rss/search?q=site:afripoli.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"BudgIT", ulke:"Nijerya", tur:"kurum", url:"https://budgit.org/feed/", yedek:"https://news.google.com/rss/search?q=site:budgit.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Busara", ulke:"Kenya", tur:"kurum", url:"https://busara.global/feed/", yedek:"https://news.google.com/rss/search?q=site:busara.global+when:60d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Institut Concorde", ulke:"Gabon", tur:"kurum", url:"https://institut-concorde.org/feed/", yedek:"https://news.google.com/rss/search?q=site:institut-concorde.org+when:60d&hl=fr&gl=FR&ceid=FR:fr" },
   { ad:"HIPS", ulke:"Somali", tur:"kurum", url:"https://heritageinstitute.org/feed/", yedek:"https://news.google.com/rss/search?q=site:heritageinstitute.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"JCTR", ulke:"Zambiya", tur:"kurum", url:"https://jctr.org.zm/feed/", yedek:"https://news.google.com/rss/search?q=site:jctr.org.zm+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"KIPPRA", ulke:"Kenya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:kippra.or.ke+when:60d&hl=en-US&gl=US&ceid=US:en" },
@@ -884,8 +888,19 @@ function guardianBolumu(y, kaynakAd) {
   return false;
 }
 
+/* İş ilanı, ihale, kayıt ve arşiv sayfaları (15 Aralık 2026): kendi beslemesi açılmayan düşünce kuruluşlarında Google Haberler
+   yazı yerine kurumun idari sayfalarını getiriyordu: "Vacancy: Graphic Designer", "Procurement Intern", "Careers at APHRC",
+   "Invitation for Bid (IFB)", "Tender Document for Arboriculture Services", "Call for Applications: …", "Articles Archives -
+   Page 190 of 473", "Public Finance Conference Registration Page". Akıştaki 17.262 kayıtta denendi: 28 kayıt yakalandı, hepsi
+   yazı dışı sayfaydı; "People to watch in 2027", "Tender Loving Care" gibi gerçek yazılar yakalanmıyor. */
+const YAZI_DEGIL = new RegExp("^(?:people|articles|procurement(?: details)?|careers?|jobs?|young talent programs?)$" +
+  "|^careers?\\b|^vacanc(?:y|ies)\\b|^call for applications?\\b|^job description\\b|^invitation for bids?\\b|^tender (?:document|notice)s?\\b" +
+  "|\\bregistration page$|(?:^|\\s)(?:graphic design|research|procurement(?: finance)?)\\s+intern$|_position_description|^articles archives\\b" +
+  "|\\s-\\s+search results$", "i");
+
 function copMu(y, kaynakAd) {
   let yol = null; try { yol = new URL(y.link).pathname; } catch (e) {}
+  if (YAZI_DEGIL.test(String(y.baslik || "").trim())) return true;                          // iş ilanı, ihale, kayıt, arşiv sayfası
   if (guardianBolumu(y, kaynakAd)) return true;                                               // Guardian'ın bölüm ve etiket sayfaları
   if (yol !== null && /\/register(?:-|\/|$)/i.test(yol)) return true;                       // etkinlik kayıt sayfası
   if (yol !== null && (yol === "/" || /^\/(?:[a-z]{2}(?:-[a-z]{2})?)\/?$/i.test(yol) || COP_YOL.test(yol))) return true;
@@ -2677,6 +2692,7 @@ function otagYaz(sonuc) {
         if (e.zng) y.zng = 1;
         if (e.zng2) y.zng2 = 1;
         if (e.ytarih && !y.hz) { y.tarih = e.ytarih; y.ytarih = e.ytarih; }   // site haritasından gelen saat (hz) kendi kararını verdi
+        if (e.ss) y.ss = 1;                                                     // sayfa saati bir kez düzeltildi (sayfaSaati)
         if (gnMi(y.link) && e.link && !gnMi(e.link)) y.link = e.link;
         if (e.czd) y.czd = e.czd;
         if (e.pay && !y.pay) y.pay = e.pay;
@@ -2787,6 +2803,26 @@ function otagYaz(sonuc) {
     }
   }
   console.log(`Google Haberler baglantisi: ${cozuldu} cozuldu (${gorselli} gorsel), ${gnCozulen} denendi, ${bekleyen.length - cozuldu} kaldi`);
+
+  // Sayfasındaki yayın saati şaşan kaynaklar (sayfaSaati, 15 Aralık 2026): yazının kendi sayfasından alınan saat (ytarih) belirtilen
+  // yoldaki yazılarda bir kez kaydırılır ve "ss" ile işaretlenir. Site haritasından gelen saat (hz) doğrudur, dokunulmaz.
+  // Kaydırma saati ileriye taşıyacaksa sayfadaki saat düzelmiş demektir: kaydırılmaz.
+  let sayfaSaatiKaydi = 0;
+  for (const k of KAYNAKLAR) {
+    const kayit = k.sayfaSaati && sonuc.kaynaklar[k.ad];
+    if (!kayit) continue;
+    for (const y of kayit.yazilar) {
+      if (y.ss || y.hz || !y.ytarih || gnMi(y.link)) continue;
+      let yol = ""; try { yol = new URL(y.link).pathname; } catch (e) { continue; }
+      if (!yol.startsWith(k.sayfaSaati.yol)) continue;
+      const d = tarihOku(y.ytarih);
+      if (!d) continue;
+      const t = d.getTime() + k.sayfaSaati.dakika * 60000;
+      if (t <= Date.now() + 6e5) { y.tarih = y.ytarih = new Date(t).toUTCString(); sayfaSaatiKaydi++; }
+      y.ss = 1;
+    }
+  }
+  if (sayfaSaatiKaydi) console.log(`Sayfa saati düzeltildi: ${sayfaSaatiKaydi} yazı`);
 
   // Ajans gürültüsü: çözülen bağlantının yolu da görüldükten sonra son eleme
   let gurultu = 0, bolum = 0;

@@ -2142,6 +2142,7 @@ const EV = {e:"feed", kat:"hepsi", s:"hepsi", gf:false, et:"", ara:"", aa:false,
 const GORUNUM_ALANI = Object.keys(EV);
 const esitGorunum = (a, b) => !!a && !!b && GORUNUM_ALANI.every(k => (a[k] ?? EV[k]) === (b[k] ?? EV[k]));
 let adimAtildi = false, kendiGeri = false;
+var geriBekci = null, geriTutuldu = false, sonAdim = null;   // ana sayfada iki kez geri (17 Aralık 2026, aşağıda)
 const bizimAdim = s => !!s && s.ti === 1;
 const simdikiAdim = () => bizimAdim(history.state) ? history.state : null;
 const dokunusVar = () => navigator.userActivation ? navigator.userActivation.isActive : true;
@@ -2221,16 +2222,20 @@ function gorunumuTazele(){                           // aramaya yazılan sözcü
   const g = gorunum(); yerDegistir({...s, g}, adresi(g));
 }
 function pencereAcildi(){
+  try{
   const s = konumuYaz(); if(!s) return;
   const g = gorunum();
   if(s.d >= 1 && s.g && s.g.pen){ yerDegistir({...s, g}, adresi(g)); return; }   // pencereden pencereye
   if(!dokunusVar()) return;
   adimEkle(s, "pencere", g);
+  } finally { geriBekciGuncelle(); }
 }
 function pencereKapandi(){                           // okur pencereyi kapattı (boşluk, ×, Esc, dil seçimi)
+  try{
   const s = simdikiAdim(); if(!s || !s.g || !s.g.pen) return;
   const yeni = gorunum(); if(yeni.pen) return;
   adimYaz("ic", s, yeni, null);
+  } finally { geriBekciGuncelle(); }
 }
 function pencereleriKapat(){
   const k = document.getElementById("kaynakPencere"); if(k) k.hidden = true;
@@ -2262,11 +2267,14 @@ function gorunumeDon(s, zorla){
   }
 }
 addEventListener("popstate", e => {
-  const s = e.state, kendi = kendiGeri; kendiGeri = false;
-  if(bizimAdim(s)){ gorunumeDon(s, kendi); return; }
-  if(s && s.tef){ tefAc(s.tef, false); return; }     // önceki sürümün eklediği Tefekkür adımı
+  const s = e.state, kendi = kendiGeri, onceki = sonAdim; kendiGeri = false;
+  // ana sayfanın kendi adımından (kalkan ya da İdrak · Tümü'yü gösteren başka bir adım) ana sayfaya dönüldüyse ilk geri basış tutulmuş demektir
+  if(bizimAdim(s) && s.d === 0) geriTutuldu = !!(onceki && onceki.d >= 1 && esitGorunum(onceki.g, EV));
+  if(bizimAdim(s)){ gorunumeDon(s, kendi); geriBekciGuncelle(); return; }
+  if(s && s.tef){ tefAc(s.tef, false); geriBekciGuncelle(); return; }     // önceki sürümün eklediği Tefekkür adımı
   const h = location.hash.slice(1);
   if(/^tefekkur-[\w-]+$/.test(h)) tefAc(h + ".html", false);
+  geriBekciGuncelle();
 });
 /* Ana ekranda (yüklü uygulamada) ilk geri basışı tutacak adım: okur bir yere dokununca, o dokunuş başka adım eklemediyse kurulur */
 function kalkanKur(){
@@ -2275,10 +2283,35 @@ function kalkanKur(){
   const yazili = konumuYaz();
   if(yazili) adimEkle(yazili, "kalkan", gorunum());
 }
-document.addEventListener("click", e => { if(!e.isTrusted) return; adimAtildi = false; setTimeout(kalkanKur, 0); }, true);
+document.addEventListener("click", e => { if(!e.isTrusted) return; adimAtildi = false; geriTutuldu = false; setTimeout(() => { kalkanKur(); geriBekciGuncelle(); }, 0); }, true);
 try{ history.scrollRestoration = "manual"; }catch(_){}
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem("ti.uygulama", "1"); }catch(_){}
 if(!simdikiAdim()) yerDegistir({ti:1, d:0, k:"taban", g:EV}, location.href);
+/* Ana sayfada iki kez geri (17 Aralık 2026): yüklü uygulamada İdrak · Tümü'deyken ilk geri basış tutulur, ikincisi uygulamayı kapatır.
+   Yukarıdaki kalkan adımı ancak bir dokunuşla kurulabiliyor. Uygulama açılıp yalnız kaydırıldığında ya da bir yazıdan, kaynaktan,
+   sekmeden geri tuşuyla ana sayfaya dönüldüğünde (Chrome geri gidişten sonra yeni dokunuş olmadan adım eklenmesine izin vermiyor)
+   ilk basış uygulamayı kapatıyordu. Bu durumlar için Chrome'un geri tuşu dinleyicisi (CloseWatcher) kurulur: dokunuş istemez, geri
+   basışı bir kez karşılar. Yalnız ana sayfada, altında uygulama içi adım yokken (d: 0) ve ilk basış henüz tutulmamışken kurulur;
+   kalkan ya da ana sayfanın kendi adımı ilk basışı zaten tuttuysa kurulmaz, böylece hiçbir durumda üç basış gerekmez.
+   Ana sayfa dışındaki ekranlarda, tarayıcıda, faresi olan cihazlarda ve açılış videosu sürerken hiçbir şey değişmez. */
+function anaSayfada(){ return esitGorunum(gorunum(), EV); }
+function geriBekciGuncelle(){
+  let gerek = false;
+  try{
+    sonAdim = simdikiAdim();
+    gerek = typeof CloseWatcher === "function" && !geriTutuldu && !!sonAdim && sonAdim.d === 0 && anaSayfada()
+      && uygulamada() && !matchMedia("(pointer:fine)").matches && !document.documentElement.classList.contains("acilis-var");
+  }catch(_){ gerek = false; }
+  if(gerek && !geriBekci){
+    try{
+      const b = new CloseWatcher();
+      b.onclose = () => { if(geriBekci === b){ geriBekci = null; geriTutuldu = true; } };   // ilk basış tutuldu; ikincisi uygulamayı kapatır
+      geriBekci = b;
+    }catch(_){ geriBekci = null; }
+  } else if(!gerek && geriBekci){
+    const b = geriBekci; geriBekci = null; try{ b.destroy(); }catch(_){}
+  }
+}
 
 const tarihYaz = x => { const d=tarihOku(x); return d ? d.toLocaleDateString(S.arayuz,{day:"numeric",month:"long",year:"numeric"}) : ""; };
 const altBaglantilar = () => "";   // Hakkında · İletişim · Gizlilik artık alt şeritte, her ekranda görünüyor
@@ -2737,6 +2770,7 @@ function ciz(){
   if(S.ekran==="tefekkur"){ cizTefekkur(); tefekkuruCek(); }
   if(S.ekran==="saved") cizKayitli();
   if(S.ekran==="sources") cizKaynaklar();
+  geriBekciGuncelle();
 }
 
 function cizEtiketler(){
@@ -3560,7 +3594,7 @@ if(!SOZLUK[S.dil] && !Object.keys(S.arayuzMT).length)
 function acilisOynat(){
   const kok = document.documentElement, ac = document.getElementById("acilis");
   if(!ac) return;
-  const bitir = () => { ac.remove(); kok.classList.remove("acilis-var"); setTimeout(dilIpucuGoster, 600); };
+  const bitir = () => { ac.remove(); kok.classList.remove("acilis-var"); geriBekciGuncelle(); setTimeout(dilIpucuGoster, 600); };
   if(!kok.classList.contains("acilis-var")){ bitir(); return; }
 
   const v = ac.querySelector(".ac-video"), tuval = ac.querySelector(".ac-tuval");

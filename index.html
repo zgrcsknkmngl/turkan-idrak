@@ -2891,41 +2891,55 @@ function kotala(liste){
 S.otag = false; S.otagZaman = 1; S.otagEk = [];
 S.otagVeri = null; S.otagAlindi = 0; S.otagDizin = null; S.otagAy = {}; S.otagHata = 0;
 const OTAG_TAZE = 30*60e3, OTAG_KOTA = {kurum:4, dergi:2, rapor:1, kitap:1}, OTAG_PAY_ESIK = 3;
+// Çeşitlilik (19 Aralık 2026, tara.js'teki kopyasıyla aynı): Tümü'nün 9 değerlendirmesinden en çok 4'ü aynı ülkeden; kalan yerler
+// başka ülkelerin puanı 0,5'i geçen yazılarına, öyle yazı yoksa yer boş kalır. Birden çok ülkeyi kapsayan kaynaklar sayılmaz.
+const OTAG_ULKE_TAVAN = 4, OTAG_CESIT_ESIK = 0.5, OTAG_ULKE_DISI = new Set(["Uluslararası", "Avrupa Birliği", "Avrupa", "Balkanlar"]);
 /* Pano gün içinde durmadan değişmesin (10 Aralık 2026): bugün panoya iğnelenmiş yazı yaşlandı diye düşmez, aynı konunun başka
    yazısı ya da kaynağının başka yazısı onu yerinden etmez. Pano doluyken yeni bir yazı ancak panodaki en zayıf iğneden bu kat
-   daha güçlüyse onun yerini alır. İşaret (otag.json'da altıncı alan): 1 Tümü panosunda, 2 bölüm panosunda iğneli. */
+   daha güçlüyse onun yerini alır. İşaret (otag.json'da altıncı alan): 1 Tümü panosunda, 2 bölüm panosunda iğneli.
+   (19 Aralık 2026) Dünden kalan yazının iğnesi gevşek: bugün yayımlanmış bir yazı ondan güçlü olunca yerini alır. */
 const OTAG_SABIT = 1.3;
 const OTAG_SIMGE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.6h16.8"/><path d="M5 19.6v-6.1c0-.6.3-1.1.8-1.4L12 8l6.2 4.1c.5.3.8.8.8 1.4v6.1"/><path d="M10.2 19.6v-3.4a1.8 1.8 0 0 1 3.6 0v3.4"/><path d="M12 8V3.2"/><path d="M12 3.4h3.8l-1.1 1.4 1.1 1.4H12"/></svg>`;
 const otagNesneleri = new Map();
 /* Seçim (tara.js'teki kopyasıyla aynı): her konudan tek yazı; her gözde panoda tek iğne (10 Aralık 2026: haber ve tahlil
    birlikte, bir kaynak 22 iğneden yalnız birini alır; konunun en iyi yazısının kaynağı doluysa aynı konuyu yazan başka bir
    gözde gelir). Havuzda az kaynak varsa (bir bölüm, tek kaynak süzgeci) pay büyür: tek kaynakta 13'ün hepsi o kaynaktan.
-   Kota verilirse önce paylar doldurulur, paya yalnız eşiği geçen yazı girer (payı dolduracak layık yazı yoksa yer en yükseğe kalır) */
-function otagSec(adaylar, n, kota, kaynak = new Map(), bit = 1){
-  const out = [], alinan = new Set(), konu = new Set(), tur = new Map();
+   Kota verilirse önce paylar doldurulur, paya yalnız eşiği geçen yazı girer (payı dolduracak layık yazı yoksa yer en yükseğe kalır).
+   ulkeTavan verilirse bir ülkeden en çok o kadar yazı; kalan yerler başka ülkelerin OTAG_CESIT_ESIK'i geçen yazılarına */
+function otagSec(adaylar, n, kota, kaynak = new Map(), bit = 1, ulkeTavan = 0){
+  const out = [], alinan = new Set(), konu = new Set(), tur = new Map(), ulke = new Map();
   const tavan = Math.max(1, Math.ceil(n / Math.max(1, new Set(adaylar.map(a => a.ad)).size)));
   if(tavan > 1) kaynak = new Map();   // az kaynaklı havuzda haber ile tahlil birbirinin payını yemesin
+  const ulkesi = a => ulkeTavan && a.ulke && !OTAG_ULKE_DISI.has(a.ulke) ? a.ulke : "";
+  const ulkeDolu = a => { const u = ulkesi(a); return !!u && (ulke.get(u) || 0) >= ulkeTavan; };
+  const ekle = a => { out.push(a); alinan.add(a); konu.add(a.k); kaynak.set(a.ad, (kaynak.get(a.ad) || 0) + 1); tur.set(a.tur, (tur.get(a.tur) || 0) + 1);
+    const u = ulkesi(a); if(u) ulke.set(u, (ulke.get(u) || 0) + 1); };
+  const bos = a => !alinan.has(a) && !konu.has(a.k) && (kaynak.get(a.ad) || 0) < tavan;
   if(adaylar.some(a => (a.sabit || 0) & bit)){   // bugünün panosu var: iğneler yerinde kalır
-    const ekle = a => { out.push(a); konu.add(a.k); kaynak.set(a.ad, (kaynak.get(a.ad) || 0) + 1); };
-    const cikar = a => { out.splice(out.indexOf(a), 1); konu.delete(a.k); kaynak.set(a.ad, kaynak.get(a.ad) - 1); };
-    const uyar = a => !konu.has(a.k) && (kaynak.get(a.ad) || 0) < tavan;
+    const cikar = a => { out.splice(out.indexOf(a), 1); alinan.delete(a); konu.delete(a.k); kaynak.set(a.ad, kaynak.get(a.ad) - 1);
+      tur.set(a.tur, tur.get(a.tur) - 1); const u = ulkesi(a); if(u) ulke.set(u, ulke.get(u) - 1); };
+    const uyar = a => bos(a) && !ulkeDolu(a);
     for(const a of adaylar) if((a.sabit || 0) & bit && out.length < n && uyar(a)) ekle(a);
+    const enZayif = l => l.reduce((m, x) => x.p < m.p ? x : m);
     for(const a of adaylar){
       if((a.sabit || 0) & bit) continue;
-      if(out.length < n){ if(uyar(a)) ekle(a); continue; }
-      const zayif = out.reduce((m, x) => x.p < m.p ? x : m);
-      if(a.p <= zayif.p * OTAG_SABIT) break;   // adaylar puana göre sıralı: sonrakiler de geçemez
+      if(out.length < n){ if(uyar(a) && (!ulkeTavan || a.p >= OTAG_CESIT_ESIK)) ekle(a); continue; }
+      // bugünün yazısı önce dünden kalanlarla yarışır, onlardan güçlüyse yerini alır; yoksa en zayıf iğneden OTAG_SABIT kat güçlü olmalı
+      const dunku = a.bugun ? out.filter(x => !x.bugun) : [];
+      let zayif = dunku.length ? enZayif(dunku) : null;
+      if(!zayif || a.p <= zayif.p){ zayif = enZayif(out); if(a.p <= zayif.p * OTAG_SABIT) continue; }
       cikar(zayif);
-      ekle(uyar(a) ? a : zayif);   // yeni yazının konusu ya da kaynağı panoda varsa eski iğne kalır
+      ekle(uyar(a) ? a : zayif);   // yeni yazının konusu, kaynağı ya da ülkesi panoda doluysa eski iğne kalır
     }
     return out.sort((a, b) => b.p - a.p);
   }
   for(const asama of (kota ? [1, 2] : [2])){
     for(const a of adaylar){
       if(out.length >= n) break;
-      if(alinan.has(a) || konu.has(a.k) || (kaynak.get(a.ad) || 0) >= tavan) continue;
+      if(!bos(a) || ulkeDolu(a)) continue;
       if(asama === 1 && ((tur.get(a.tur) || 0) >= (kota[a.tur] || 0) || a.p < OTAG_PAY_ESIK)) continue;
-      out.push(a); alinan.add(a); konu.add(a.k); kaynak.set(a.ad, (kaynak.get(a.ad) || 0) + 1); tur.set(a.tur, (tur.get(a.tur) || 0) + 1);
+      if(asama === 2 && ulkeTavan && a.p < OTAG_CESIT_ESIK) continue;
+      ekle(a);
     }
   }
   return out.sort((a, b) => b.p - a.p);
@@ -2937,7 +2951,7 @@ function otagSecki(adaylar, kat, n = 13){
   if(kat !== "hepsi") return [otagSec(pencere(adaylar.filter(x => x.tur === kat), 24, n, 2), n, null, new Map(), 2), []];
   const kaynak = new Map();   // haber ve tahlil aynı sayaçla: bir gözde panoda tek iğne
   const h = otagSec(pencere(adaylar.filter(x => x.n === 1), 24, 13, 1), 13, null, kaynak, 1);
-  const d = otagSec(pencere(adaylar.filter(x => x.n !== 1), 48, 9, 1), 9, OTAG_KOTA, kaynak, 1);   // büyük haberin yanında onun değerlendirmesi de olabilir
+  const d = otagSec(pencere(adaylar.filter(x => x.n !== 1), 48, 9, 1), 9, OTAG_KOTA, kaynak, 1, OTAG_ULKE_TAVAN);   // büyük haberin yanında onun değerlendirmesi de olabilir
   return [h, d];
 }
 const otagGun = ms => new Date(ms + 3*3600e3).toISOString().slice(0, 10);   // İstanbul günü
@@ -2994,14 +3008,14 @@ function otagYenidenCiz(){
 function otagCanliAdaylar(liste){
   const v = S.otagVeri.y || {}, simdi = Date.now(), turu = new Map(S.kaynaklar.map(k => [k.ad, k.tur || "kurum"]));
   // bugünün iğnesi (robot işaretler); gece yarısından sonra dünün işareti sayılmaz
-  const bugunMu = otagGun(Date.parse(S.otagVeri.t || 0) || 0) === otagGun(simdi);
+  const bugunMu = otagGun(Date.parse(S.otagVeri.t || 0) || 0) === otagGun(simdi), bugun = otagGun(simdi);
   const gorulen = new Set(), out = [];
   for(const y of liste){
     const a = v[y.id]; if(!a || y.tef || gorulen.has(y.id)) continue;
     const z = yaziZamani(y); if(z === -Infinity) continue;
     gorulen.add(y.id);
     out.push({y, ad: y.kaynak, tur: turu.get(y.kaynak) || "kurum", p: +a[0] || 0, k: a[1], sn: a[2] || 1, un: a[3] || 0, n: a[4] ? 1 : 0,
-      sabit: bugunMu ? (a[5] || 0) : 0, yas: (simdi - z) / 3600000, z});
+      sabit: bugunMu ? (a[5] || 0) : 0, yas: (simdi - z) / 3600000, z, ulke: (S.bilgi[y.kaynak] || {}).ulke || "", bugun: otagGun(z) === bugun});
   }
   return out.sort((a, b) => b.p - a.p || b.z - a.z);
 }
@@ -3057,7 +3071,7 @@ function otagKayitAdaylari(){
   }
   const gecen = new Set(suzgectenGecir(nesneler.map(x => x[0]), false));
   const adaylar = nesneler.filter(([y]) => gecen.has(y)).map(([y, d]) => { const j = otagJetonlari(d.j);
-    return {y, ad: d.k, tur: d.t || turBul(d.k), p: +d.p || 0, sn: d.s || 1, un: d.u || 0, n: d.n ? 1 : 0, yas: 0, j: j.j, o: j.o, dk: konular.get(y.id) || new Set(), z: yaziZamani(y)}; });
+    return {y, ad: d.k, tur: d.t || turBul(d.k), p: +d.p || 0, sn: d.s || 1, un: d.u || 0, n: d.n ? 1 : 0, yas: 0, j: j.j, o: j.o, dk: konular.get(y.id) || new Set(), z: yaziZamani(y), ulke: (S.bilgi[d.k] || {}).ulke || ""}; });
   adaylar.sort((a, b) => b.p - a.p || b.z - a.z);
   otagGrupla(adaylar);
   return adaylar;

@@ -2445,6 +2445,17 @@ function gorselAdaylari(u){
       a.push(m[1]);                       // imzalı küçük kopyanın içindeki özgün adres
     } else if (/(^|\.)nautil\.us$/.test(h) && +q.get("w") > 0 && +q.get("w") < 1000) {
       a.push(ayarla({ w: 1200 }));
+    } else if (h === "static01.nyt.com" && (m = url.pathname.match(/^(.+)-(mediumSquareAt3X|square640|square320|thumbLarge|thumbStandard|blog480|articleInline)(-v\d+)?\.(jpe?g|png|webp)$/i))) {
+      // NYT beslemesi fotoğrafın kare kesimini veriyor (19 Aralık 2026: 70 haberin 68'i); kare, geniş kartta küçük kalıyordu.
+      // Aynı fotoğrafın 3:2 ve özgün oranlı kesimleri aynı adreste durur; yoksa sıradaki aday, en sonda kare denenir
+      for (const kes of ["threeByTwoMediumAt2X", "superJumbo"]) {
+        if (m[3]) a.push(url.origin + m[1] + "-" + kes + m[3] + "." + m[4] + url.search);
+        a.push(url.origin + m[1] + "-" + kes + "." + m[4] + url.search);
+      }
+    } else if (/\/wp-content\/uploads\//.test(url.pathname) && (m = url.pathname.match(/^(.+)-(\d{2,4})x(\d{2,4})(\.(?:jpe?g|png|webp|gif))$/i)) && +m[2] < 700) {
+      a.push(url.origin + m[1] + m[4] + url.search);   // WordPress'in küçük kopyası (ör. -640x360); özgün boy, boy eki atılmış adreste
+    } else if (/\/wp-content\/uploads\//.test(url.pathname) && +q.get("w") > 0 && +q.get("w") < 700) {
+      a.push(ayarla({ w: 1200 }));                     // WordPress görsel sunucusu genişliği w ile verir (ör. Brookings ?w=500)
     }
   } catch (e) {}
   a.push(u);

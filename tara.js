@@ -45,7 +45,8 @@ const KAYNAKLAR = [
   // -- Türkiye --
   { ad:"SETA", ulke:"Türkiye",               tur:"kurum", ulke:"Türkiye", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:setav.org+when:120d&hl=tr&gl=TR&ceid=TR:tr" },                                  // G
   { ad:"ORSAM", ulke:"Türkiye",              tur:"kurum", ulke:"Türkiye", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:orsam.org.tr+when:120d&hl=tr&gl=TR&ceid=TR:tr" },                               // G
-  { ad:"TRT World Rapor", ulke:"Türkiye", nitelik:"devlet",    tur:"kurum", ulke:"Türkiye", kimlik:"kamu yayıncısı", url:"https://researchcentre.trtworld.com/feed/" },
+  // Site Aralık 2026'da researchcenter.trt.net.tr adresine taşındı; eski besleme şimdilik yönlendirmeyle çalışıyor, kesilirse Google yedekte
+  { ad:"TRT World Rapor", ulke:"Türkiye", nitelik:"devlet",    tur:"kurum", ulke:"Türkiye", kimlik:"kamu yayıncısı", url:"https://researchcentre.trtworld.com/feed/", yedek:"https://news.google.com/rss/search?q=site:researchcenter.trt.net.tr+when:60d&hl=en-US&gl=US&ceid=US:en" },
 
   // -- Rusya ve Avrasya --
   { ad:"RIAC", ulke:"Rusya", nitelik:"devlet bağlantılı",               tur:"kurum", ulke:"Rusya", kimlik:"devlet destekli", url:"https://news.google.com/rss/search?q=site:russiancouncil.ru+when:120d&hl=en-US&gl=US&ceid=US:en" },                                // G
@@ -59,7 +60,8 @@ const KAYNAKLAR = [
   { ad:"El Cezire Etüd", ulke:"Katar", nitelik:"devlet fonlu",     tur:"kurum", ulke:"Katar", kimlik:"devlet destekli", url:"https://studies.aljazeera.net/en/rss.xml" },
 
   // -- Afrika --
-  { ad:"SAIIA Güney Afrika", ulke:"Güney Afrika", tur:"kurum", ulke:"Güney Afrika", kimlik:"bağımsız", url:"https://saiia.org.za/thematic-area/foreign-policy/feed/" },  // ✓
+  // 19 Aralık 2026: konu beslemesi bir taramada boş döndü, yedeği yoktu; Google yedeği eklendi
+  { ad:"SAIIA Güney Afrika", ulke:"Güney Afrika", tur:"kurum", ulke:"Güney Afrika", kimlik:"bağımsız", url:"https://saiia.org.za/thematic-area/foreign-policy/feed/", yedek:"https://news.google.com/rss/search?q=site:saiia.org.za+when:30d&hl=en-US&gl=US&ceid=US:en" },  // ✓
   { ad:"ISS Afrika", ulke:"Güney Afrika",         tur:"kurum", ulke:"Güney Afrika", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:issafrica.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // G
 
   // -- Küresel --
@@ -892,11 +894,17 @@ function guardianBolumu(y, kaynakAd) {
    yazı yerine kurumun idari sayfalarını getiriyordu: "Vacancy: Graphic Designer", "Procurement Intern", "Careers at APHRC",
    "Invitation for Bid (IFB)", "Tender Document for Arboriculture Services", "Call for Applications: …", "Articles Archives -
    Page 190 of 473", "Public Finance Conference Registration Page". Akıştaki 17.262 kayıtta denendi: 28 kayıt yakalandı, hepsi
-   yazı dışı sayfaydı; "People to watch in 2027", "Tender Loving Care" gibi gerçek yazılar yakalanmıyor. */
+   yazı dışı sayfaydı; "People to watch in 2027", "Tender Loving Care" gibi gerçek yazılar yakalanmıyor.
+   Giriş, dizin ve bot sınama sayfaları (19 Aralık 2026): Google Haberler yazı yerine "Log in - The Walrus Store", "Sign In | APHRC
+   Job Portal", "Login required", "Index of /wp-includes/IXR/", "Please wait while your request is being verified..." ve EAI'nin
+   "ROK-US Alliance · Focus Issues" gibi bölüm sayfalarını da getiriyordu. Akıştaki 18.143 kayıtta 26 kayıt yakalandı, hepsi yazı
+   dışıydı; "CAPTCHA jadi modus penipuan baru" gibi gerçek yazılar yakalanmıyor. */
 const YAZI_DEGIL = new RegExp("^(?:people|articles|procurement(?: details)?|careers?|jobs?|young talent programs?)$" +
   "|^careers?\\b|^vacanc(?:y|ies)\\b|^call for applications?\\b|^job description\\b|^invitation for bids?\\b|^tender (?:document|notice)s?\\b" +
   "|\\bregistration page$|(?:^|\\s)(?:graphic design|research|procurement(?: finance)?)\\s+intern$|_position_description|^articles archives\\b" +
-  "|\\s-\\s+search results$", "i");
+  "|\\s-\\s+search results$" +
+  "|^(?:log ?in|log ?out|sign ?in)\\b|^login required$|^index of \\/|^please wait while your request is being verified|^just a moment\\.*$" +
+  "|^attention required!?(?: \\| cloudflare)?$|^access denied$|\\s·\\s(?:focus issues|notices)$", "i");
 
 function copMu(y, kaynakAd) {
   let yol = null; try { yol = new URL(y.link).pathname; } catch (e) {}

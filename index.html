@@ -1381,67 +1381,121 @@ function nezaman(x){
 /* ---------- Yedek yol ----------
    Ana adrese (turkanidrak.com) ulaşılamazsa, örneğin erişim engeli ya da kesinti olursa,
    aynı dosyalar GitHub'ın kendi adresinden, o da olmazsa bir içerik ağından gelir. Okur bir şey fark etmez.
-   Ana adresin kapalı olduğu 6 saat hatırlanır; o sürede doğrudan yedeğe gidilir, boşuna beklenmez. */
+   Ana adresin kapalı olduğu 6 saat hatırlanır; o sürede doğrudan yedeğe gidilir, boşuna beklenmez.
+
+   21 Aralık 2026: Telefon uzun süre uyuyunca modem bağlantıyı sessizce düşürebiliyor; tarayıcı bunu fark etmeyip istekleri ölü
+   hattan gönderiyor, cevap hiç gelmiyor. Uygulama o gün gece kalan kopyada takılı kaldı, Wi-Fi kapatılınca kendine geldi. Artık:
+   - Süre dolan istek gerçekten kesilir (eskiden yalnız beklemek bırakılıyor, indirme arkada sürüp hattı tıkıyordu).
+   - Süre yalnız ilk cevaba değil, inişe de bakar: dosya inerken 12 saniye tek bayt gelmezse hat ölü sayılır, sıradaki yola geçilir.
+     Yavaş ama işleyen bağlantıda iniş sürdükçe beklenir.
+   - Küçük akış da yedek yollardan istenebilir. Yedek yol başka bir adres olduğu için tarayıcı ona yeni bağlantı açar, ölü hat aşılır.
+   - Yedekten taze kopya gelmesi ana adresin kapalı süresini uzatmaz; 6 saat dolunca ana adres yeniden denenir. */
 const DEPO_YOLLARI = [
   "https://raw.githubusercontent.com/zgrcsknkmngl/turkan-idrak/main/",
   "https://cdn.jsdelivr.net/gh/zgrcsknkmngl/turkan-idrak@main/"
 ];
-const zamanAsimi = ms => new Promise((_, red) => setTimeout(() => red(new Error("zaman aşımı")), ms));
+const DURGUN = 12000;   // dosya inerken bu kadar süre tek bayt gelmezse hat ölü sayılır
 function anaKapaliMi(){ try{ return Date.now() - (+localStorage.getItem("ti.anaKapali") || 0) < 6*3600e3; }catch(e){ return false; } }
 function anaKapali(evet){ try{ evet ? localStorage.setItem("ti.anaKapali", String(Date.now())) : localStorage.removeItem("ti.anaKapali"); }catch(e){} }
+/* sure: ilk cevabın (başlıkların) en geç gelmesi gereken süre. Sunucu cevap verdiyse (HTTP hatası ya da bozuk dosya) hataya
+   "cevap" işareti konur: hat sağlam, sorun dosyada demektir. İşaretsiz hata ağdan (zaman aşımı, kopukluk) gelir. */
 async function tekGetir(adres, tur, sure){
-  const c = await Promise.race([fetch(adres, {cache:"no-store"}), zamanAsimi(sure)]);
-  if(!c.ok) throw new Error("HTTP " + c.status);
-  return tur === "json" ? c.json() : c.text();
+  const kesici = typeof AbortController === "function" ? new AbortController() : null;
+  let sayac = 0, kes = null;
+  const sinir = new Promise((_, red) => { kes = red; });
+  sinir.catch(() => {});
+  const kur = ms => {
+    clearTimeout(sayac);
+    sayac = setTimeout(() => { if(kesici) try{ kesici.abort(); }catch(_){} kes(new Error("zaman aşımı")); }, ms);
+  };
+  const is = (async () => {
+    kur(sure);
+    const c = await fetch(adres, kesici ? {cache:"no-store", signal:kesici.signal} : {cache:"no-store"});
+    if(!c.ok){ const h = new Error("HTTP " + c.status); h.cevap = true; throw h; }
+    kur(DURGUN);
+    let metin;
+    if(c.body && c.body.getReader && typeof TextDecoder === "function"){
+      const okuyucu = c.body.getReader(), cozucu = new TextDecoder(), parca = [];
+      for(;;){
+        const {done, value} = await okuyucu.read();
+        if(done) break;
+        kur(DURGUN);                                   // bayt geldikçe süre baştan başlar
+        parca.push(cozucu.decode(value, {stream:true}));
+      }
+      parca.push(cozucu.decode());
+      metin = parca.join("");
+    } else metin = await c.text();
+    clearTimeout(sayac);
+    if(tur !== "json") return metin;
+    try{ return JSON.parse(metin); }catch(h){ h.cevap = true; throw h; }
+  })();
+  is.catch(() => {});
+  try{ return await Promise.race([is, sinir]); }
+  finally{ clearTimeout(sayac); }
 }
 const akisTarihi = v => (v && Date.parse(v.guncellendi)) || 0;
+const akisDosyasi = d => d === "akis.json" || d === "akis-son.json";
+// İlk cevap için beklenecek süre. Dosyanın boyu önemli değil: iniş ayrıca DURGUN ile izlenir.
+const ilkCevapSuresi = (dosya, anaMi) => dosya === "akis.json" ? (anaMi ? 10000 : 12000) : dosya === "akis-son.json" ? (anaMi ? 6000 : 9000) : (anaMi ? 5000 : 9000);
+/* Hiçbir yoldan cevap gelmezse atılan hatada cevapVar yanlıştır: hat ölü ya da ağ yok. Biri bile cevap verdiyse doğrudur. */
 async function yedekliGetir(dosya, tur = "json"){
   const ana = dosya + (tur === "json" ? "?t=" + Date.now() : "");
   const yedekler = DEPO_YOLLARI.map(t => t + dosya);
   const sira = anaKapaliMi() ? [...yedekler, ana] : [ana, ...yedekler];
-  let sonHata = null, elde = null;
+  let sonHata = null, elde = null, cevapVar = false;
   for(const adres of sira){
     const anaMi = adres === ana;
     try{
-      // Tam arşiv 9 MB: zayıf bağlantıda 5 saniyede inmez, yedek yola (bayat olabilir) kaçmasın; artık arkadan indiği için beklemek sorun değil
-      const veri = await tekGetir(adres, tur, dosya === "akis.json" ? 20000 : (anaMi ? 5000 : 9000));
-      if(dosya !== "akis.json"){ if(anaMi) anaKapali(false); return veri; }
+      const veri = await tekGetir(adres, tur, ilkCevapSuresi(dosya, anaMi));
+      cevapVar = true;
+      if(!akisDosyasi(dosya)){ if(anaMi) anaKapali(false); return veri; }
       // Akışta tazeliğe bakılır: ağ yokken telefondaki eski kopya dönmüş olabilir; taze olanı bulana kadar diğer yolları da dene
       if(!elde || akisTarihi(veri) > akisTarihi(elde)) elde = veri;
-      if(Date.now() - akisTarihi(veri) < 3*3600e3){ anaKapali(!anaMi); return veri; }
+      if(Date.now() - akisTarihi(veri) < 3*3600e3){ if(anaMi) anaKapali(false); return veri; }
       if(anaMi) anaKapali(true);
     }catch(e){
       sonHata = e;
+      if(e && e.cevap) cevapVar = true;
       if(anaMi) anaKapali(true);
     }
   }
   if(elde) return elde;
-  throw sonHata || new Error(dosya);
+  const h = sonHata || new Error(dosya);
+  try{ h.cevapVar = cevapVar; }catch(_){}
+  throw h;
 }
 
 /* ---------- Akış: kendi sunucumuzun ürettiği dosyadan (gerekirse yedek yoldan) ---------- */
 async function akisiCek(){
   return yedekliGetir("akis.json", "json");
 }
-/* Küçük akış (akis-son.json): kaynak başına en yeni 8 yazı, yaklaşık 1 MB. Uygulama önce bunu alır, ekran hemen dolar;
-   9 MB'lık tam arşiv (akis.json) birkaç saniye sonra arkadan sessizce iner. Küçük dosya yoksa ya da bayatsa doğrudan tam arşiv. */
+/* Küçük akış (akis-son.json): kaynak başına en yeni 8 yazı (Aralık 2026'da 1,7 MB). Uygulama önce bunu alır, ekran hemen dolar;
+   tam arşiv (akis.json, Aralık 2026'da 12 MB) birkaç saniye sonra arkadan sessizce iner. Küçük dosya yoksa ya da bayatsa tam arşive bakılır.
+   Hiçbir yoldan cevap gelmediyse (cevapsiz) tam arşiv istenmez: küçüğü getiremeyen hat 12 MB'ı hiç getiremez; biraz sonra yeniden denenir. */
 async function kucukAkisiCek(){
   try{
-    const v = await tekGetir("akis-son.json?t=" + Date.now(), "json", 6000);
-    return v && v.kaynaklar && Date.now() - akisTarihi(v) < 6*3600e3 ? v : null;
-  }catch(e){ return null; }
+    const v = await yedekliGetir("akis-son.json", "json");
+    return {veri: v && v.kaynaklar && Date.now() - akisTarihi(v) < 6*3600e3 ? v : null};
+  }catch(e){ return {veri: null, hata: e, cevapsiz: !(e && e.cevapVar)}; }
 }
-function akisiIsle(veri){
+/* birlestir: elde tam arşiv varken gelen küçük akış eldekinin yerine geçmez, üstüne eklenir (kendiliğinden yenilemede).
+   Böylece okurun aşağıda okuduğu eski yazılar akıştan düşmez, 12 MB'lık arşivi yeniden indirmek de gerekmez. */
+function akisiIsle(veri, birlestir){
   S.guncellendi = veri.guncellendi;
   S.hata = [];
-  S.tum = new Map();
+  if(!birlestir) S.tum = new Map();
   for(const [ad, kayit] of Object.entries(veri.kaynaklar||{})){
     S.bilgi[ad] = {ulke:kayit.ulke||"", nitelik:kayit.nitelik||"", kimlik:kayit.kimlik||"", dil:kayit.dil||"", simge:kayit.simge||""};
     for(const y of (kayit.yazilar||[])){ if(y.pay) S.tum.set(y.pay, y); S.tum.set(y.id, y); }
     const mevcut = S.kaynaklar.find(k=>k.ad===ad);
     if(mevcut) mevcut.tur = kayit.tur || mevcut.tur || "kurum";
     else S.kaynaklar.push({ad, url:"", acik:true, sunucu:true, tur:kayit.tur||"kurum"});
-    S.bellek[ad] = {yazilar:(kayit.yazilar||[]).filter(taze).slice(0,150), zaman:Date.parse(kayit.tarandi)||Date.now()};
+    let liste = kayit.yazilar || [];
+    if(birlestir && S.bellek[ad] && Array.isArray(S.bellek[ad].yazilar)){
+      const yeniler = new Set(liste.map(y => y.id));
+      liste = liste.concat(S.bellek[ad].yazilar.filter(y => y && !yeniler.has(y.id)));   // yeni sürümü gelen yazı yenisiyle değişir
+    }
+    S.bellek[ad] = {yazilar:liste.filter(taze).slice(0,150), zaman:Date.parse(kayit.tarandi)||Date.now()};
     if(kayit.durum && kayit.durum!=="tamam") S.hata.push({ad, mesaj:kayit.durum});
   }
   // sunucunun artik taramadigi eski kaynaklar listeden kalksin (kapanan, adi degisen)
@@ -1504,18 +1558,21 @@ async function cek(){
   }
   const g=$("#tazele"); if(g) g.textContent="…";
 
-  const kucuk = S.tamGeldi ? null : await kucukAkisiCek();
-  if(kucuk) akisiIsle(kucuk);
+  const k = S.tamGeldi ? {veri: null} : await kucukAkisiCek();
+  let alindi = false;
+  if(k.veri){ akisiIsle(k.veri); alindi = true; }
+  else if(k.cevapsiz) S.hata.push({ad:t("nav_idrak"), mesaj:(k.hata && k.hata.message) || "bağlantı yok"});   // hat ölü: 12 MB'lık arşivi boşuna isteme
   else try{
     const veri = await akisiCek();
-    akisiIsle(veri); S.tamGeldi = true; setTimeout(depoBakim, 1500);
+    akisiIsle(veri); S.tamGeldi = true; alindi = true; setTimeout(depoBakim, 1500);
   }catch(e){
     S.hata.push({ad:t("nav_idrak"), mesaj:e.message});
   }
 
   bellektenTopla();
   S.yukleniyor=false;
-  if(kucuk) tamAkisiGetir();
+  akisSonucu(alindi);
+  if(k.veri) tamAkisiGetir();
   if(g) g.textContent="";
   // paylasilan baglantidan gelindiyse yazinin tam halini yerlestir
   if(ACILIS && S.acilan){
@@ -1555,6 +1612,81 @@ async function elleYenile(){
   yenileDugmesi(S.yenileMesaj, false);
   S.yenileSayac = setTimeout(() => { S.yenileMesaj = ""; yenileDugmesi(t("yenile"), S.yukleniyor); }, 3500);
 }
+
+/* ---------- Kendiliğinden yenileme (21 Aralık 2026) ----------
+   Eskiden akış yalnız açılışta, Yenile'ye basınca ya da aşağı çekince alınıyordu. Açılıştaki deneme boşa çıkarsa (ölü hat, yavaş
+   bağlantı) ekranda telefondaki eski kopya kalıyor, bağlantı düzelse de bir daha sorulmuyordu. Arkada bırakılıp sonra öne getirilen
+   uygulama da saatlerce önceki akışı gösteriyordu. Şimdi:
+   - Akış alınamadıysa 10 sn, 30 sn, 1 dk ve 2 dk sonra yeniden denenir.
+   - Bağlantı değişince (Wi-Fi ile mobil veri arasında geçiş, bağlantının geri gelmesi) akış alınamamışsa ya da 20 dakikadan
+     eskiyse yenilenir.
+   - Uygulama 20 dakikadan uzun arkada kalıp öne gelince yenilenir.
+   Arkadayken hiçbir şey indirilmez. Elde tam arşiv varsa yalnız küçük akış iner, eldekinin üstüne eklenir. Okur akışın ortasındaysa
+   okuduğu yazı yerinde kalır, yeni yazılar üstte bekler; en baştaysa yeni yazıları görür. Başka bölümdeyse (Tefekkür, Kayıtlı,
+   Kaynaklar) ekranına dokunulmaz, akışa dönünce yenisini görür. Açılıştaki deneme boşa çıktıysa (elde tam arşiv yok) açılıştaki
+   yol baştan işler, ekranı da açılıştaki gibi çizer. */
+const KENDI_YENILE = 20*60e3;
+const DENEME_ARALIK = [10e3, 30e3, 60e3, 120e3];
+let sonAlis = 0, alinamadi = false, denemeNo = 0, denemeSayac = null, gizlenme = 0, agSayac = null;
+function akisSonucu(alindi){
+  clearTimeout(denemeSayac); denemeSayac = null;
+  if(alindi){ sonAlis = Date.now(); alinamadi = false; denemeNo = 0; return; }
+  alinamadi = true;
+  if(denemeNo < DENEME_ARALIK.length) denemeSayac = setTimeout(kendiYenile, DENEME_ARALIK[denemeNo++]);
+}
+const yaziyorMu = () => { const o = document.activeElement; return !!(o && /^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName)); };
+function yerindeTut(capa, yy, enUstte){                  // yeniden çizilen akışta okuru kaldığı yazıda tut
+  if(paylasilanaHizala()) return;
+  if(S.ekran !== "feed"){ scrollTo(0, yy); return; }
+  if(enUstte || !capa) return;
+  const bul = () => { const el = document.querySelector('.entry[data-yid="' + CSS.escape(capa.id) + '"]'); return el && el.offsetParent ? el : null; };
+  let el = bul(), n = 0;
+  while(!el && S.goster < 160 && n++ < 2){ S.goster += 40; cizAkis(); el = bul(); }   // araya yeni yazılar girdiyse kaldığı yazıya kadar aç
+  if(el) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - capa.ust)); else scrollTo(0, yy);
+}
+async function kendiYenile(){
+  clearTimeout(denemeSayac); denemeSayac = null;
+  if(S.yukleniyor || document.visibilityState !== "visible") return;   // arkadaysa öne gelince yeniden bakılır
+  if(yaziyorMu()){ denemeSayac = setTimeout(kendiYenile, 30e3); return; }   // okur arama kutusuna yazıyor: bölme
+  if(!S.tamGeldi){
+    // elde yalnız telefondaki kopya var (açılıştaki deneme boşa çıktı): açılıştaki yol baştan, tam arşiv arkadan
+    const enUstte = scrollY < 40, yy = scrollY, capa = S.ekran === "feed" && !enUstte ? capaBul() : null;
+    await cek();
+    yerindeTut(capa, yy, enUstte);
+    return;
+  }
+  S.yukleniyor = true;
+  yenileDugmesi(t("yenileniyor"), true);                  // bu arada Yenile'ye basan okur işin sürdüğünü görsün
+  let k = {veri: null, cevapsiz: true};
+  try{ k = await kucukAkisiCek(); }catch(e){}
+  S.yukleniyor = false;
+  yenileDugmesi(S.yenileMesaj || t("yenile"), false);
+  if(!k.veri){ akisSonucu(!k.cevapsiz); return; }       // cevap geldi ama yeni bir şey yok: sorun hatta değil, yeniden deneme
+  akisiIsle(k.veri, true); bellektenTopla(); akisSonucu(true);
+  if(S.ekran !== "feed" || yaziyorMu()) return;           // akış görünmüyor ya da okur yazıyor: akışa dönünce ya da yazınca çizilir
+  const enUstte = scrollY < 40, yy = scrollY, capa = enUstte ? null : capaBul();
+  ciz();
+  yerindeTut(capa, yy, enUstte);
+}
+function oneGeldi(){
+  const arkada = gizlenme ? Date.now() - gizlenme : 0;
+  gizlenme = 0;
+  if(alinamadi || arkada >= KENDI_YENILE){ denemeNo = 0; kendiYenile(); }
+}
+function agDegisti(){
+  clearTimeout(agSayac);
+  agSayac = setTimeout(() => {                             // bağlantı yerine otursun diye 2 sn beklenir
+    if(alinamadi || (sonAlis && Date.now() - sonAlis >= KENDI_YENILE)){ denemeNo = 0; kendiYenile(); }
+  }, 2000);
+}
+addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){ if(!gizlenme) gizlenme = Date.now(); }
+  else oneGeldi();
+});
+addEventListener("pagehide", () => { if(!gizlenme) gizlenme = Date.now(); });
+addEventListener("pageshow", e => { if(e.persisted) oneGeldi(); });
+addEventListener("online", agDegisti);
+try{ if(navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener("change", agDegisti); }catch(e){}
 
 /* ---------- Çeviri: okurun seçtiği dile, yalnızca istenince ---------- */
 const trOf = y => { if(!y || S.orjIstek.has(y.id) || !(S.ceviriGoster || S.tekCevrilen.has(y.id))) return null; const c = S.ceviri[y.id]; if (!(c && (c.dil||"tr")===S.ceviriDili && !c.ayni && !ceviriEski(y, c))) return null;

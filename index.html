@@ -3659,17 +3659,26 @@ function dilIpucuGoster(){
 }
 
 /* ---------- "Uygulamayı yükle": yalnız tarayıcıdan girenlere ----------
-   PLAY_ADRESI şimdilik boş: Chrome'un kendi kurulum penceresi açılır (dosya inmez, uyarı çıkmaz).
-   Google Play onayı gelince buraya mağaza adresi yazılır; Android'de düğme doğrudan Play'e götürür:
-   "https://play.google.com/store/apps/details?id=com.turkanidrak.app" */
-const PLAY_ADRESI = "";
+   22 Aralık 2026, Play'de yayındayız: Android'de düğme Google Play'deki sayfamıza götürür.
+   iPhone'da "Ana Ekrana Ekle" tarifi, bilgisayarda Chrome'un kendi kurulum penceresi eskisi gibi kalır.
+   Düğme yalnız bizim uygulamamızın içinde gizlenir: Play uygulaması siteyi "android-app://com.turkanidrak.app" künyesiyle açar,
+   bu künye oturum boyunca hatırlanır. WhatsApp, Gmail, Telegram gibi uygulamalardan açılan sekmeler kendi künyelerini taşır;
+   onlar uygulama sayılmaz, düğmeyi görür. */
+const PLAY_ADRESI = "https://play.google.com/store/apps/details?id=com.turkanidrak.app";
+const PLAY_KUNYE = "android-app://com.turkanidrak.app";
+try{ if(document.referrer.startsWith(PLAY_KUNYE)) sessionStorage.setItem("ti.playUygulama", "1"); }catch(_){}
+const bizimUygulamada = () => {
+  try{ if(sessionStorage.getItem("ti.playUygulama") === "1") return true; }catch(_){}
+  return matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: minimal-ui)").matches
+    || navigator.standalone === true || document.referrer.startsWith(PLAY_KUNYE);
+};
 let kurulumIstegi = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); kurulumIstegi = e; });
 addEventListener("appinstalled", () => { kurulumIstegi = null; const h = $(".yukle-hap"); if(h) h.remove(); });
 const iosMu = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
 const androidMu = () => /android/i.test(navigator.userAgent);
 function yukleDugmesiGoster(){
-  if(kuruluMu() || $(".yukle-hap")) return;
+  if(bizimUygulamada() || $(".yukle-hap")) return;
   try{ const k = +localStorage.getItem("ti.yukleKapat") || 0; if(Date.now() - k < 14*86400000) return; }catch(e){}
   const play = PLAY_ADRESI && androidMu();
   if(!play && !kurulumIstegi && !iosMu()) return;          // bu tarayıcıda kurulum yolu yok

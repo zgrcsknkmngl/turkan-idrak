@@ -1162,6 +1162,20 @@ async function gnCoz(url) {
    Bulunan adres kesifler.json'a yazılır, sonraki taramalarda önce o denenir; bulunamayan bir hafta yeniden yoklanmaz. */
 const KESIF_DOSYA = "kesifler.json";
 const BESLEME_DURUMU = {};   // bu taramanın yol ve hata kaydı (besleme-durumu.json)
+/* Geçici hatada sabır (22 Aralık 2026): robot her yarım saatte GitHub'ın başka bir makinesinde çalışıyor; bazı siteler o makinelerin
+   bir kısmını kapıdan çeviriyor (HTTP 415, 403, bağlantı kurulamadı), bir sonraki taramada kaynak yine açılıyor. Eskiden tek
+   başarısız taramada kaynak uygulamada "ulaşılamadı" görünüyor, yarım saat sonra düzeliyordu; okur kaynakları sönüp yanıyor sanıyordu.
+   Şimdi kaynak üst üste HATA_SABRI taramada (bir buçuk saat) açılmazsa "ulaşılamadı" görünür. Arada eski yazıları zaten duruyor,
+   okurun önünden bir şey eksilmiyor. Eldeki yazısı hiç olmayan kaynakta beklenmez: ilk hatada gösterilir.
+   besleme-durumu.json her taramanın gerçek durumunu yine yazar; "ust" kaçıncı başarısız tarama olduğunu söyler. */
+const HATA_SABRI = 3;
+function hataSabri(eskiKayit, mesaj, yaziSayisi){
+  // bu değişiklikten önce hata yazılmış kayıtta sayı yok: okura zaten gösteriliyordu, gösterilmeye devam eder
+  const once = !eskiKayit ? 0 : eskiKayit.ust > 0 ? eskiKayit.ust : /^hata/.test(eskiKayit.durum || "") ? HATA_SABRI - 1 : 0;
+  const ust = once + 1;
+  if (ust < HATA_SABRI && yaziSayisi > 0) return { ust, durum: "tamam", bekleyen: "hata: " + mesaj };
+  return { ust, durum: "hata: " + mesaj };
+}
 let KESIFLER = {};
 try { KESIFLER = JSON.parse(fs.readFileSync(KESIF_DOSYA, "utf8")) || {}; } catch (e) { KESIFLER = {}; }
 let KESIF_HAKKI = 25;   // bir taramada en çok bu kadar ana sayfa yoklanır
@@ -2908,12 +2922,16 @@ function otagYaz(sonuc) {
     } catch (e) {
       for (const y of eskiKayit.yazilar) { sayiBasligi(y); ahramKuyrugu(y, k.ad); if (!y.pay) y.pay = payKodu(y); if (!y.yazar) { const a = onEkYazar(y.ozet); if (a) y.yazar = a; } y.ozet = ozetDuzelt(y.ozet, y.baslik, y.yazar); }
       const gorulen = new Set();
+      const yazilar = ortakOzetleriAyikla(profilKumesiniAyikla(eskiKayit.yazilar, k.ad).filter(y => !copMu(y, k.ad) && !ajansGurultusu(y, k) && (gorulen.has(y.pay) ? false : (gorulen.add(y.pay), true))));
+      const h = hataSabri(eskiKayit, e.message, yazilar.length);
+      BESLEME_DURUMU[k.ad] = { yol: "yok", asil: k.url, hata: e.message, ust: h.ust };
       sonuc.kaynaklar[k.ad] = Object.assign({
-        yazilar: ortakOzetleriAyikla(profilKumesiniAyikla(eskiKayit.yazilar, k.ad).filter(y => !copMu(y, k.ad) && !ajansGurultusu(y, k) && (gorulen.has(y.pay) ? false : (gorulen.add(y.pay), true)))),
+        yazilar,
         tarandi: eskiKayit.tarandi || null,
-        durum: (BESLEME_DURUMU[k.ad] = { yol: "yok", asil: k.url, hata: e.message }, "hata: " + e.message)
-      }, eskiKayit.dil ? { dil: eskiKayit.dil } : {}, kimlikBilgisi);
-      console.log(`✗ ${k.ad} — ${e.message} (${eskiKayit.yazilar.length} eski yazi korundu)`);
+        durum: h.durum,
+        ust: h.ust
+      }, h.bekleyen ? { bekleyen: h.bekleyen } : {}, eskiKayit.dil ? { dil: eskiKayit.dil } : {}, kimlikBilgisi);
+      console.log(`✗ ${k.ad} — ${e.message} (${eskiKayit.yazilar.length} eski yazi korundu; üst üste ${h.ust}. başarısız tarama${h.bekleyen ? ", okura henüz gösterilmiyor" : ""})`);
     }
   }
 

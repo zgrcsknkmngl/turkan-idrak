@@ -748,28 +748,16 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   #cubukYeri .cubuk.dar3{gap:2px!important} #cubukYeri .cubuk.dar3 .mini:not(.gozde-grup){padding:6px 5px!important}
   @media (max-width:480px){ #cubukYeri .cubuk:not(.kayit-cubuk){gap:3px} #cubukYeri .cubuk:not(.kayit-cubuk) .mini:not(.gozde-grup){padding:6px 7px} #cubukYeri .gozde-grup>.etk{padding-left:8px;padding-right:5px} #cubukYeri .gozde-grup>.ok{padding-left:5px;padding-right:7px} }
   /* Bilgisayar (10 Aralık 2026): telefondaki Türkan, ekranın tamamında, kenarda boşluk yok.
-     Başlık telefondaki gibi tek satır; manzara bütün genişlikte ince bir şerit: ortada bugünkü manzara olduğu gibi, yanlarda kendi
-     kenarlarından alınmış göğü ve denizi. Altında dört kart yan yana (dar ekranda üç, küçük pencerede iki); aynı sıradaki kartlarda resimler eş boyda, altlarındaki satır aynı hizada.
+     Başlık telefondaki gibi tek satır; manzara telefondaki gibi soldan sağa tam genişlik (22 Aralık 2026). Altında dört kart yan yana
+     (geniş ve yüksek ekranda tek sıra sekiz kart, dar ekranda üç, küçük pencerede iki); aynı sıradaki kartlarda resimler eş boyda, altlarındaki satır aynı hizada.
      Yalnız fareyle kullanılan ekranda (pointer:fine). Tablet ve yan çevrilmiş telefon dokunmatik: onlarda telefondaki Türkan kalır,
      manzara soldan sağa tam genişlik, iki kart yan yana (13 Aralık 2026). */
   @media (orientation:landscape) and (min-width:700px) and (min-height:560px) and (pointer:fine){
     :root{--sutun:4}
     .masthead .bas{align-items:center!important;padding:10px 18px 0!important}
     .masthead .kose{flex-direction:row!important;gap:8px!important;align-items:center!important}
-    .manzara{aspect-ratio:auto!important;height:max(128px,10vw)!important;background:linear-gradient(#00336A 0%,#01346C 5%,#00346B 10%,#01366B 15%,#023670 20%,#053870 25%,#093A6A 30%,#123D6A 35%,#1B3E69 40%,#234065 45%,#283F5F 50%,#243B5A 55%,#1A3452 60%,#1A3254 65%,#1A3456 70%,#1C3456 75%,#25304B 80%,#162943 85%,#132844 90%,#132743 95%,#142847 100%)!important}
-    :root[data-tema="acik"] .manzara{background:linear-gradient(#9BC6E5 0%,#9FC7E5 5%,#A5C9E7 10%,#A8C9E5 15%,#AFCDE4 20%,#B3CFE3 25%,#B6CFDF 30%,#BCD1DD 35%,#BFCFD8 40%,#B6C4CD 45%,#BBC4CC 50%,#BCC4CC 55%,#A6B7C8 60%,#9BB2CB 65%,#9DB3CB 70%,#9CB4CD 75%,#7F8697 80%,#97AFC5 85%,#91AAC3 90%,#95ADC6 95%,#92ABC2 100%)!important}
-    :root.bayram .manzara{background:linear-gradient(#133263 0%,#133565 5%,#153867 10%,#133A6C 15%,#173C6C 20%,#1B3F6E 25%,#23426E 30%,#2C4370 35%,#33466D 40%,#3B4969 45%,#414863 50%,#3A435E 55%,#373C4F 60%,#273752 65%,#263755 70%,#243451 75%,#292629 80%,#20232E 85%,#1B2B49 90%,#1D2D47 95%,#1D2D4A 100%)!important}
-    :root.bayram[data-tema="acik"] .manzara{background:linear-gradient(#A5C7E6 0%,#A1C5E7 5%,#A5C8E7 10%,#A7C9E5 15%,#ACCAE3 20%,#B3CADF 25%,#BACADA 30%,#BFCBD5 35%,#C7CACD 40%,#CACAC6 45%,#CBC5BD 50%,#BAB7B2 55%,#887D7A 60%,#747D8C 65%,#6A798D 70%,#657589 75%,#313030 80%,#242930 85%,#59677C 90%,#576E87 95%,#5A738D 100%)!important}
-    .manzara::before{height:55%}
-    /* Manzara ortada; iki yanında kendi kenar renkleri uzar ve dışa doğru eriyip yanların göğüne, denizine karışır: arada çizgi görünmez */
-    .manzara::after{content:"";position:absolute;top:0;left:50%;z-index:0;height:100%;aspect-ratio:2560/397;transform:translateX(-50%);
-      -webkit-mask-image:linear-gradient(90deg,transparent,#000 18.75%,#000 81.25%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18.75%,#000 81.25%,transparent);
-      background:url(dunya-gece.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#0256A7 0%,#0C5BA6 5%,#145FA9 10%,#1761AA 15%,#2066B0 20%,#2C6CB4 25%,#427BB9 30%,#5484BE 35%,#4D7AB1 40%,#5179AD 45%,#385C8A 50%,#355888 55%,#375987 60%,#365885 65%,#2A4F7C 70%,#264268 75%,#0E1E32 80%,#081A27 85%,#112232 90%,#0D2135 95%,#1C304F 100%) 0 0/19% 100% no-repeat,linear-gradient(#00336A 0%,#01346C 5%,#00346B 10%,#01366B 15%,#023670 20%,#053870 25%,#093A6A 30%,#123D6A 35%,#1B3E69 40%,#234065 45%,#283F5F 50%,#243B5A 55%,#1A3452 60%,#1A3254 65%,#1A3456 70%,#1C3456 75%,#25304B 80%,#162943 85%,#132844 90%,#132743 95%,#142847 100%) 100% 0/19% 100% no-repeat;background-image:image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#0256A7 0%,#0C5BA6 5%,#145FA9 10%,#1761AA 15%,#2066B0 20%,#2C6CB4 25%,#427BB9 30%,#5484BE 35%,#4D7AB1 40%,#5179AD 45%,#385C8A 50%,#355888 55%,#375987 60%,#365885 65%,#2A4F7C 70%,#264268 75%,#0E1E32 80%,#081A27 85%,#112232 90%,#0D2135 95%,#1C304F 100%),linear-gradient(#00336A 0%,#01346C 5%,#00346B 10%,#01366B 15%,#023670 20%,#053870 25%,#093A6A 30%,#123D6A 35%,#1B3E69 40%,#234065 45%,#283F5F 50%,#243B5A 55%,#1A3452 60%,#1A3254 65%,#1A3456 70%,#1C3456 75%,#25304B 80%,#162943 85%,#132844 90%,#132743 95%,#142847 100%)}
-    :root[data-tema="acik"] .manzara::after{background:url(dunya-gunduz.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#E0EDF2 0%,#E3EDF4 5%,#E6EEF4 10%,#E7F0F4 15%,#EBF3F5 20%,#EDF3F5 25%,#F6F5F2 30%,#F9F5EA 35%,#F7EEDE 40%,#FCF0DB 45%,#D3CABD 50%,#D4CAC3 55%,#DAD0CB 60%,#D9D3CE 65%,#CCCBCD 70%,#A4A6A8 75%,#6C695E 80%,#525A4B 85%,#6E6E60 90%,#94988B 95%,#CBCCC8 100%) 0 0/19% 100% no-repeat,linear-gradient(#9BC6E5 0%,#9FC7E5 5%,#A5C9E7 10%,#A8C9E5 15%,#AFCDE4 20%,#B3CFE3 25%,#B6CFDF 30%,#BCD1DD 35%,#BFCFD8 40%,#B6C4CD 45%,#BBC4CC 50%,#BCC4CC 55%,#A6B7C8 60%,#9BB2CB 65%,#9DB3CB 70%,#9CB4CD 75%,#7F8697 80%,#97AFC5 85%,#91AAC3 90%,#95ADC6 95%,#92ABC2 100%) 100% 0/19% 100% no-repeat;background-image:image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#E0EDF2 0%,#E3EDF4 5%,#E6EEF4 10%,#E7F0F4 15%,#EBF3F5 20%,#EDF3F5 25%,#F6F5F2 30%,#F9F5EA 35%,#F7EEDE 40%,#FCF0DB 45%,#D3CABD 50%,#D4CAC3 55%,#DAD0CB 60%,#D9D3CE 65%,#CCCBCD 70%,#A4A6A8 75%,#6C695E 80%,#525A4B 85%,#6E6E60 90%,#94988B 95%,#CBCCC8 100%),linear-gradient(#9BC6E5 0%,#9FC7E5 5%,#A5C9E7 10%,#A8C9E5 15%,#AFCDE4 20%,#B3CFE3 25%,#B6CFDF 30%,#BCD1DD 35%,#BFCFD8 40%,#B6C4CD 45%,#BBC4CC 50%,#BCC4CC 55%,#A6B7C8 60%,#9BB2CB 65%,#9DB3CB 70%,#9CB4CD 75%,#7F8697 80%,#97AFC5 85%,#91AAC3 90%,#95ADC6 95%,#92ABC2 100%)}
-    :root.bayram .manzara::after{background:url(dunya-gece-bayram.jpg) 50% 50%/62.5% 100% no-repeat,url(dunya-gece.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#225595 0%,#285997 5%,#2E5D9B 10%,#3363A0 15%,#3768A3 20%,#3D6FA9 25%,#4474AD 30%,#4C73A7 35%,#5D7DAB 40%,#5D779D 45%,#637797 50%,#606C88 55%,#5B647D 60%,#576074 65%,#48536F 70%,#0C161E 75%,#07101D 80%,#18222D 85%,#121D2A 90%,#0F1A26 95%,#1B2D42 100%) 0 0/19% 100% no-repeat,linear-gradient(#133263 0%,#133565 5%,#153867 10%,#133A6C 15%,#173C6C 20%,#1B3F6E 25%,#23426E 30%,#2C4370 35%,#33466D 40%,#3B4969 45%,#414863 50%,#3A435E 55%,#373C4F 60%,#273752 65%,#263755 70%,#243451 75%,#292629 80%,#20232E 85%,#1B2B49 90%,#1D2D47 95%,#1D2D4A 100%) 100% 0/19% 100% no-repeat;
-      background-image:image-set(url(dunya-gece-bayram.webp) type("image/webp"), url(dunya-gece-bayram.jpg) type("image/jpeg")),image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#225595 0%,#285997 5%,#2E5D9B 10%,#3363A0 15%,#3768A3 20%,#3D6FA9 25%,#4474AD 30%,#4C73A7 35%,#5D7DAB 40%,#5D779D 45%,#637797 50%,#606C88 55%,#5B647D 60%,#576074 65%,#48536F 70%,#0C161E 75%,#07101D 80%,#18222D 85%,#121D2A 90%,#0F1A26 95%,#1B2D42 100%),linear-gradient(#133263 0%,#133565 5%,#153867 10%,#133A6C 15%,#173C6C 20%,#1B3F6E 25%,#23426E 30%,#2C4370 35%,#33466D 40%,#3B4969 45%,#414863 50%,#3A435E 55%,#373C4F 60%,#273752 65%,#263755 70%,#243451 75%,#292629 80%,#20232E 85%,#1B2B49 90%,#1D2D47 95%,#1D2D4A 100%)}
-    :root.bayram[data-tema="acik"] .manzara::after{background:url(dunya-gunduz-bayram.jpg) 50% 50%/62.5% 100% no-repeat,url(dunya-gunduz.jpg?v=20261129b) 50% 50%/62.5% 100% no-repeat,linear-gradient(#DCE8F1 0%,#DCE7F4 5%,#E0EAF2 10%,#E3EDF1 15%,#E9EEF3 20%,#EEF0EF 25%,#F3F2EC 30%,#F5EDE1 35%,#FBF1E1 40%,#FDEAD9 45%,#FDEAD4 50%,#F9E5CB 55%,#F2E0C3 60%,#EDDBC1 65%,#E0CEB9 70%,#1F2C2C 75%,#0D1825 80%,#2E383E 85%,#1D2934 90%,#18262F 95%,#80807F 100%) 0 0/19% 100% no-repeat,linear-gradient(#A5C7E6 0%,#A1C5E7 5%,#A5C8E7 10%,#A7C9E5 15%,#ACCAE3 20%,#B3CADF 25%,#BACADA 30%,#BFCBD5 35%,#C7CACD 40%,#CACAC6 45%,#CBC5BD 50%,#BAB7B2 55%,#887D7A 60%,#747D8C 65%,#6A798D 70%,#657589 75%,#313030 80%,#242930 85%,#59677C 90%,#576E87 95%,#5A738D 100%) 100% 0/19% 100% no-repeat;
-      background-image:image-set(url(dunya-gunduz-bayram.webp) type("image/webp"), url(dunya-gunduz-bayram.jpg) type("image/jpeg")),image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg")),linear-gradient(#DCE8F1 0%,#DCE7F4 5%,#E0EAF2 10%,#E3EDF1 15%,#E9EEF3 20%,#EEF0EF 25%,#F3F2EC 30%,#F5EDE1 35%,#FBF1E1 40%,#FDEAD9 45%,#FDEAD4 50%,#F9E5CB 55%,#F2E0C3 60%,#EDDBC1 65%,#E0CEB9 70%,#1F2C2C 75%,#0D1825 80%,#2E383E 85%,#1D2934 90%,#18262F 95%,#80807F 100%),linear-gradient(#A5C7E6 0%,#A1C5E7 5%,#A5C8E7 10%,#A7C9E5 15%,#ACCAE3 20%,#B3CADF 25%,#BACADA 30%,#BFCBD5 35%,#C7CACD 40%,#CACAC6 45%,#CBC5BD 50%,#BAB7B2 55%,#887D7A 60%,#747D8C 65%,#6A798D 70%,#657589 75%,#313030 80%,#242930 85%,#59677C 90%,#576E87 95%,#5A738D 100%)}
+    /* Manzara bilgisayarda da telefondaki gibi soldan sağa tam genişlik: yataydaki genel kural (18 Kasım 2026 ölçüsü) geçerli.
+       10 Aralık'ta gelen "ortada ince şerit, yanlar gök ve deniz" düzeni 22 Aralık 2026'da kaldırıldı. */
     :is(#feed,#saved,#tefekkur){grid-template-columns:repeat(var(--sutun),minmax(0,1fr))}
     /* kaydırınca sıra sıra oturur */
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(2n+1){scroll-snap-align:none;scroll-snap-stop:normal}
@@ -793,6 +781,20 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     :root{--sutun:2}
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(3n+1){scroll-snap-align:none;scroll-snap-stop:normal}
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
+  }
+  /* Geniş ve yüksek bilgisayar ekranında (en az 1600×760) manzaranın altında tek sıra, yan yana sekiz kart (22 Aralık 2026).
+     Kart daraldığı için kaynak adı ile saat bir satırda, düğmeler alt satırda. Tefekkür dört sütun kalır: az sayıdaki yazı sola sıkışmasın.
+     Dizüstü gibi daha küçük ekranlarda sekiz kart sığmaz, başlıklar kesilirdi: orada dört (üç, iki) kart kalır. Bu sınırın üstünde
+     ama alçak kalan pencerede de yerlesimiOlc kökü "sekiz-yok" ile işaretler, dört kart kalır. */
+  @media (orientation:landscape) and (min-width:1600px) and (min-height:760px) and (pointer:fine){
+    :root:not(.sekiz-yok){--sutun:8}
+    :root:not(.sekiz-yok) :is(#feed,#saved) > .entry:nth-of-type(4n+1){scroll-snap-align:none;scroll-snap-stop:normal}
+    :root:not(.sekiz-yok) :is(#feed,#saved) > .entry:nth-of-type(8n+1){scroll-snap-align:start;scroll-snap-stop:always}
+    :root:not(.sekiz-yok) #tefekkur{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+    :root:not(.sekiz-yok) :is(#feed,#saved) .entry .serit{flex-wrap:wrap;row-gap:0}
+    :root:not(.sekiz-yok) :is(#feed,#saved) .entry .serit .meta{flex:1 0 100%}
+    :root:not(.sekiz-yok) :is(#feed,#saved) .entry .serit .acts{margin-inline-start:auto}
+    :root:not(.sekiz-yok) :is(#feed,#saved) .entry .serit .dugme-ipucu{inset-inline:4px;bottom:60px;justify-content:center;white-space:normal;text-align:center;font-size:11.5px;padding:6px 8px}
   }
 </style>
 </head>
@@ -2872,11 +2874,21 @@ function yerlesimiOlc(){
   const masa = matchMedia("(orientation:landscape) and (min-width:700px) and (min-height:560px) and (pointer:fine)").matches;   // bilgisayar (fareyle): dört kart yan yana; tablette iki
   let y;
   if (masa) {
-    const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sutun"), 10) || 4;
+    const kok = document.documentElement;
+    kok.classList.remove("sekiz-yok");
+    let n = parseInt(getComputedStyle(kok).getPropertyValue("--sutun"), 10) || 4;
     const kap = ["feed", "saved", "tefekkur"].map(id => document.getElementById(id)).find(e => e && e.clientWidth);
-    const W = kap ? kap.clientWidth : document.documentElement.clientWidth - 36;
+    const W = kap ? kap.clientWidth : kok.clientWidth - 36;
+    const dolu = Math.floor(window.innerHeight - ust - alt - 34);
+    // Sekiz kart için kartın eni ile boyunun çarpımı 70.000 pikselin altındaysa uzun başlıklar kesilir: o pencerede dört kart kalır.
+    // Ölçü 22 Aralık 2026'da 40 kartlık akışta denendi (1600×800'de 4, 1920×800'de 8 başlık kesiliyordu; 1700×850 ve 1920×860'ta hiç)
+    if (n >= 8 && ((W - 14 * 7) / 8) * dolu < 70000) {
+      kok.classList.add("sekiz-yok");
+      n = parseInt(getComputedStyle(kok).getPropertyValue("--sutun"), 10) || 4;
+    }
     const en = (W - 14 * (n - 1)) / n;
-    y = Math.max(220, Math.min(Math.floor(window.innerHeight - ust - alt - 34), Math.round(en * 1.1)));
+    // Sekiz kartta tek sıra kart ekranın kalanını doldurur; daha az kartta kart eninin 1,1 katını geçmez
+    y = Math.max(220, n >= 8 ? dolu : Math.min(dolu, Math.round(en * 1.1)));
   } else y = yanYana ? Math.max(170, Math.floor(window.innerHeight - ust - alt - ara * 2 - 14))
                      : Math.max(200, Math.floor((window.innerHeight - ust - alt - ara * 3) / 2));
   // Tefekkür: en üstteki bilgi satırı (46 piksel) ile iki kart ilk ekrana birlikte sığsın; dikte iki kart yarışar kısalır

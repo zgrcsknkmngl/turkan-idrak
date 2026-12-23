@@ -18,81 +18,82 @@ const KAYNAKLAR = [
   // 23 Ekim 2026: yazısını açınca ücret ya da abonelik isteyen kaynaklar çıkarılmıştı; 7 Kasım 2026'da bu karar geri alındı, hepsi
   // dosyanın sonundaki ABONELİKLİ KÖKLÜ KAYNAKLAR bölümüne geri döndü. O gün çıkarılanlar:
   // Le Monde, SCMP, The Hindu, Japan Times, Christian Sci. Monitor, Haaretz, The New York Times, The Wall Street Journal, Financial Times, Reuters, The Brazilian Report, The East African, The Jakarta Post, Foreign Affairs, Foreign Policy, World Politics Review, MIT Teknoloji, The Diplomat, The Economist, Le Monde Diplomatique, Caixin, Nikkei Asia, Bloomberg Opinion, Project Syndicate, London Review of Books, Times Literary Supplement, New York Review of Books, The Bookseller, Le Monde des Livres, El País Babelia, Cahiers du Cinéma
-  { ad:"RAND", ulke:"ABD",               tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://www.rand.org/pubs/new.xml" },                        // ✓
-  { ad:"FPRI", ulke:"ABD",               tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:fpri.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                               // ✓
-  { ad:"War on the Rocks", ulke:"ABD",   tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://warontherocks.com/feed/" },                          // ✓
-  { ad:"National Interest", ulke:"ABD",  tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://nationalinterest.org/feed",
+  { ad:"RAND", ulke:"ABD", tur:"kurum", url:"https://www.rand.org/pubs/new.xml" },                        // ✓
+  { ad:"FPRI", ulke:"ABD", tur:"kurum", url:"https://news.google.com/rss/search?q=site:fpri.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                               // ✓
+  { ad:"War on the Rocks", ulke:"ABD", tur:"kurum", url:"https://warontherocks.com/feed/" },                          // ✓
+  { ad:"National Interest", ulke:"ABD", tur:"kurum", url:"https://nationalinterest.org/feed",
     yedek:"https://news.google.com/rss/search?q=site:nationalinterest.org+when:120d&hl=en-US&gl=US&ceid=US:en" },   // ✓ kendi beslemesi zaman zaman 403 veriyor; o zaman yedek yol
-  { ad:"Long War Journal", ulke:"ABD",   tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://www.longwarjournal.org/feed" },                      // ✓
-  { ad:"Cipher Brief", ulke:"ABD",       tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://www.thecipherbrief.com/feeds/feed.rss" },            // ✓
-  { ad:"Foreign Policy In Focus", ulke:"ABD", tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://fpif.org/feed/" },                              // ✓
-  { ad:"Brookings", ulke:"ABD",          tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:brookings.edu+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // G
-  { ad:"AEI", ulke:"ABD",                tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:aei.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                          // G
-  { ad:"Carnegie", ulke:"ABD",           tur:"kurum", ulke:"ABD", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:carnegieendowment.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                            // G
-  { ad:"CIPS Kanada", ulke:"Kanada",        tur:"kurum", ulke:"Kanada", kimlik:"üniversite", url:"https://www.cips-cepi.ca/feed/" },                           // ✓
+  { ad:"Long War Journal", ulke:"ABD", tur:"kurum", url:"https://www.longwarjournal.org/feed" },                      // ✓
+  { ad:"Cipher Brief", ulke:"ABD", tur:"kurum", url:"https://www.thecipherbrief.com/feeds/feed.rss" },            // ✓
+  { ad:"Foreign Policy In Focus", ulke:"ABD", tur:"kurum", url:"https://fpif.org/feed/" },                              // ✓
+  { ad:"Brookings", ulke:"ABD", tur:"kurum", url:"https://news.google.com/rss/search?q=site:brookings.edu+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // G
+  { ad:"AEI", ulke:"ABD", tur:"kurum", url:"https://news.google.com/rss/search?q=site:aei.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                          // G
+  { ad:"Carnegie", ulke:"ABD", tur:"kurum", url:"https://news.google.com/rss/search?q=site:carnegieendowment.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                            // G
+  { ad:"CIPS Kanada", ulke:"Kanada", tur:"kurum", url:"https://www.cips-cepi.ca/feed/" },                           // ✓
 
   // -- Avrupa --
-  { ad:"Chatham House", ulke:"İngiltere",      tur:"kurum", ulke:"İngiltere", kimlik:"bağımsız", url:"https://www.chathamhouse.org/path/whatsnew.xml" },           // ✓
-  { ad:"Crisis Group", ulke:"Belçika",       tur:"kurum", ulke:"Belçika", kimlik:"bağımsız", url:"https://www.crisisgroup.org/rss" },                          // ✓
-  { ad:"ECFR", ulke:"Avrupa",               tur:"kurum", ulke:"Avrupa", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:ecfr.eu+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // ✓
-  { ad:"Foreign Policy Centre", ulke:"İngiltere", tur:"kurum", ulke:"İngiltere", kimlik:"bağımsız", url:"https://fpc.org.uk/feed/" },                              // ✓
+  { ad:"Chatham House", ulke:"İngiltere", tur:"kurum", url:"https://www.chathamhouse.org/path/whatsnew.xml" },           // ✓
+  { ad:"Crisis Group", ulke:"Belçika", tur:"kurum", url:"https://www.crisisgroup.org/rss" },                          // ✓
+  { ad:"ECFR", ulke:"Avrupa", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ecfr.eu+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // ✓
+  { ad:"Foreign Policy Centre", ulke:"İngiltere", tur:"kurum", url:"https://fpc.org.uk/feed/" },                              // ✓
   // Berlin Policy Journal 2020'de kapandı; DGAP yerine Internationale Politik Quarterly'yi çıkarıyor
-  { ad:"IPQ Berlin", ulke:"Almanya", tur:"dergi", ulke:"Almanya", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:ip-quarterly.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // G
-  { ad:"Bruegel", ulke:"Belçika",            tur:"kurum", ulke:"Belçika", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:bruegel.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                      // G
-  { ad:"SWP Berlin", ulke:"Almanya", nitelik:"devlet fonlu",         tur:"kurum", ulke:"Almanya", kimlik:"devlet destekli", url:"https://news.google.com/rss/search?q=site:swp-berlin.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                   // G
-  { ad:"Elcano", ulke:"İspanya",             tur:"kurum", ulke:"İspanya", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:realinstitutoelcano.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                          // G
+  { ad:"IPQ Berlin", ulke:"Almanya", tur:"dergi", url:"https://news.google.com/rss/search?q=site:ip-quarterly.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // G
+  { ad:"Bruegel", ulke:"Belçika", tur:"kurum", url:"https://news.google.com/rss/search?q=site:bruegel.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                      // G
+  { ad:"SWP Berlin", ulke:"Almanya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:swp-berlin.org+when:120d&hl=en-US&gl=US&ceid=US:en" },   // G
+  { ad:"Konrad-Adenauer-Stiftung", ulke:"Almanya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:kas.de+when:30d&hl=en-US&gl=US&ceid=US:en", kesfet:true },   // 23 Aralık 2026: Hristiyan Demokratların (CDU) siyasi vakfı; 2019 Küresel Düşünce Kuruluşları Endeksi'nde 176 kuruluş içinde 15. Sosyal Demokratların vakfının dergisi IPG Journal zaten listede
+  { ad:"Elcano", ulke:"İspanya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:realinstitutoelcano.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                          // G
 
   // -- Türkiye --
-  { ad:"SETA", ulke:"Türkiye",               tur:"kurum", ulke:"Türkiye", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:setav.org+when:120d&hl=tr&gl=TR&ceid=TR:tr" },                                  // G
-  { ad:"ORSAM", ulke:"Türkiye",              tur:"kurum", ulke:"Türkiye", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:orsam.org.tr+when:120d&hl=tr&gl=TR&ceid=TR:tr" },                               // G
+  { ad:"SETA", ulke:"Türkiye", tur:"kurum", url:"https://news.google.com/rss/search?q=site:setav.org+when:120d&hl=tr&gl=TR&ceid=TR:tr" },                                  // G
+  { ad:"ORSAM", ulke:"Türkiye", tur:"kurum", url:"https://news.google.com/rss/search?q=site:orsam.org.tr+when:120d&hl=tr&gl=TR&ceid=TR:tr" },                               // G
   // Site Aralık 2026'da researchcenter.trt.net.tr adresine taşındı; eski besleme şimdilik yönlendirmeyle çalışıyor, kesilirse Google yedekte
-  { ad:"TRT World Rapor", ulke:"Türkiye", nitelik:"devlet",    tur:"kurum", ulke:"Türkiye", kimlik:"kamu yayıncısı", url:"https://researchcentre.trtworld.com/feed/", yedek:"https://news.google.com/rss/search?q=site:researchcenter.trt.net.tr+when:60d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"TRT World Rapor", ulke:"Türkiye", tur:"kurum", url:"https://researchcentre.trtworld.com/feed/", yedek:"https://news.google.com/rss/search?q=site:researchcenter.trt.net.tr+when:60d&hl=en-US&gl=US&ceid=US:en" },
 
   // -- Rusya ve Avrasya --
-  { ad:"RIAC", ulke:"Rusya", nitelik:"devlet bağlantılı",               tur:"kurum", ulke:"Rusya", kimlik:"devlet destekli", url:"https://news.google.com/rss/search?q=site:russiancouncil.ru+when:120d&hl=en-US&gl=US&ceid=US:en" },                                // G
-  { ad:"Valdai", ulke:"Rusya", nitelik:"devlet bağlantılı",             tur:"kurum", ulke:"Rusya", kimlik:"devlet destekli", url:"https://news.google.com/rss/search?q=site:valdaiclub.com+when:120d&hl=en-US&gl=US&ceid=US:en" },                                   // G
+  { ad:"RIAC", ulke:"Rusya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:russiancouncil.ru+when:120d&hl=en-US&gl=US&ceid=US:en" },                                // G
+  { ad:"Valdai", ulke:"Rusya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:valdaiclub.com+when:120d&hl=en-US&gl=US&ceid=US:en" },                                   // G
 
   // -- Asya --
-  { ad:"ORF Hindistan", ulke:"Hindistan",      tur:"kurum", ulke:"Hindistan", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:orfonline.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // G
-  { ad:"East Asia Forum", ulke:"Avustralya",    tur:"kurum", ulke:"Avustralya", kimlik:"üniversite", url:"https://news.google.com/rss/search?q=site:eastasiaforum.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                // G
+  { ad:"ORF Hindistan", ulke:"Hindistan", tur:"kurum", url:"https://news.google.com/rss/search?q=site:orfonline.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // G
+  { ad:"East Asia Forum", ulke:"Avustralya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:eastasiaforum.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                // G
 
   // -- Ortadoğu --
-  { ad:"El Cezire Etüd", ulke:"Katar", nitelik:"devlet fonlu",     tur:"kurum", ulke:"Katar", kimlik:"devlet destekli", url:"https://studies.aljazeera.net/en/rss.xml" },
+  { ad:"El Cezire Etüd", ulke:"Katar", tur:"kurum", url:"https://studies.aljazeera.net/en/rss.xml" },
 
   // -- Afrika --
   // 19 Aralık 2026: konu beslemesi bir taramada boş döndü, yedeği yoktu; Google yedeği eklendi
-  { ad:"SAIIA Güney Afrika", ulke:"Güney Afrika", tur:"kurum", ulke:"Güney Afrika", kimlik:"bağımsız", url:"https://saiia.org.za/thematic-area/foreign-policy/feed/", yedek:"https://news.google.com/rss/search?q=site:saiia.org.za+when:30d&hl=en-US&gl=US&ceid=US:en" },  // ✓
-  { ad:"ISS Afrika", ulke:"Güney Afrika",         tur:"kurum", ulke:"Güney Afrika", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:issafrica.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // G
+  { ad:"SAIIA Güney Afrika", ulke:"Güney Afrika", tur:"kurum", url:"https://saiia.org.za/thematic-area/foreign-policy/feed/", yedek:"https://news.google.com/rss/search?q=site:saiia.org.za+when:30d&hl=en-US&gl=US&ceid=US:en" },  // ✓
+  { ad:"ISS Afrika", ulke:"Güney Afrika", tur:"kurum", url:"https://news.google.com/rss/search?q=site:issafrica.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                    // G
 
   // -- Küresel --
-  { ad:"Dünya Ekonomik Forumu", ulke:"İsviçre", tur:"kurum", ulke:"İsviçre", kimlik:"vakıf", url:"https://news.google.com/rss/search?q=site:weforum.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                   // G
+  { ad:"Dünya Ekonomik Forumu", ulke:"İsviçre", tur:"kurum", url:"https://news.google.com/rss/search?q=site:weforum.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                   // G
 
   /* ===================== DERGİLER ===================== */
-  { ad:"Der Spiegel", ulke:"Almanya",        tur:"dergi", ulke:"Almanya", kimlik:"özel", url:"https://www.spiegel.de/international/index.rss" },           // ✓
-  { ad:"The Nation", ulke:"ABD",         tur:"dergi", ulke:"ABD", kimlik:"bağımsız", url:"https://www.thenation.com/subject/foreign-policy/feed/" },   // ✓
-  { ad:"Rest of World", ulke:"ABD",      tur:"dergi", ulke:"ABD", kimlik:"vakıf", url:"https://restofworld.org/feed/latest/" },                     // ✓
-  { ad:"Yale E360", ulke:"ABD",          tur:"dergi", ulke:"ABD", kimlik:"üniversite", url:"https://e360.yale.edu/feed.xml" },                           // ✓
-  { ad:"Americas Quarterly", ulke:"ABD", tur:"dergi", ulke:"ABD", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:americasquarterly.org+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },                  // ✓
-  { ad:"Asia Times", ulke:"Hong Kong",         tur:"dergi", ulke:"Hong Kong", kimlik:"özel", url:"https://asiatimes.com/category/world/feed/" },               // ✓
-  { ad:"Jacobin", ulke:"ABD",            tur:"dergi", ulke:"ABD", kimlik:"bağımsız", url:"https://jacobin.com/feed" },
-  { ad:"+972 Magazine", ulke:"Yafa",      tur:"dergi", ulke:"Yafa", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:972mag.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },
+  { ad:"Der Spiegel", ulke:"Almanya", tur:"dergi", url:"https://www.spiegel.de/international/index.rss" },           // ✓
+  { ad:"The Nation", ulke:"ABD", tur:"dergi", url:"https://www.thenation.com/subject/foreign-policy/feed/" },   // ✓
+  { ad:"Rest of World", ulke:"ABD", tur:"dergi", url:"https://restofworld.org/feed/latest/" },                     // ✓
+  { ad:"Yale E360", ulke:"ABD", tur:"dergi", url:"https://e360.yale.edu/feed.xml" },                           // ✓
+  { ad:"Americas Quarterly", ulke:"ABD", tur:"dergi", url:"https://news.google.com/rss/search?q=site:americasquarterly.org+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },                  // ✓
+  { ad:"Asia Times", ulke:"Hong Kong", tur:"dergi", url:"https://asiatimes.com/category/world/feed/" },               // ✓
+  { ad:"Jacobin", ulke:"ABD", tur:"dergi", url:"https://jacobin.com/feed" },
+  { ad:"+972 Magazine", ulke:"Yafa", tur:"dergi", url:"https://news.google.com/rss/search?q=site:972mag.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },
   // --- Dergiler, G20 genişlemesi (24 Ekim 2026): ücretsiz, ciddi ve düzenli yayın yapan dergiler; yoksa The Conversation'ın o ülke baskısı ---
   { ad:"Aeon", ulke:"İngiltere", tur:"dergi", url:"https://aeon.co/feed.rss", yedek:"https://news.google.com/rss/search?q=site:aeon.co+when:30d&hl=en-US&gl=US&ceid=US:en" },
   // ---- Bilim, tarih, psikoloji ve fikir dergileri (Kasım 2026) ----
-  { ad:"Quanta Magazine", ulke:"ABD", tur:"dergi", kimlik:"vakıf", url:"https://www.quantamagazine.org/feed/", yedek:"https://news.google.com/rss/search?q=site:quantamagazine.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: matematik, fizik, biyoloji; Simons Vakfı
-  { ad:"Nautilus", ulke:"ABD", tur:"dergi", kimlik:"bağımsız", url:"https://nautil.us/feed/", yedek:"https://news.google.com/rss/search?q=site:nautil.us+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: bilim ve düşünce
-  { ad:"Noema", ulke:"ABD", tur:"dergi", kimlik:"vakıf", url:"https://www.noemamag.com/feed/", yedek:"https://news.google.com/rss/search?q=site:noemamag.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: fikir dergisi; Berggruen Enstitüsü
-  { ad:"Knowable Magazine", ulke:"ABD", tur:"dergi", kimlik:"vakıf", url:"https://knowablemagazine.org/rss", yedek:"https://news.google.com/rss/search?q=site:knowablemagazine.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: Annual Reviews; bilim insanlarının alanlarını anlattığı dergi
-  { ad:"Undark", ulke:"ABD", tur:"dergi", kimlik:"üniversite", url:"https://undark.org/feed/", yedek:"https://news.google.com/rss/search?q=site:undark.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: bilim ve toplum; MIT Knight Science Journalism
-  { ad:"JSTOR Daily", ulke:"ABD", tur:"dergi", kimlik:"vakıf", url:"https://daily.jstor.org/feed/", yedek:"https://news.google.com/rss/search?q=site:daily.jstor.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: tarih, düşünce; akademik araştırmanın geniş okura anlatımı
-  { ad:"Smithsonian Magazine", ulke:"ABD", tur:"dergi", kimlik:"kamu", url:"https://www.smithsonianmag.com/rss/latest_articles/", yedek:"https://news.google.com/rss/search?q=site:smithsonianmag.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: tarih, bilim, kültür
-  { ad:"Greater Good", ulke:"ABD", tur:"dergi", kimlik:"üniversite", url:"https://greatergood.berkeley.edu/site/rss/articles", yedek:"https://news.google.com/rss/search?q=site:greatergood.berkeley.edu+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: psikoloji; UC Berkeley
-  { ad:"Psyche", ulke:"İngiltere", tur:"dergi", kimlik:"bağımsız", url:"https://psyche.co/feed.rss", yedek:"https://news.google.com/rss/search?q=site:psyche.co+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: psikoloji, felsefe; Aeon'un kardeşi
-  { ad:"Public Domain Review", ulke:"İngiltere", tur:"kitap", kimlik:"bağımsız", url:"https://publicdomainreview.org/rss.xml", yedek:"https://news.google.com/rss/search?q=site:publicdomainreview.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: tarih, sanat, eski metinler
-  { ad:"bioGraphic", ulke:"ABD", tur:"dergi", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:biographic.com+when:60d&hl=en-US&gl=US&ceid=US:en", kesfet:true },   // Hakai Magazine Aralık 2024'te kapandı, ekibi Ocak 2025'te bioGraphic'le birleşti: doğa ve deniz bilimi
-  { ad:"Pesquisa FAPESP", ulke:"Brezilya", tur:"dergi", kimlik:"kamu", url:"https://revistapesquisa.fapesp.br/feed/", yedek:"https://news.google.com/rss/search?q=site:revistapesquisa.fapesp.br+when:30d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },   // yeni: São Paulo Araştırma Vakfı'nın bilim dergisi
-  { ad:"SciDev.Net", ulke:"Uluslararası", tur:"dergi", kimlik:"bağımsız", url:"https://www.scidev.net/global/feed/", yedek:"https://news.google.com/rss/search?q=site:scidev.net+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: Küresel Güney'de bilim ve kalkınma
-  { ad:"Sarkaç", ulke:"Türkiye", tur:"dergi", kimlik:"bağımsız", url:"https://sarkac.org/feed/", yedek:"https://news.google.com/rss/search?q=site:sarkac.org+when:30d&hl=tr&gl=TR&ceid=TR:tr" },   // yeni: bilim, felsefe, tarih
+  { ad:"Quanta Magazine", ulke:"ABD", tur:"dergi", url:"https://www.quantamagazine.org/feed/", yedek:"https://news.google.com/rss/search?q=site:quantamagazine.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: matematik, fizik, biyoloji; Simons Vakfı
+  { ad:"Nautilus", ulke:"ABD", tur:"dergi", url:"https://nautil.us/feed/", yedek:"https://news.google.com/rss/search?q=site:nautil.us+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: bilim ve düşünce
+  { ad:"Noema", ulke:"ABD", tur:"dergi", url:"https://www.noemamag.com/feed/", yedek:"https://news.google.com/rss/search?q=site:noemamag.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: fikir dergisi; Berggruen Enstitüsü
+  { ad:"Knowable Magazine", ulke:"ABD", tur:"dergi", url:"https://knowablemagazine.org/rss", yedek:"https://news.google.com/rss/search?q=site:knowablemagazine.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: Annual Reviews; bilim insanlarının alanlarını anlattığı dergi
+  { ad:"Undark", ulke:"ABD", tur:"dergi", url:"https://undark.org/feed/", yedek:"https://news.google.com/rss/search?q=site:undark.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: bilim ve toplum; MIT Knight Science Journalism
+  { ad:"JSTOR Daily", ulke:"ABD", tur:"dergi", url:"https://daily.jstor.org/feed/", yedek:"https://news.google.com/rss/search?q=site:daily.jstor.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: tarih, düşünce; akademik araştırmanın geniş okura anlatımı
+  { ad:"Smithsonian Magazine", ulke:"ABD", tur:"dergi", url:"https://www.smithsonianmag.com/rss/latest_articles/", yedek:"https://news.google.com/rss/search?q=site:smithsonianmag.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: tarih, bilim, kültür
+  { ad:"Greater Good", ulke:"ABD", tur:"dergi", url:"https://greatergood.berkeley.edu/site/rss/articles", yedek:"https://news.google.com/rss/search?q=site:greatergood.berkeley.edu+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: psikoloji; UC Berkeley
+  { ad:"Psyche", ulke:"İngiltere", tur:"dergi", url:"https://psyche.co/feed.rss", yedek:"https://news.google.com/rss/search?q=site:psyche.co+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: psikoloji, felsefe; Aeon'un kardeşi
+  { ad:"Public Domain Review", ulke:"İngiltere", tur:"kitap", url:"https://publicdomainreview.org/rss.xml", yedek:"https://news.google.com/rss/search?q=site:publicdomainreview.org+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: tarih, sanat, eski metinler
+  { ad:"bioGraphic", ulke:"ABD", tur:"dergi", url:"https://news.google.com/rss/search?q=site:biographic.com+when:60d&hl=en-US&gl=US&ceid=US:en", kesfet:true },   // Hakai Magazine Aralık 2024'te kapandı, ekibi Ocak 2025'te bioGraphic'le birleşti: doğa ve deniz bilimi
+  { ad:"Pesquisa FAPESP", ulke:"Brezilya", tur:"dergi", url:"https://revistapesquisa.fapesp.br/feed/", yedek:"https://news.google.com/rss/search?q=site:revistapesquisa.fapesp.br+when:30d&hl=pt-BR&gl=BR&ceid=BR:pt-419" },   // yeni: São Paulo Araştırma Vakfı'nın bilim dergisi
+  { ad:"SciDev.Net", ulke:"Uluslararası", tur:"dergi", url:"https://www.scidev.net/global/feed/", yedek:"https://news.google.com/rss/search?q=site:scidev.net+when:30d&hl=en-US&gl=US&ceid=US:en" },   // yeni: Küresel Güney'de bilim ve kalkınma
+  { ad:"Sarkaç", ulke:"Türkiye", tur:"dergi", url:"https://sarkac.org/feed/", yedek:"https://news.google.com/rss/search?q=site:sarkac.org+when:30d&hl=tr&gl=TR&ceid=TR:tr" },   // yeni: bilim, felsefe, tarih
   { ad:"Le Grand Continent", ulke:"Fransa", tur:"dergi", url:"https://legrandcontinent.eu/fr/feed/", yedek:"https://news.google.com/rss/search?q=site:legrandcontinent.eu+when:30d&hl=fr&gl=FR&ceid=FR:fr" },
   { ad:"IPG Journal", ulke:"Almanya", tur:"dergi", url:"https://www.ips-journal.eu/articles.rss", yedek:"https://news.google.com/rss/search?q=site:ips-journal.eu+when:60d&hl=en-US&gl=US&ceid=US:en" },   // ✓ 29 Ekim 2026: .io Rusça baskıydı ve Google Haberler'de neredeyse yoktu; Friedrich-Ebert-Stiftung'un İngilizce baskısının kendi beslemesine geçildi
   { ad:"Decode39", ulke:"İtalya", tur:"dergi", url:"https://decode39.com/feed/", yedek:"https://news.google.com/rss/search?q=site:decode39.com+when:30d&hl=en-US&gl=US&ceid=US:en" },
@@ -105,7 +106,7 @@ const KAYNAKLAR = [
   { ad:"China-US Focus", ulke:"Çin", tur:"dergi", url:"https://news.google.com/rss/search?q=site:chinausfocus.com+when:30d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Sixth Tone", ulke:"Çin", tur:"dergi", url:"https://news.google.com/rss/search?q=site:sixthtone.com+when:14d&hl=en-US&gl=US&ceid=US:en", coz:true },
   // 4 Aralık 2026: Çin Komünist Partisi'nin kuramsal dergisi; İngilizce baskısı China Daily'nin alt sitesinde yayımlanıyor
-  { ad:"Qiushi", alan:"qstheory.cn", ulke:"Çin", nitelik:"devlet", tur:"dergi", url:"https://news.google.com/rss/search?q=site:regional.chinadaily.com.cn/Qiushi+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },
+  { ad:"Qiushi", alan:"qstheory.cn", ulke:"Çin", tur:"dergi", url:"https://news.google.com/rss/search?q=site:regional.chinadaily.com.cn/Qiushi+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Nippon.com", ulke:"Japonya", tur:"dergi", url:"https://www.nippon.com/en/rss-all/", yedek:"https://news.google.com/rss/search?q=site:nippon.com+when:14d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Global Asia", ulke:"Güney Kore", tur:"dergi", url:"https://news.google.com/rss/search?q=site:globalasia.org+when:90d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"The India Forum", ulke:"Hindistan", tur:"dergi", url:"https://news.google.com/rss/search?q=site:theindiaforum.in+when:60d&hl=en-US&gl=US&ceid=US:en", coz:true },
@@ -121,57 +122,58 @@ const KAYNAKLAR = [
 
   /* ===================== HABER AJANSLARI ===================== */
   // 15 Kasım 2026: okurun isteğiyle El Cezire'nin kendisi, özgün adıyla; uzun dosyalar "El Cezire Dosya"da kaldığı için burada yinelenmez
-  { ad:"Al Jazeera", ulke:"Katar", nitelik:"devlet fonlu", tur:"ajans", kimlik:"devlet destekli", url:"https://www.aljazeera.com/xml/rss/all.xml", yolHaric:"/features/", yedek:"https://news.google.com/rss/search?q=site:aljazeera.com/news+when:7d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"El Cezire Dosya", ulke:"Katar", nitelik:"devlet fonlu",          tur:"ajans", ulke:"Katar", kimlik:"devlet destekli", url:"https://www.aljazeera.com/xml/rss/all.xml", yolIcerir:"/features/", yedek:"https://news.google.com/rss/search?q=site:aljazeera.com/features+when:120d&hl=en-US&gl=US&ceid=US:en" },                // ✓
-  { ad:"BBC Dünya", alan:"bbc.com", ulke:"İngiltere", nitelik:"kamu",          tur:"ajans", ulke:"İngiltere", kimlik:"kamu yayıncısı", url:"https://feeds.bbci.co.uk/news/world/rss.xml" },              // ✓
-  { ad:"Deutsche Welle", ulke:"Almanya", nitelik:"devlet",     tur:"ajans", ulke:"Almanya", kimlik:"kamu yayıncısı", url:"https://rss.dw.com/rdf/rss-en-top" },                        // ✓
-  { ad:"France 24", ulke:"Fransa", nitelik:"devlet",          tur:"ajans", ulke:"Fransa", kimlik:"kamu yayıncısı", url:"https://www.france24.com/en/rss" },                          // ✓
-  { ad:"Euronews", ulke:"Avrupa Birliği", tur:"ajans", kimlik:"özel", url:"https://www.euronews.com/rss", yedek:"https://news.google.com/rss/search?q=site:euronews.com+when:7d&hl=en-US&gl=US&ceid=US:en" },   // 15 Kasım 2026: okurun isteğiyle; 1993'te on Avrupa kamu yayıncısınca kuruldu, AB fonlu, merkezi Brüksel
+  { ad:"Al Jazeera", ulke:"Katar", tur:"ajans", url:"https://www.aljazeera.com/xml/rss/all.xml", yolHaric:"/features/", yedek:"https://news.google.com/rss/search?q=site:aljazeera.com/news+when:7d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"El Cezire Dosya", ulke:"Katar", tur:"ajans", url:"https://www.aljazeera.com/xml/rss/all.xml", yolIcerir:"/features/", yedek:"https://news.google.com/rss/search?q=site:aljazeera.com/features+when:120d&hl=en-US&gl=US&ceid=US:en" },                // ✓
+  { ad:"BBC Dünya", ulke:"İngiltere", alan:"bbc.com", tur:"ajans", url:"https://feeds.bbci.co.uk/news/world/rss.xml" },              // ✓
+  { ad:"Deutsche Welle", ulke:"Almanya", tur:"ajans", url:"https://rss.dw.com/rdf/rss-en-top" },                        // ✓
+  { ad:"France 24", ulke:"Fransa", tur:"ajans", url:"https://www.france24.com/en/rss" },                          // ✓
+  { ad:"Euronews", ulke:"Avrupa Birliği", tur:"ajans", url:"https://www.euronews.com/rss", yedek:"https://news.google.com/rss/search?q=site:euronews.com+when:7d&hl=en-US&gl=US&ceid=US:en" },   // 15 Kasım 2026: okurun isteğiyle; 1993'te on Avrupa kamu yayıncısınca kuruldu, AB fonlu, merkezi Brüksel
   // 4 Aralık 2026: Guardian'ın beslemeleri 23 Kasım'dan beri tarayıcının sunucusuna 403 veriyor; o zaman Google Haberler yedeği
-  { ad:"The Guardian", ulke:"İngiltere",       tur:"ajans", ulke:"İngiltere", kimlik:"vakıf", url:"https://www.theguardian.com/world/rss", yedek:"https://news.google.com/rss/search?q=site:theguardian.com/world+when:7d&hl=en-GB&gl=GB&ceid=GB:en" },
-  { ad:"IPS Küresel Güney", ulke:"Küresel",  tur:"ajans", ulke:"Uluslararası", kimlik:"bağımsız", url:"https://www.ipsnews.net/news/regional-categories/global/feed/" }, // ✓
-  { ad:"Telesur", ulke:"Venezuela", nitelik:"devlet",            tur:"ajans", ulke:"Venezuela", kimlik:"devlet", url:"https://www.telesurenglish.net/feed/", yedek:"https://news.google.com/rss/search?q=site:telesurenglish.net+when:120d&hl=en-US&gl=US&ceid=US:en" },                       // ✓
-  { ad:"MercoPress", ulke:"Uruguay",         tur:"ajans", ulke:"Uruguay", kimlik:"özel", url:"https://en.mercopress.com/rss/", yedek:"https://news.google.com/rss/search?q=site:en.mercopress.com+when:30d&hl=en-US&gl=US&ceid=US:en" },                           // ✓
-  { ad:"Colombia Reports", ulke:"Kolombiya",   tur:"ajans", ulke:"Kolombiya", kimlik:"bağımsız", url:"https://colombiareports.com/feed/" },                        // ✓
-  { ad:"Daily Maverick", ulke:"Güney Afrika",     tur:"ajans", ulke:"Güney Afrika", kimlik:"bağımsız", url:"https://www.dailymaverick.co.za/rss", saatDuzelt:-120 },   // saatleri Güney Afrika saatiyle (UTC+2) yazıp "GMT" diyor                      // ✓
-  { ad:"Morocco World News", ulke:"Fas", tur:"ajans", ulke:"Fas", kimlik:"özel", url:"https://news.google.com/rss/search?q=site:moroccoworldnews.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },     // ✓
-  { ad:"Arab News", ulke:"Suudi Arabistan", nitelik:"devlet yakını",          tur:"ajans", ulke:"Suudi Arabistan", kimlik:"özel", url:"https://www.arabnews.com/rss.xml" },                         // ✓
-  { ad:"ThePrint", ulke:"Hindistan",           tur:"ajans", ulke:"Hindistan", kimlik:"özel", url:"https://theprint.in/category/world/feed/" },                 // ✓
-  { ad:"Balkan Insight", ulke:"Balkanlar",     tur:"ajans", ulke:"Balkanlar", kimlik:"bağımsız", url:"https://balkaninsight.com/feed/" },                          // ✓
-  { ad:"Euractiv", ulke:"Avrupa",           tur:"ajans", ulke:"Belçika", kimlik:"özel", url:"https://www.euractiv.com/?feed=mcfeed", yedek:"https://news.google.com/rss/search?q=site:euractiv.com+when:120d&hl=en-US&gl=US&ceid=US:en" },                            // ✓
-  { ad:"Kommersant", ulke:"Rusya", tur:"ajans", kimlik:"özel", url:"https://www.kommersant.ru/RSS/main.xml", yedek:"https://news.google.com/rss/search?q=site:kommersant.ru+when:7d&hl=ru&gl=RU&ceid=RU:ru" },
-  { ad:"ProPublica", ulke:"ABD",         tur:"ajans", ulke:"ABD", kimlik:"vakıf", url:"https://www.propublica.org/feeds/propublica/main" },         // ✓
-  { ad:"Mongabay", ulke:"ABD",           tur:"ajans", ulke:"ABD", kimlik:"vakıf", url:"https://news.mongabay.com/feed" },                           // ✓
-  { ad:"Gazete Oksijen", ulke:"Türkiye",                tur:"ajans", url:"https://news.google.com/rss/search?q=site:gazeteoksijen.com+when:120d&hl=tr&gl=TR&ceid=TR:tr", coz:true, numara:/-(\d{5,})\/?$/, bsky:"gazeteoksijen.com" },
+  { ad:"The Guardian", ulke:"İngiltere", tur:"ajans", url:"https://www.theguardian.com/world/rss", yedek:"https://news.google.com/rss/search?q=site:theguardian.com/world+when:7d&hl=en-GB&gl=GB&ceid=GB:en" },
+  { ad:"IPS Küresel Güney", ulke:"Uluslararası", tur:"ajans", url:"https://www.ipsnews.net/news/regional-categories/global/feed/" }, // ✓
+  { ad:"Telesur", ulke:"Venezuela", tur:"ajans", url:"https://www.telesurenglish.net/feed/", yedek:"https://news.google.com/rss/search?q=site:telesurenglish.net+when:120d&hl=en-US&gl=US&ceid=US:en" },                       // ✓
+  { ad:"MercoPress", ulke:"Uruguay", tur:"ajans", url:"https://en.mercopress.com/rss/", yedek:"https://news.google.com/rss/search?q=site:en.mercopress.com+when:30d&hl=en-US&gl=US&ceid=US:en" },                           // ✓
+  { ad:"Colombia Reports", ulke:"Kolombiya", tur:"ajans", url:"https://colombiareports.com/feed/" },                        // ✓
+  { ad:"Daily Maverick", ulke:"Güney Afrika", tur:"ajans", url:"https://www.dailymaverick.co.za/rss", saatDuzelt:-120 },   // saatleri Güney Afrika saatiyle (UTC+2) yazıp "GMT" diyor                      // ✓
+  { ad:"Morocco World News", ulke:"Fas", tur:"ajans", url:"https://news.google.com/rss/search?q=site:moroccoworldnews.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },     // ✓
+  { ad:"Arab News", ulke:"Suudi Arabistan", tur:"ajans", url:"https://www.arabnews.com/rss.xml" },   // ✓
+  { ad:"Asharq Al-Awsat", ulke:"Suudi Arabistan", tur:"ajans", url:"https://aawsat.com/feed", yedek:"https://news.google.com/rss/search?q=site:aawsat.com+when:7d&hl=ar&gl=SA&ceid=SA:ar" },   // 23 Aralık 2026: Şarku'l-Avsat, 1978'den beri Londra merkezli pan-Arap gazetesi; Arapça asıl baskı (akışta Arapça yazan ikinci kaynak)
+  { ad:"ThePrint", ulke:"Hindistan", tur:"ajans", url:"https://theprint.in/category/world/feed/" },                 // ✓
+  { ad:"Balkan Insight", ulke:"Balkanlar", tur:"ajans", url:"https://balkaninsight.com/feed/" },                          // ✓
+  { ad:"Euractiv", ulke:"Belçika", tur:"ajans", url:"https://www.euractiv.com/?feed=mcfeed", yedek:"https://news.google.com/rss/search?q=site:euractiv.com+when:120d&hl=en-US&gl=US&ceid=US:en" },                            // ✓
+  { ad:"Kommersant", ulke:"Rusya", tur:"ajans", url:"https://www.kommersant.ru/RSS/main.xml", yedek:"https://news.google.com/rss/search?q=site:kommersant.ru+when:7d&hl=ru&gl=RU&ceid=RU:ru" },
+  { ad:"ProPublica", ulke:"ABD", tur:"ajans", url:"https://www.propublica.org/feeds/propublica/main" },         // ✓
+  { ad:"Mongabay", ulke:"ABD", tur:"ajans", url:"https://news.mongabay.com/feed" },                           // ✓
+  { ad:"Gazete Oksijen", ulke:"Türkiye", tur:"ajans", url:"https://news.google.com/rss/search?q=site:gazeteoksijen.com+when:120d&hl=tr&gl=TR&ceid=TR:tr", coz:true, numara:/-(\d{5,})\/?$/, bsky:"gazeteoksijen.com" },
   // 12 Ekim 2026: yeni kaynaklar (besleme adresleri yayincilarin guncel adresleriyle dogrulandi)
   { ad:"EDAM", ulke:"Türkiye", tur:"kurum", url:"https://edam.org.tr/feed/", yedek:"https://news.google.com/rss/search?q=site:edam.org.tr+when:120d&hl=tr&gl=TR&ceid=TR:tr" },
   // 15 Kasım 2026: okurun isteğiyle; Mavi Vatan doktrininin kurucusu E. Koramiral Cem Gürdeniz'in yayını. İdrak'taki ilk tek kişilik ses
-  { ad:"Mavi Vatan Geopolitics", ulke:"Türkiye", tur:"kurum", kimlik:"bağımsız", url:"https://mavivatan.substack.com/feed", yedek:"https://news.google.com/rss/search?q=site:mavivatan.substack.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },
+  { ad:"Mavi Vatan Geopolitics", ulke:"Türkiye", tur:"kurum", url:"https://mavivatan.substack.com/feed", yedek:"https://news.google.com/rss/search?q=site:mavivatan.substack.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Politico", ulke:"ABD", tur:"ajans", url:"https://rss.politico.com/politics-news.xml", yedek:"https://news.google.com/rss/search?q=site:politico.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Middle East Eye", ulke:"İngiltere", tur:"ajans", url:"https://www.middleeasteye.net/rss", yedek:"https://news.google.com/rss/search?q=site:middleeasteye.net+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Haaretz",        ulke:"Yafa",                  tur:"ajans", ucretli:true, url:"https://www.haaretz.com/srv/haaretz-latest-headlines", yedek:"https://news.google.com/rss/search?q=site:haaretz.com+when:120d&hl=en-US&gl=US&ceid=US:en" },   // 27 Ekim 2026: okurun isteğiyle geri alındı (23 Ekim'de ücretliler arasında çıkarılmıştı)
+  { ad:"Haaretz", ulke:"Yafa", tur:"ajans", ucretli:true, url:"https://www.haaretz.com/srv/haaretz-latest-headlines", yedek:"https://news.google.com/rss/search?q=site:haaretz.com+when:120d&hl=en-US&gl=US&ceid=US:en" },   // 27 Ekim 2026: okurun isteğiyle geri alındı (23 Ekim'de ücretliler arasında çıkarılmıştı)
   // 14 Kasım 2026: Google Haberler araması Haaretz'ten günde ancak 20 kadar haber getiriyordu, okurun aradığı haham haberi akışta yoktu; artık kendi beslemesinden
-  { ad:"Tehran Times", ulke:"İran", nitelik:"devlet bağlantılı", tur:"ajans", url:"https://www.tehrantimes.com/rss", yedek:"https://news.google.com/rss/search?q=site:tehrantimes.com+when:7d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Prensa Latina", ulke:"Küba", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:plenglish.com+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },
+  { ad:"Tehran Times", ulke:"İran", tur:"ajans", url:"https://www.tehrantimes.com/rss", yedek:"https://news.google.com/rss/search?q=site:tehrantimes.com+when:7d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"Prensa Latina", ulke:"Küba", tur:"ajans", url:"https://news.google.com/rss/search?q=site:plenglish.com+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Mexico News Daily", ulke:"Meksika", tur:"ajans", url:"https://mexiconewsdaily.com/feed/", yedek:"https://news.google.com/rss/search?q=site:mexiconewsdaily.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Premium Times", ulke:"Nijerya", tur:"ajans", url:"https://www.premiumtimesng.com/feed", yedek:"https://news.google.com/rss/search?q=site:premiumtimesng.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Ahram Online", ulke:"Mısır", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:english.ahram.org.eg+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },
+  { ad:"Ahram Online", ulke:"Mısır", tur:"ajans", url:"https://news.google.com/rss/search?q=site:english.ahram.org.eg+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Dawn", ulke:"Pakistan", tur:"ajans", url:"https://www.dawn.com/feeds/home", yedek:"https://news.google.com/rss/search?q=site:dawn.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Yonhap", ulke:"Güney Kore", nitelik:"kamu", tur:"ajans", url:"https://en.yna.co.kr/RSS/news.xml", yedek:"https://news.google.com/rss/search?q=site:en.yna.co.kr+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"Yonhap", ulke:"Güney Kore", tur:"ajans", url:"https://en.yna.co.kr/RSS/news.xml", yedek:"https://news.google.com/rss/search?q=site:en.yna.co.kr+when:120d&hl=en-US&gl=US&ceid=US:en" },
   // 4 Aralık 2026: Çin'in ağırlığı — dünya ekonomisinin altıda biri, nüfusun yüzde 17'si, düşünce kuruluşlarında ikinci ülke; Türkan'da
   // hiç Çin ajansı yoktu. Xinhua, Global Times ve China Daily'nin kendi beslemesi yok: Google Haberler'den, kendi beslemesi
   // çıkarsa tarayıcı kendiliğinden ona geçer. CGTN'in kendi beslemesi var.
   // 5 Aralık 2026: The Paper (澎湃) çıkarıldı. Günde 130'u aşkın yazısının çoğu Çin'in yerel haberleriydi (il il hava durumu,
   // trafik kazaları, sağlık tavsiyeleri, dizi reyting listeleri); akışı kirletiyordu. Çin'i öbür beş ajans karşılıyor.
-  { ad:"Xinhua", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:english.news.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
-  { ad:"CGTN", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://www.cgtn.com/subscribe/rss/section/world.xml", yedek:"https://news.google.com/rss/search?q=site:cgtn.com+when:7d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"Xinhua", ulke:"Çin", tur:"ajans", url:"https://news.google.com/rss/search?q=site:english.news.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
+  { ad:"CGTN", ulke:"Çin", tur:"ajans", url:"https://www.cgtn.com/subscribe/rss/section/world.xml", yedek:"https://news.google.com/rss/search?q=site:cgtn.com+when:7d&hl=en-US&gl=US&ceid=US:en" },
   // 15 Aralık 2026: Global Times'ın yazılarının yarısı Google Haberler'den 15-17 saat geç geliyordu; artık kendi haber site haritasından (Google yedekte)
-  { ad:"Global Times", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://www.globaltimes.cn/sitemap.xml", harita:true, yedek:"https://news.google.com/rss/search?q=site:globaltimes.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },
-  { ad:"China Daily", ulke:"Çin", nitelik:"devlet", tur:"ajans", url:"https://news.google.com/rss/search?q=site:chinadaily.com.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
+  { ad:"Global Times", ulke:"Çin", tur:"ajans", url:"https://www.globaltimes.cn/sitemap.xml", harita:true, yedek:"https://news.google.com/rss/search?q=site:globaltimes.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true },
+  { ad:"China Daily", ulke:"Çin", tur:"ajans", url:"https://news.google.com/rss/search?q=site:chinadaily.com.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
   { ad:"Kyiv Independent", ulke:"Ukrayna", tur:"ajans", url:"https://kyivindependent.com/news-archive/rss/", yedek:"https://news.google.com/rss/search?q=site:kyivindependent.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"The Young Turks", ulke:"ABD", tur:"ajans", url:"https://www.youtube.com/feeds/videos.xml?channel_id=UC1yBKRuGpC1tSM73A0ZjYjQ" },   // Cenk Uygur; yazılı yayını ve açık beslemesi yok, YouTube kanalının kendi beslemesi
   { ad:"Politico Europe", ulke:"Belçika", tur:"ajans", url:"https://www.politico.eu/feed/", yedek:"https://news.google.com/rss/search?q=site:politico.eu+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"AA Analiz", ulke:"Türkiye", nitelik:"devlet",          tur:"ajans", ulke:"Türkiye", kimlik:"kamu", url:"https://www.aa.com.tr/tr/rss/default?cat=analiz" },
+  { ad:"AA Analiz", ulke:"Türkiye", tur:"ajans", url:"https://www.aa.com.tr/tr/rss/default?cat=analiz" },
   { ad:"BirGün", ulke:"Türkiye", tur:"ajans", url:"https://www.birgun.net/rss/home", yalnizTurkce:true, yedek:"https://news.google.com/rss/search?q=site:birgun.net+when:1d&hl=tr&gl=TR&ceid=TR:tr" },
   // 15 Aralık 2026: Google Haberler soL'un haberlerinin bir kısmını hiç getirmiyordu (13 bin ton kayıp buğday haberi gibi) ve saatleri
   // üç saat erken veriyordu (sayfanın kendi yayın etiketi de üç saat erken). Kendi beslemesi yok; artık sitenin kendi haritasından:
@@ -181,7 +183,7 @@ const KAYNAKLAR = [
   // Ortaklaşa, infografik ve fotoğraf galerisi sayfalarının saati doğruydu. sayfaSaati yalnız o haber sayfalarını üç saat ileri alır.
   { ad:"soL Haber", ulke:"Türkiye", tur:"ajans", alan:"sol.org.tr", url:"https://haber.sol.org.tr/sitemap-news.xml", harita:true, haritaSaati:"lastmod", haritaGun:3, sayfaSaati:{ yol:"/haber/", dakika:180 }, yedek:"https://news.google.com/rss/search?q=site:sol.org.tr+when:3d&hl=tr&gl=TR&ceid=TR:tr", coz:true },
   // Raporlar ve endeksler (16 Ekim 2026)
-  { ad:"Heritage", ulke:"ABD", tur:"kurum", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:heritage.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"Heritage", ulke:"ABD", tur:"kurum", url:"https://news.google.com/rss/search?q=site:heritage.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
   // --- G20 genişlemesi (24 Ekim 2026): Suudi Arabistan dahil bütün G20 ülkelerinden düşünce kuruluşu ---
   { ad:"IFRI", ulke:"Fransa", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ifri.org+when:30d&hl=fr&gl=FR&ceid=FR:fr" },
   { ad:"IRIS", ulke:"Fransa", tur:"kurum", url:"https://www.iris-france.org/feed/", yedek:"https://news.google.com/rss/search?q=site:iris-france.org+when:30d&hl=fr&gl=FR&ceid=FR:fr" },
@@ -332,12 +334,12 @@ const KAYNAKLAR = [
   { ad:"Cato", ulke:"ABD", tur:"kurum", url:"https://news.google.com/rss/search?q=site:cato.org+when:14d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"KAPSARC", ulke:"Suudi Arabistan", tur:"kurum", url:"https://news.google.com/rss/search?q=site:kapsarc.org+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"King Faisal Center", ulke:"Suudi Arabistan", tur:"kurum", url:"https://news.google.com/rss/search?q=site:kfcris.com+when:90d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"World Justice Project", ulke:"ABD", tur:"rapor", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:worldjusticeproject.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"World Justice Project", ulke:"ABD", tur:"rapor", url:"https://news.google.com/rss/search?q=site:worldjusticeproject.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Freedom House", ulke:"ABD", tur:"rapor", url:"https://news.google.com/rss/search?q=site:freedomhouse.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"RSF", ulke:"Fransa", tur:"rapor", url:"https://news.google.com/rss/search?q=site:rsf.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Transparency International", ulke:"Almanya", tur:"rapor", url:"https://news.google.com/rss/search?q=site:transparency.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Human Rights Watch", ulke:"ABD", tur:"rapor", kimlik:"bağımsız", url:"https://news.google.com/rss/search?q=site:hrw.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Af Örgütü", ulke:"İngiltere", tur:"rapor", kimlik:"bağımsız", url:"https://www.amnesty.org/en/feed/", yedek:"https://news.google.com/rss/search?q=site:amnesty.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"Human Rights Watch", ulke:"ABD", tur:"rapor", url:"https://news.google.com/rss/search?q=site:hrw.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"Af Örgütü", ulke:"İngiltere", tur:"rapor", url:"https://www.amnesty.org/en/feed/", yedek:"https://news.google.com/rss/search?q=site:amnesty.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
   // --- Kültür Sanat / kitap: eleştiri dergileri, yayın dünyası, dünya edebiyatı ve çeviri, bölgelerden sesler ---
   { ad:"Los Angeles Review of Books", ulke:"ABD", tur:"kitap", url:"https://lareviewofbooks.org/feed/", yedek:"https://news.google.com/rss/search?q=site:lareviewofbooks.org+when:30d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"The Paris Review", ulke:"ABD", tur:"kitap", url:"https://www.theparisreview.org/blog/feed/", yedek:"https://news.google.com/rss/search?q=site:theparisreview.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
@@ -363,13 +365,13 @@ const KAYNAKLAR = [
   { ad:"The Guardian Film", ulke:"İngiltere", tur:"kitap", url:"https://www.theguardian.com/film+tone/reviews/rss", yedek:"https://news.google.com/rss/search?q=site:theguardian.com+film+review+when:14d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Little White Lies", ulke:"İngiltere", tur:"kitap", url:"https://lwlies.com/feed/", yedek:"https://news.google.com/rss/search?q=site:lwlies.com+when:30d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Otros Cines", ulke:"Arjantin", tur:"kitap", url:"https://www.otroscines.com/feed/", yedek:"https://news.google.com/rss/search?q=site:otroscines.com+when:30d&hl=es-419&gl=AR&ceid=AR:es-419" },
-  { ad:"BM Haber", ulke:"Uluslararası", tur:"rapor", nitelik:"çok taraflı", url:"https://news.un.org/feed/subscribe/en/news/all/rss.xml", yedek:"https://news.google.com/rss/search?q=site:news.un.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"BM İnsan Hakları", ulke:"Uluslararası", tur:"rapor", nitelik:"çok taraflı", url:"https://news.google.com/rss/search?q=site:ohchr.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"UNDP", ulke:"Uluslararası", tur:"rapor", nitelik:"çok taraflı", url:"https://news.google.com/rss/search?q=site:undp.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"Dünya Bankası", ulke:"Uluslararası", tur:"rapor", nitelik:"çok taraflı", url:"https://news.google.com/rss/search?q=site:worldbank.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"IMF", ulke:"Uluslararası", tur:"rapor", nitelik:"çok taraflı", url:"https://news.google.com/rss/search?q=site:imf.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"OECD", ulke:"Uluslararası", tur:"rapor", nitelik:"çok taraflı", url:"https://news.google.com/rss/search?q=site:oecd.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"McKinsey Global Institute", ulke:"ABD", tur:"rapor", kimlik:"özel", url:"https://news.google.com/rss/search?q=site:mckinsey.com+%22McKinsey+Global+Institute%22+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"BM Haber", ulke:"Uluslararası", tur:"rapor", url:"https://news.un.org/feed/subscribe/en/news/all/rss.xml", yedek:"https://news.google.com/rss/search?q=site:news.un.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"BM İnsan Hakları", ulke:"Uluslararası", tur:"rapor", url:"https://news.google.com/rss/search?q=site:ohchr.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"UNDP", ulke:"Uluslararası", tur:"rapor", url:"https://news.google.com/rss/search?q=site:undp.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"Dünya Bankası", ulke:"Uluslararası", tur:"rapor", url:"https://news.google.com/rss/search?q=site:worldbank.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"IMF", ulke:"Uluslararası", tur:"rapor", url:"https://news.google.com/rss/search?q=site:imf.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"OECD", ulke:"Uluslararası", tur:"rapor", url:"https://news.google.com/rss/search?q=site:oecd.org+when:120d&hl=en-US&gl=US&ceid=US:en" },
+  { ad:"McKinsey Global Institute", ulke:"ABD", tur:"rapor", url:"https://news.google.com/rss/search?q=site:mckinsey.com+%22McKinsey+Global+Institute%22+when:120d&hl=en-US&gl=US&ceid=US:en" },
 
   /* ===================== ABONELİKLİ KÖKLÜ KAYNAKLAR =====================
      7 Kasım 2026: 23 Ekim kararı geri alındı. Yazısını açınca abonelik isteyen köklü ve yön verici kaynaklar
@@ -398,7 +400,7 @@ const KAYNAKLAR = [
   { ad:"Caixin", ulke:"Çin", tur:"dergi", ucretli:true, url:"https://www.caixinglobal.com/sitemap_news.xml", harita:true, yedek:"https://news.google.com/rss/search?q=site:caixinglobal.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
   { ad:"Nikkei Asia", ulke:"Japonya", tur:"dergi", ucretli:true, url:"https://asia.nikkei.com/rss/feed/nar", yedek:"https://news.google.com/rss/search?q=site:asia.nikkei.com+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"Bloomberg Opinion", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://www.bloomberg.com/feeds/bview/news.rss", yedek:"https://news.google.com/rss/search?q=site:bloomberg.com/opinion+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
-  { ad:"Project Syndicate", ulke:"Çekya", tur:"dergi", kimlik:"bağımsız", ucretli:true, url:"https://www.project-syndicate.org/rss", yedek:"https://news.google.com/rss/search?q=site:project-syndicate.org+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
+  { ad:"Project Syndicate", ulke:"Çekya", tur:"dergi", ucretli:true, url:"https://www.project-syndicate.org/rss", yedek:"https://news.google.com/rss/search?q=site:project-syndicate.org+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"London Review of Books", ulke:"İngiltere", tur:"kitap", ucretli:true, url:"https://www.lrb.co.uk/feeds/rss", yedek:"https://news.google.com/rss/search?q=site:lrb.co.uk+when:60d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"Times Literary Supplement", ulke:"İngiltere", tur:"kitap", ucretli:true, url:"https://www.the-tls.com/feed/", yedek:"https://news.google.com/rss/search?q=site:the-tls.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"New York Review of Books", ulke:"ABD", tur:"kitap", ucretli:true, url:"https://www.nybooks.com/feed/", yedek:"https://news.google.com/rss/search?q=site:nybooks.com+when:30d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
@@ -1520,7 +1522,7 @@ function paylasimSayfalariniYaz(sonuc) {
   const GUNCELLEME_SINIRI = 100, YENI_SINIRI = 200, YENILEME_GUNU = Infinity, simdi = Date.now();
   const hepsi = [];
   for (const k of Object.values(sonuc.kaynaklar)) {
-    const bilgi = { ulke: k.ulke || "", nitelik: k.nitelik || "", kimlik: k.kimlik || "", tur: k.tur || "" };
+    const bilgi = { ulke: k.ulke || "", tur: k.tur || "" };
     for (const y of k.yazilar) if (y.pay && y.link) hepsi.push([y, bilgi]);
   }
   hepsi.sort((a, b) => (ONCE_YENILE.has(b[0].pay) - ONCE_YENILE.has(a[0].pay)) || (Date.parse(b[0].tarih) || 0) - (Date.parse(a[0].tarih) || 0));
@@ -2834,7 +2836,7 @@ function otagYaz(sonuc) {
 
   async function tek(k){
     const eskiKayit = onceki.kaynaklar[k.ad] || { yazilar: [] };
-    const kimlikBilgisi = Object.assign({ tur: k.tur, ulke: k.ulke || "", nitelik: k.nitelik || "", kimlik: k.kimlik || "" },
+    const kimlikBilgisi = Object.assign({ tur: k.tur, ulke: k.ulke || "" },
                                         simgeler[k.ad] ? { simge: simgeler[k.ad] } : {},
                                         k.ucretli ? { ucretli: true } : {});
     try {

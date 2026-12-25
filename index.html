@@ -782,6 +782,13 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(3n+1){scroll-snap-align:none;scroll-snap-stop:normal}
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
   }
+  /* Alçak bilgisayar penceresinde (yüksekliği 760'ın altında, iş yeri ekranı gibi) manzara pencerenin %35'ini geçmez (25 Aralık 2026).
+     Önce alttaki su kırpılır; yetmezse manzara soldan sağa yayılı kalıp dikey olarak basıklaşır, hiçbir yapının tepesi kesilmez.
+     En çok %30 basıklaşır, daha alçak pencerede orada durur. Geniş ekran, telefon ve tablet bu kuralın dışında. */
+  @media (orientation:landscape) and (min-width:700px) and (max-height:759.98px) and (pointer:fine){
+    .manzara{--dogal:calc(100vw * 512 / 2064);--boy:min(var(--dogal), max(35vh, calc(var(--dogal) * .574)));
+      height:var(--boy)!important;background-size:100% min(var(--dogal), calc(var(--boy) / .82))!important;background-position:50% 0%!important}
+  }
   /* Geniş ve yüksek bilgisayar ekranında (en az 1600×760) manzaranın altında tek sıra, yan yana sekiz kart (22 Aralık 2026).
      Kart daraldığı için kaynak adı ile saat bir satırda, düğmeler alt satırda. Tefekkür dört sütun kalır: az sayıdaki yazı sola sıkışmasın.
      Dizüstü gibi daha küçük ekranlarda sekiz kart sığmaz, başlıklar kesilirdi: orada dört (üç, iki) kart kalır. Bu sınırın üstünde
@@ -974,7 +981,6 @@ function bellegiKaydet(){
 }
 
 /* ---------- Diller ---------- */
-const ARAYUZ_DILLERI = [["tr","Türkçe"],["en","English"]];
 /* 95 dil (bölge başlıkları yalnızca kodun iç düzeni; dil penceresi alfabetik sıralar): her dil kendi adıyla listelenir, herkes kendininkini tanır */
 const DIL_GRUPLARI = [
   ["turk",   [["tr","Türkçe"],["az","Azərbaycanca"],["kk","Қазақша"],["uz","Oʻzbekcha"],["ky","Кыргызча"],["tk","Türkmençe"],
@@ -1020,7 +1026,6 @@ const dilRozet = k => ({"zh-TW":"TW", "fa-AF":"PRS"})[k] || String(k).split("-")
 /* Sağdan sola yazılan diller: arayüz bu dillerde aynalanır */
 const SAGDAN_SOLA = new Set(["ar","fa","fa-AF","he","ur","ps","ckb","ug"]);
 const cihazDili = () => ((navigator.languages && navigator.languages[0]) || navigator.language || "tr").toLowerCase();
-function varsayilanArayuz(){ return cihazDili().startsWith("tr") ? "tr" : "en"; }
 function varsayilanCeviri(){
   const d = cihazDili();
   if(/^zh-(tw|hk|mo|hant)/.test(d)) return "zh-TW";   // Tayvan, Hong Kong, Makao: geleneksel yazı
@@ -1163,9 +1168,6 @@ const ULKE_EN = {"ABD":"USA","Kanada":"Canada","İngiltere":"UK","Belçika":"Bel
   "Güney Afrika":"South Africa","İsviçre":"Switzerland","Hong Kong":"Hong Kong","Japonya":"Japan","Yafa":"Jaffa",
   "Fransa":"France","Çin":"China","Venezuela":"Venezuela","Uruguay":"Uruguay","Kolombiya":"Colombia","Çekya":"Czechia","İran":"Iran","Küba":"Cuba","Brezilya":"Brazil","Meksika":"Mexico","Nijerya":"Nigeria","Mısır":"Egypt","Kenya":"Kenya","Pakistan":"Pakistan","Endonezya":"Indonesia","Güney Kore":"South Korea","Ukrayna":"Ukraine","Fas":"Morocco",
   "Suudi Arabistan":"Saudi Arabia","Balkanlar":"Balkans","Uluslararası":"International","Küresel":"Global"};
-const NITELIK_EN = {"bağımsız":"independent","üniversite":"university","devlet fonlu":"state-funded","devlet destekli":"state-backed",
-  "devlet bağlantılı":"state-linked","devlet":"state","kamu":"public","kamu yayıncısı":"public broadcaster","özel":"private",
-  "vakıf":"foundation","devlet yakını":"close to the state","çok taraflı":"multilateral"};
 const KAYNAK_EN = {"BBC Dünya":"BBC World","CSIS Endonezya":"CSIS Indonesia","The Conversation Afrika":"The Conversation Africa","The Conversation Brezilya":"The Conversation Brazil","The Conversation Endonezya":"The Conversation Indonesia","Af Örgütü":"Amnesty International","BM Haber":"UN News","BM İnsan Hakları":"UN Human Rights","Dünya Bankası":"World Bank","İHD":"Human Rights Association (İHD)","TİHV":"Human Rights Foundation of Türkiye (TİHV)","El Cezire Etüd":"Al Jazeera Centre for Studies","El Cezire Dosya":"Al Jazeera Features",
   "Dünya Ekonomik Forumu":"World Economic Forum","IPS Küresel Güney":"IPS Global South","MIT Teknoloji":"MIT Technology Review",
   "TRT World Rapor":"TRT World Research","ORF Hindistan":"ORF India","SAIIA Güney Afrika":"SAIIA South Africa",
@@ -1246,7 +1248,7 @@ const S = {
   yazilar:[], hata:[], suzgec:"hepsi", ekran:"feed", yukleniyor:false,
   tefekkur:null,        // tefekkur.json
   acilan:null,          // paylasilan baglantidan acilan yazi
-  bilgi:{},             // kaynak kimligi: ulke, nitelik
+  bilgi:{},             // kaynak bilgisi: ulke, dil, simge
   tum:new Map()         // paylasim kodu / kimlik -> yazi (akistaki butun yazilar)
 };
 if(!CEVIRI_DILLERI.some(([k])=>k===S.dil)) S.dil = "en";
@@ -1487,7 +1489,7 @@ function akisiIsle(veri, birlestir){
   S.hata = [];
   if(!birlestir) S.tum = new Map();
   for(const [ad, kayit] of Object.entries(veri.kaynaklar||{})){
-    S.bilgi[ad] = {ulke:kayit.ulke||"", nitelik:kayit.nitelik||"", kimlik:kayit.kimlik||"", dil:kayit.dil||"", simge:kayit.simge||""};
+    S.bilgi[ad] = {ulke:kayit.ulke||"", dil:kayit.dil||"", simge:kayit.simge||""};
     for(const y of (kayit.yazilar||[])){ if(y.pay) S.tum.set(y.pay, y); S.tum.set(y.id, y); }
     const mevcut = S.kaynaklar.find(k=>k.ad===ad);
     if(mevcut) mevcut.tur = kayit.tur || mevcut.tur || "kurum";
@@ -2926,16 +2928,6 @@ function ciz(){
   if(S.ekran==="saved") cizKayitli();
   if(S.ekran==="sources") cizKaynaklar();
   geriBekciGuncelle();
-}
-
-function cizEtiketler(){
-  const e=$("#etiketler");
-  if(!e.dataset.hazir){
-    e.innerHTML = ETIKETLER.map(x=>
-      `<button class="chip" data-etiket="${x.kod}">${kac(etiketAdi(x))}</button>`).join("");
-    e.dataset.hazir="1";
-  }
-  [...e.children].forEach(b=>b.setAttribute("aria-pressed", b.dataset.etiket===S.etiket));
 }
 
 function cizKategoriler(){

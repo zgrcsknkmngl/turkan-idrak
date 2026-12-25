@@ -1,19 +1,14 @@
 {
- "tarih": "2026-12-25T18:36:56.950Z",
+ "tarih": "2026-12-25T19:21:59.916Z",
  "kaynaklar": {
   "RAND": {
    "yol": "asıl",
    "asil": "https://www.rand.org/pubs/new.xml",
    "hata": ""
   },
-  "Foreign Policy In Focus": {
+  "Cipher Brief": {
    "yol": "asıl",
-   "asil": "https://fpif.org/feed/",
-   "hata": ""
-  },
-  "War on the Rocks": {
-   "yol": "asıl",
-   "asil": "https://warontherocks.com/feed/",
+   "asil": "https://www.thecipherbrief.com/feeds/feed.rss",
    "hata": ""
   },
   "Long War Journal": {
@@ -21,15 +16,24 @@
    "asil": "https://www.longwarjournal.org/feed",
    "hata": ""
   },
-  "CIPS Kanada": {
-   "yol": "yok",
-   "asil": "https://www.cips-cepi.ca/feed/",
-   "hata": "HTTP 415",
-   "ust": 1
-  },
-  "Cipher Brief": {
+  "War on the Rocks": {
    "yol": "asıl",
-   "asil": "https://www.thecipherbrief.com/feeds/feed.rss",
+   "asil": "https://warontherocks.com/feed/",
+   "hata": ""
+  },
+  "National Interest": {
+   "yol": "asıl",
+   "asil": "https://nationalinterest.org/feed",
+   "hata": ""
+  },
+  "Foreign Policy In Focus": {
+   "yol": "asıl",
+   "asil": "https://fpif.org/feed/",
+   "hata": ""
+  },
+  "Chatham House": {
+   "yol": "asıl",
+   "asil": "https://www.chathamhouse.org/path/whatsnew.xml",
    "hata": ""
   },
   "ECFR": {
@@ -42,61 +46,63 @@
    "asil": "https://www.crisisgroup.org/rss",
    "hata": ""
   },
-  "Chatham House": {
-   "yol": "asıl",
-   "asil": "https://www.chathamhouse.org/path/whatsnew.xml",
-   "hata": ""
+  "CIPS Kanada": {
+   "yol": "yok",
+   "asil": "https://www.cips-cepi.ca/feed/",
+   "hata": "HTTP 415",
+   "ust": 2
   },
   "Foreign Policy Centre": {
    "yol": "yok",
    "asil": "https://fpc.org.uk/feed/",
    "hata": "HTTP 415",
-   "ust": 1
-  },
-  "AEI": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:aei.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "ust": 2
   },
   "Elcano": {
    "yol": "keşif",
    "asil": "https://news.google.com/rss/search?q=site:realinstitutoelcano.org+when:120d&hl=en-US&gl=US&ceid=US:en",
    "hata": ""
   },
-  "Carnegie": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:carnegieendowment.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "FPRI": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:fpri.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
-  "Brookings": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:brookings.edu+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "AEI": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:aei.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "TRT World Rapor": {
    "yol": "asıl",
    "asil": "https://researchcentre.trtworld.com/feed/",
    "hata": ""
   },
+  "Carnegie": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:carnegieendowment.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "Brookings": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:brookings.edu+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
   "IPQ Berlin": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:ip-quarterly.com+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Bruegel": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:bruegel.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "SWP Berlin": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:swp-berlin.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "SETA": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:setav.org+when:120d&hl=tr&gl=TR&ceid=TR:tr",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "El Cezire Etüd": {
    "yol": "asıl",
@@ -108,15 +114,17 @@
    "asil": "https://saiia.org.za/thematic-area/foreign-policy/feed/",
    "hata": "beslemede yazı yok"
   },
-  "ORSAM": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:orsam.org.tr+when:120d&hl=tr&gl=TR&ceid=TR:tr",
-   "hata": ""
+  "SWP Berlin": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:swp-berlin.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
-  "RIAC": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:russiancouncil.ru+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "SETA": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:setav.org+when:120d&hl=tr&gl=TR&ceid=TR:tr",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Der Spiegel": {
    "yol": "asıl",
@@ -138,10 +146,11 @@
    "asil": "https://e360.yale.edu/feed.xml",
    "hata": ""
   },
-  "FPRI": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:fpri.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "ORSAM": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:orsam.org.tr+when:120d&hl=tr&gl=TR&ceid=TR:tr",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Asia Times": {
    "yol": "asıl",
@@ -153,10 +162,11 @@
    "asil": "https://jacobin.com/feed",
    "hata": ""
   },
-  "Valdai": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:valdaiclub.com+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "RIAC": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:russiancouncil.ru+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Aeon": {
    "yol": "asıl",
@@ -198,10 +208,11 @@
    "asil": "https://www.smithsonianmag.com/rss/latest_articles/",
    "hata": ""
   },
-  "Greater Good": {
-   "yol": "asıl",
-   "asil": "https://greatergood.berkeley.edu/site/rss/articles",
-   "hata": ""
+  "ORF Hindistan": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:orfonline.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Psyche": {
    "yol": "asıl",
@@ -213,9 +224,9 @@
    "asil": "https://publicdomainreview.org/rss.xml",
    "hata": ""
   },
-  "East Asia Forum": {
+  "Greater Good": {
    "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:eastasiaforum.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "asil": "https://greatergood.berkeley.edu/site/rss/articles",
    "hata": ""
   },
   "Pesquisa FAPESP": {
@@ -223,25 +234,28 @@
    "asil": "https://revistapesquisa.fapesp.br/feed/",
    "hata": ""
   },
-  "ISS Afrika": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:issafrica.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Valdai": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:valdaiclub.com+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
-  "Dünya Ekonomik Forumu": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:weforum.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "East Asia Forum": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:eastasiaforum.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Le Grand Continent": {
    "yol": "asıl",
    "asil": "https://legrandcontinent.eu/fr/feed/",
    "hata": ""
   },
-  "Americas Quarterly": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:americasquarterly.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "ISS Afrika": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:issafrica.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Decode39": {
    "yol": "asıl",
@@ -253,29 +267,9 @@
    "asil": "https://www.socialeurope.eu/feed",
    "hata": ""
   },
-  "+972 Magazine": {
+  "Russia in Global Affairs": {
    "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:972mag.com+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "bioGraphic": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:biographic.com+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "Perspektif": {
-   "yol": "keşif",
-   "asil": "https://news.google.com/rss/search?q=site:perspektif.online+when:30d&hl=tr&gl=TR&ceid=TR:tr",
-   "hata": ""
-  },
-  "National Interest": {
-   "yol": "yedek",
-   "asil": "https://nationalinterest.org/feed",
-   "hata": "HTTP 403"
-  },
-  "Daktilo1984": {
-   "yol": "asıl",
-   "asil": "https://daktilo1984.com/feed/",
+   "asil": "https://eng.globalaffairs.ru/feed/",
    "hata": ""
   },
   "Insight Turkey": {
@@ -283,50 +277,78 @@
    "asil": "https://news.google.com/rss/search?q=site:insightturkey.com+when:90d&hl=en-US&gl=US&ceid=US:en",
    "hata": ""
   },
-  "Sarkaç": {
-   "yol": "yedek",
-   "asil": "https://sarkac.org/feed/",
-   "hata": "HTTP 403"
+  "Dünya Ekonomik Forumu": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:weforum.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "Daktilo1984": {
+   "yol": "asıl",
+   "asil": "https://daktilo1984.com/feed/",
+   "hata": ""
+  },
+  "Americas Quarterly": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:americasquarterly.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "SciDev.Net": {
+   "yol": "yok",
+   "asil": "https://www.scidev.net/global/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Sixth Tone": {
    "yol": "keşif",
    "asil": "https://news.google.com/rss/search?q=site:sixthtone.com+when:14d&hl=en-US&gl=US&ceid=US:en",
    "hata": ""
   },
-  "ORF Hindistan": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:orfonline.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Sarkaç": {
+   "yol": "yok",
+   "asil": "https://sarkac.org/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Nippon.com": {
    "yol": "asıl",
    "asil": "https://www.nippon.com/en/rss-all/",
    "hata": ""
   },
-  "IPG Journal": {
-   "yol": "yedek",
-   "asil": "https://www.ips-journal.eu/articles.rss",
-   "hata": "HTTP 415"
+  "+972 Magazine": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:972mag.com+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "Al Majalla": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:en.majalla.com+when:30d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "The Conversation Endonezya": {
    "yol": "asıl",
    "asil": "https://theconversation.com/id/articles.atom",
    "hata": ""
   },
-  "The Walrus": {
-   "yol": "asıl",
-   "asil": "https://thewalrus.ca/feed/",
-   "hata": ""
+  "Perspektif": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:perspektif.online+when:30d&hl=tr&gl=TR&ceid=TR:tr",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Policy Options": {
    "yol": "asıl",
    "asil": "https://policyoptions.irpp.org/feed/",
    "hata": ""
   },
-  "Al Majalla": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:en.majalla.com+when:30d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "China-US Focus": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:chinausfocus.com+when:30d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Revista Anfibia": {
    "yol": "asıl",
@@ -343,9 +365,9 @@
    "asil": "https://theconversation.com/br/articles.atom",
    "hata": ""
   },
-  "China-US Focus": {
+  "Inside Story": {
    "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:chinausfocus.com+when:30d&hl=en-US&gl=US&ceid=US:en",
+   "asil": "https://insidestory.org.au/feed/",
    "hata": ""
   },
   "The Conversation Afrika": {
@@ -373,52 +395,55 @@
    "asil": "https://rss.dw.com/rdf/rss-en-top",
    "hata": ""
   },
-  "Inside Story": {
-   "yol": "asıl",
-   "asil": "https://insidestory.org.au/feed/",
-   "hata": ""
-  },
   "France 24": {
    "yol": "yok",
    "asil": "https://www.france24.com/en/rss",
    "hata": "HTTP 403",
-   "ust": 1
+   "ust": 2
   },
   "Euronews": {
    "yol": "asıl",
    "asil": "https://www.euronews.com/rss",
    "hata": ""
   },
-  "Qiushi": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:regional.chinadaily.com.cn/Qiushi+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "bioGraphic": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:biographic.com+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "IPS Küresel Güney": {
    "yol": "yok",
    "asil": "https://www.ipsnews.net/news/regional-categories/global/feed/",
    "hata": "fetch failed",
-   "ust": 1
-  },
-  "MercoPress": {
-   "yol": "asıl",
-   "asil": "https://en.mercopress.com/rss/",
-   "hata": ""
+   "ust": 2
   },
   "Telesur": {
    "yol": "asıl",
    "asil": "https://www.telesurenglish.net/feed/",
    "hata": ""
   },
+  "MercoPress": {
+   "yol": "asıl",
+   "asil": "https://en.mercopress.com/rss/",
+   "hata": ""
+  },
+  "Colombia Reports": {
+   "yol": "yok",
+   "asil": "https://colombiareports.com/feed/",
+   "hata": "fetch failed",
+   "ust": 2
+  },
   "Daily Maverick": {
    "yol": "asıl",
    "asil": "https://www.dailymaverick.co.za/rss",
    "hata": ""
   },
-  "Russia in Global Affairs": {
-   "yol": "yedek",
-   "asil": "https://eng.globalaffairs.ru/feed/",
-   "hata": "fetch failed"
+  "The Walrus": {
+   "yol": "yok",
+   "asil": "https://thewalrus.ca/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Arab News": {
    "yol": "asıl",
@@ -440,14 +465,14 @@
    "asil": "https://balkaninsight.com/feed/",
    "hata": ""
   },
-  "Global Asia": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:globalasia.org+when:90d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
   "Euractiv": {
    "yol": "asıl",
    "asil": "https://www.euractiv.com/?feed=mcfeed",
+   "hata": ""
+  },
+  "Kommersant": {
+   "yol": "asıl",
+   "asil": "https://www.kommersant.ru/RSS/main.xml",
    "hata": ""
   },
   "ProPublica": {
@@ -460,15 +485,17 @@
    "asil": "https://news.mongabay.com/feed",
    "hata": ""
   },
-  "Kommersant": {
-   "yol": "asıl",
-   "asil": "https://www.kommersant.ru/RSS/main.xml",
-   "hata": ""
+  "IPG Journal": {
+   "yol": "yok",
+   "asil": "https://www.ips-journal.eu/articles.rss",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
-  "The India Forum": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:theindiaforum.in+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Nueva Sociedad": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:nuso.org+when:30d&hl=es-419&gl=MX&ceid=MX:es-419",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Mavi Vatan Geopolitics": {
    "yol": "asıl",
@@ -500,11 +527,6 @@
    "asil": "https://news.google.com/rss/search?q=site:plenglish.com+when:7d&hl=en-US&gl=US&ceid=US:en",
    "hata": ""
   },
-  "Nueva Sociedad": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:nuso.org+when:30d&hl=es-419&gl=MX&ceid=MX:es-419",
-   "hata": ""
-  },
   "Mexico News Daily": {
    "yol": "asıl",
    "asil": "https://mexiconewsdaily.com/feed/",
@@ -515,36 +537,44 @@
    "asil": "https://www.premiumtimesng.com/feed",
    "hata": ""
   },
-  "Dawn": {
-   "yol": "asıl",
-   "asil": "https://www.dawn.com/feeds/home",
-   "hata": ""
+  "Qiushi": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:regional.chinadaily.com.cn/Qiushi+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "The India Forum": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:theindiaforum.in+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Yonhap": {
    "yol": "asıl",
    "asil": "https://en.yna.co.kr/RSS/news.xml",
    "hata": ""
   },
-  "SciDev.Net": {
-   "yol": "yedek",
-   "asil": "https://www.scidev.net/global/feed/",
-   "hata": "HTTP 415"
+  "Global Asia": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:globalasia.org+when:90d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "CGTN": {
    "yol": "asıl",
    "asil": "https://www.cgtn.com/subscribe/rss/section/world.xml",
    "hata": ""
   },
-  "Colombia Reports": {
-   "yol": "yok",
-   "asil": "https://colombiareports.com/feed/",
-   "hata": "fetch failed",
-   "ust": 1
-  },
   "Global Times": {
    "yol": "asıl",
    "asil": "https://www.globaltimes.cn/sitemap.xml",
    "hata": ""
+  },
+  "The Guardian": {
+   "yol": "yok",
+   "asil": "https://www.theguardian.com/world/rss",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Kyiv Independent": {
    "yol": "asıl",
@@ -556,10 +586,11 @@
    "asil": "https://www.youtube.com/feeds/videos.xml?channel_id=UC1yBKRuGpC1tSM73A0ZjYjQ",
    "hata": ""
   },
-  "The Guardian": {
-   "yol": "yedek",
-   "asil": "https://www.theguardian.com/world/rss",
-   "hata": "HTTP 403"
+  "Morocco World News": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:moroccoworldnews.com+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "AA Analiz": {
    "yol": "asıl",
@@ -571,84 +602,92 @@
    "asil": "https://www.birgun.net/rss/home",
    "hata": ""
   },
-  "Morocco World News": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:moroccoworldnews.com+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
   "Gazete Oksijen": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:gazeteoksijen.com+when:120d&hl=tr&gl=TR&ceid=TR:tr",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "EDAM": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://edam.org.tr/feed/",
-   "hata": "HTTP 403"
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "Ahram Online": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:english.ahram.org.eg+when:7d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "IRIS": {
    "yol": "asıl",
    "asil": "https://www.iris-france.org/feed/",
    "hata": ""
   },
-  "Ahram Online": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:english.ahram.org.eg+when:7d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Dawn": {
+   "yol": "yok",
+   "asil": "https://www.dawn.com/feeds/home",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Xinhua": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:english.news.cn+when:7d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "China Daily": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:chinadaily.com.cn+when:7d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "Politico Europe": {
-   "yol": "yedek",
-   "asil": "https://www.politico.eu/feed/",
-   "hata": "HTTP 403"
-  },
-  "Heritage": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:heritage.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "soL Haber": {
-   "yol": "yedek",
-   "asil": "https://haber.sol.org.tr/sitemap-news.xml",
-   "hata": "HTTP 403"
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "IFRI": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:ifri.org+when:30d&hl=fr&gl=FR&ceid=FR:fr",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
-  "IAI": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:iai.it+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Politico Europe": {
+   "yol": "yok",
+   "asil": "https://www.politico.eu/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Institut Montaigne": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:institutmontaigne.org+when:30d&hl=fr&gl=FR&ceid=FR:fr",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "soL Haber": {
+   "yol": "yok",
+   "asil": "https://haber.sol.org.tr/sitemap-news.xml",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "Heritage": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:heritage.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "IAI": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:iai.it+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "JIIA": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:jiia.or.jp+when:90d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Instituto Igarapé": {
    "yol": "asıl",
    "asil": "https://igarape.org.br/en/feed/",
-   "hata": ""
-  },
-  "Sasakawa Peace Foundation": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:spf.org+when:60d&hl=en-US&gl=US&ceid=US:en",
    "hata": ""
   },
   "CIPPEC": {
@@ -656,20 +695,28 @@
    "asil": "https://www.cippec.org/feed/",
    "hata": ""
   },
+  "Sasakawa Peace Foundation": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:spf.org+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
   "Dejusticia": {
    "yol": "asıl",
    "asil": "https://www.dejusticia.org/feed/",
    "hata": ""
   },
   "Tokyo Foundation": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:tokyofoundation.org+when:90d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Asan Institute": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://en.asaninst.org/feed/",
-   "hata": "HTTP 403"
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Stimson": {
    "yol": "asıl",
@@ -686,34 +733,21 @@
    "asil": "https://cips-indonesia.org/feed/",
    "hata": "HTTP 404"
   },
-  "CIIS": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:ciis.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
   "CSIS Endonezya": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://www.csis.or.id/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
-  "CEBRI": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:cebri.org+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419",
-   "hata": ""
+  "CIIS": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:ciis.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "PSHK": {
    "yol": "asıl",
    "asil": "https://pshk.or.id/feed/",
-   "hata": ""
-  },
-  "Ember": {
-   "yol": "yedek",
-   "asil": "https://ember-energy.org/feed/",
-   "hata": "beslemede yazı yok"
-  },
-  "CGD": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:cgdev.org+when:60d&hl=en-US&gl=US&ceid=US:en",
    "hata": ""
   },
   "oiip": {
@@ -721,9 +755,21 @@
    "asil": "https://oiip.ac.at/feed/",
    "hata": ""
   },
-  "ODI Global": {
+  "CCG": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:ccg.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "CEBRI": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:cebri.org+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "Juan de Mariana": {
    "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:odi.org+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "asil": "https://juandemariana.org/feed/",
    "hata": ""
   },
   "Polis180": {
@@ -731,30 +777,41 @@
    "asil": "https://polis180.org/feed/",
    "hata": ""
   },
-  "Juan de Mariana": {
-   "yol": "asıl",
-   "asil": "https://juandemariana.org/feed/",
-   "hata": ""
+  "Ember": {
+   "yol": "yok",
+   "asil": "https://ember-energy.org/feed/",
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
-  "CCG": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:ccg.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "CGD": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:cgdev.org+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "ODI Global": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:odi.org+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "CISDI": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://cisdi.org/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "LPEM FEB UI": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://lpem.org/feed/",
-   "hata": "HTTP 403"
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "ECDPM": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:ecdpm.org+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Instituto Millenium": {
    "yol": "asıl",
@@ -762,19 +819,15 @@
    "hata": ""
   },
   "GCSP": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:gcsp.ch+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "ME Council": {
    "yol": "asıl",
    "asil": "https://mecouncil.org/feed/",
    "hata": ""
-  },
-  "CEP Chile": {
-   "yol": "yedek",
-   "asil": "https://cepchile.cl/feed/",
-   "hata": "HTTP 403"
   },
   "GLPS": {
    "yol": "asıl",
@@ -786,56 +839,70 @@
    "asil": "https://aapti.in/feed/",
    "hata": ""
   },
+  "CEP Chile": {
+   "yol": "yok",
+   "asil": "https://cepchile.cl/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "PSSI": {
+   "yol": "yok",
+   "asil": "https://pssi.cz/feed/",
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 2
+  },
   "FCD Ecuador": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://ciudadaniaydesarrollo.org/feed/",
-   "hata": "fetch failed"
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Datalat": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://datalat.org/feed/",
-   "hata": "HTTP 403"
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "IEP Perú": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://iep.org.pe/feed/",
-   "hata": "beslemede son 90 günden yazı yok"
+   "hata": "beslemede son 90 günden yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Instituto E+": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://emaisenergia.org/feed/",
-   "hata": "HTTP 403"
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Libertank": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://libertank.co/feed/",
-   "hata": "HTTP 404"
-  },
-  "Martin Chautari": {
-   "yol": "yedek",
-   "asil": "https://martinchautari.org.np/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "CSEA": {
    "yol": "asıl",
    "asil": "https://cseaafrica.org/feed/",
    "hata": ""
   },
-  "PSSI": {
+  "Martin Chautari": {
    "yol": "yok",
-   "asil": "https://pssi.cz/feed/",
-   "hata": "fetch failed · yedek yol: beslemede yazı yok",
+   "asil": "https://martinchautari.org.np/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "ACET": {
+   "yol": "yok",
+   "asil": "https://acetforafrica.org/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
    "ust": 1
   },
   "Sustainable Futures": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://sustainablefutures.org/feed/",
-   "hata": "beslemede yazı yok"
-  },
-  "ACET": {
-   "yol": "yedek",
-   "asil": "https://acetforafrica.org/feed/",
-   "hata": "HTTP 403"
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
   "PARI": {
    "yol": "asıl",
@@ -843,14 +910,16 @@
    "hata": ""
   },
   "Afrobarometer": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://afrobarometer.org/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
-  "APHRC": {
-   "yol": "yedek",
-   "asil": "https://aphrc.org/feed/",
-   "hata": "HTTP 415"
+  "CDD West Africa": {
+   "yol": "yok",
+   "asil": "https://cddwestafrica.org/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Carnegie Council": {
    "yol": "keşif",
@@ -862,90 +931,104 @@
    "asil": "https://e3g.org/feed/",
    "hata": ""
   },
-  "CDD West Africa": {
-   "yol": "yedek",
-   "asil": "https://cddwestafrica.org/feed/",
-   "hata": "HTTP 415"
+  "APHRC": {
+   "yol": "yok",
+   "asil": "https://aphrc.org/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "CODE": {
+   "yol": "yok",
+   "asil": "https://connecteddevelopment.org/feed/",
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "GCRO": {
+   "yol": "yok",
+   "asil": "https://gcro.ac.za/feed/",
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "IEA Kenya": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://ieakenya.or.ke/feed/",
-   "hata": "HTTP 415"
-  },
-  "IPAR": {
-   "yol": "yedek",
-   "asil": "https://ipar.sn/feed/",
-   "hata": "fetch failed"
-  },
-  "ZIPAR": {
-   "yol": "yedek",
-   "asil": "https://zipar.org.zm/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Quincy Institute": {
    "yol": "asıl",
    "asil": "https://quincyinst.org/feed/",
    "hata": ""
   },
-  "CODE": {
-   "yol": "yedek",
-   "asil": "https://connecteddevelopment.org/feed/",
-   "hata": "fetch failed"
+  "IPAR": {
+   "yol": "yok",
+   "asil": "https://ipar.sn/feed/",
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 1
   },
   "CAPS Unlock": {
    "yol": "asıl",
    "asil": "https://capsunlock.org/feed/",
    "hata": ""
   },
+  "ZIPAR": {
+   "yol": "yok",
+   "asil": "https://zipar.org.zm/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
+  },
   "A New Approach": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://newapproach.org.au/feed/",
-   "hata": "beslemede yazı yok"
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "Jamestown Foundation": {
+   "yol": "yok",
+   "asil": "https://jamestown.org/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 429",
+   "ust": 1
   },
   "Grattan Institute": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:grattan.edu.au+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "IFS": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:ifs.org.uk+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "GCRO": {
-   "yol": "yedek",
-   "asil": "https://gcro.ac.za/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Centre for Future Generations": {
    "yol": "asıl",
    "asil": "https://cfg.eu/feed/",
    "hata": ""
   },
-  "Jamestown Foundation": {
-   "yol": "yedek",
-   "asil": "https://jamestown.org/feed/",
-   "hata": "HTTP 403"
+  "IFS": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:ifs.org.uk+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "More in Common": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://moreincommon.org.uk/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Vera Institute": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:vera.org+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "IDEAS Malaysia": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://ideas.org.my/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Khazanah Research Institute": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://krinstitute.org/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "ELIAMEP": {
    "yol": "asıl",
@@ -958,94 +1041,110 @@
    "hata": ""
   },
   "TDRI": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:tdri.or.th+when:60d&hl=th&gl=TH&ceid=TH:th",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "CIDOB": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:cidob.org+when:60d&hl=es&gl=ES&ceid=ES:es",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "SMERU": {
+   "yol": "yok",
+   "asil": "https://smeru.or.id/feed/",
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 1
   },
   "EPC": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:epc.eu+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "foraus": {
-   "yol": "yedek",
-   "asil": "https://foraus.ch/feed/",
-   "hata": "beslemede yazı yok"
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Ethos": {
    "yol": "keşif",
    "asil": "https://ethos.org.mx/feed/",
    "hata": "HTTP 404"
   },
-  "SMERU": {
-   "yol": "yedek",
-   "asil": "https://smeru.or.id/feed/",
-   "hata": "fetch failed"
+  "foraus": {
+   "yol": "yok",
+   "asil": "https://foraus.ch/feed/",
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Forum Energii": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://forum-energii.eu/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "GPPi": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://gppi.net/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "SIPRI": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:sipri.org+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "U4": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:u4.no+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "CEDICE Libertad": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://cedice.org.ve/feed/",
-   "hata": "beslemede yazı yok"
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "U4": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:u4.no+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Espacio Público": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://espaciopublico.cl/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "FGV": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:portal.fgv.br+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
-  "Ideas para la Paz": {
-   "yol": "yedek",
-   "asil": "https://ideaspaz.org/feed/",
-   "hata": "HTTP 404"
+  "Fundar Argentina": {
+   "yol": "yok",
+   "asil": "https://fund.ar/feed/",
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
   "REDES Perú": {
    "yol": "asıl",
    "asil": "https://www.redesarrollo.pe/feed/?post_type=publicacion",
    "hata": ""
   },
-  "Fundar Argentina": {
-   "yol": "yedek",
-   "asil": "https://fund.ar/feed/",
-   "hata": "beslemede yazı yok"
+  "Ideas para la Paz": {
+   "yol": "yok",
+   "asil": "https://ideaspaz.org/feed/",
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Fundar México": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://fundar.org.mx/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "GRADE": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://grade.org.pe/feed/",
-   "hata": "beslemede yazı yok"
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Pal-Think": {
    "yol": "asıl",
@@ -1053,39 +1152,45 @@
    "hata": ""
   },
   "INESAD": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://inesad.edu.bo/feed/",
-   "hata": "HTTP 415"
-  },
-  "IPEA": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:ipea.gov.br+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419",
-   "hata": ""
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "IPE Perú": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://ipe.org.pe/feed/",
-   "hata": "beslemede yazı yok"
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "IPEA": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:ipea.gov.br+when:60d&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "EPI Skopje": {
    "yol": "asıl",
    "asil": "https://epi.org.mk/feed/",
    "hata": ""
   },
+  "Plataforma CIPÓ": {
+   "yol": "yok",
+   "asil": "https://plataformacipo.org/feed/",
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 1
+  },
   "SPDA": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://spda.org.pe/feed/",
-   "hata": "beslemede yazı yok"
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Al-Shabaka": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://al-shabaka.org/feed/",
-   "hata": "HTTP 404"
-  },
-  "Arab Reform Initiative": {
-   "yol": "yedek",
-   "asil": "https://arab-reform.net/feed/",
-   "hata": "beslemede son 90 günden yazı yok"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Accountability Lab": {
    "yol": "asıl",
@@ -1097,35 +1202,41 @@
    "asil": "https://cstep.in/feed/",
    "hata": ""
   },
-  "Plataforma CIPÓ": {
-   "yol": "yedek",
-   "asil": "https://plataformacipo.org/feed/",
-   "hata": "fetch failed"
-  },
-  "APRI Armenia": {
-   "yol": "yedek",
-   "asil": "https://apri.institute/feed/",
-   "hata": "HTTP 403"
+  "Arab Reform Initiative": {
+   "yol": "yok",
+   "asil": "https://arab-reform.net/feed/",
+   "hata": "beslemede son 90 günden yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Policy Center for the New South": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://policycenter.ma/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "APRI Armenia": {
+   "yol": "yok",
+   "asil": "https://apri.institute/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "BCSP": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://bezbednost.org/feed/",
-   "hata": "HTTP 415"
-  },
-  "GAP Institute": {
-   "yol": "yedek",
-   "asil": "https://institutigap.org/feed/",
-   "hata": "beslemede yazı yok"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "IDSCS": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://idscs.org.mk/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "GAP Institute": {
+   "yol": "yok",
+   "asil": "https://institutigap.org/feed/",
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
   "BudgIT": {
    "yol": "asıl",
@@ -1133,39 +1244,44 @@
    "hata": ""
   },
   "Centre for Civil Society": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://ccs.in/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 429",
+   "ust": 1
   },
   "HIPS": {
    "yol": "asıl",
    "asil": "https://heritageinstitute.org/feed/",
    "hata": ""
   },
-  "Samriddhi": {
-   "yol": "yedek",
-   "asil": "https://samriddhi.org/feed/",
-   "hata": "HTTP 415"
-  },
   "SDPI": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://sdpi.org/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "Samriddhi": {
+   "yol": "yok",
+   "asil": "https://samriddhi.org/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Takshashila": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://takshashila.org.in/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
-  "Nkafu Policy Institute": {
+  "ISSI": {
+   "yol": "yok",
+   "asil": "https://issi.org.pk/category/issi-publications/issi-publications-articles/brief/feed/",
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "WATHI": {
    "yol": "asıl",
-   "asil": "https://nkafu.org/feed/",
+   "asil": "https://wathi.org/feed/",
    "hata": ""
-  },
-  "ACED": {
-   "yol": "yedek",
-   "asil": "https://acedafrica.org/feed/",
-   "hata": "HTTP 415"
   },
   "ZeniZeni": {
    "yol": "keşif",
@@ -1187,95 +1303,111 @@
    "asil": "https://www.lowyinstitute.org/the-interpreter/rss.xml",
    "hata": ""
   },
-  "WATHI": {
+  "ASPI": {
    "yol": "asıl",
-   "asil": "https://wathi.org/feed/",
+   "asil": "https://www.aspistrategist.org.au/feed/",
    "hata": ""
   },
   "Africa Policy Research Institute": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://afripoli.org/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "ACED": {
+   "yol": "yok",
+   "asil": "https://acedafrica.org/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Busara": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://busara.global/feed/",
-   "hata": "beslemede son 90 günden yazı yok"
+   "hata": "beslemede son 90 günden yazı yok · yedek yol: HTTP 503",
+   "ust": 1
   },
-  "ISSI": {
-   "yol": "yedek",
-   "asil": "https://issi.org.pk/category/issi-publications/issi-publications-articles/brief/feed/",
-   "hata": "fetch failed"
+  "JCTR": {
+   "yol": "yok",
+   "asil": "https://jctr.org.zm/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Gateway House": {
    "yol": "asıl",
    "asil": "https://www.gatewayhouse.in/feed/",
    "hata": ""
   },
-  "JCTR": {
-   "yol": "yedek",
-   "asil": "https://jctr.org.zm/feed/",
-   "hata": "HTTP 415"
-  },
-  "ASPI": {
-   "yol": "asıl",
-   "asil": "https://www.aspistrategist.org.au/feed/",
-   "hata": ""
-  },
-  "KIPPRA": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:kippra.or.ke+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "CIGI": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:cigionline.org+when:30d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "New South Institute": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://nsi.org.za/feed/",
-   "hata": "HTTP 415"
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
   },
-  "CIGI": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:cigionline.org+when:30d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "KIPPRA": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:kippra.or.ke+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "DGAP": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:dgap.org+when:30d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "GIGA": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:giga-hamburg.de+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "RUSI": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:rusi.org+when:30d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "Nkafu Policy Institute": {
+   "yol": "yok",
+   "asil": "https://nkafu.org/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "IISS": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:iiss.org+when:30d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "MP-IDSA": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:idsa.in+when:60d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Cato": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:cato.org+when:14d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "GIGA": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:giga-hamburg.de+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "MP-IDSA": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:idsa.in+when:60d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "King Faisal Center": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:kfcris.com+when:90d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "KAPSARC": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:kapsarc.org+when:90d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "World Justice Project": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:worldjusticeproject.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "The Paris Review": {
    "yol": "asıl",
@@ -1287,25 +1419,28 @@
    "asil": "https://www.publishersweekly.com/pw/feeds/recent/index.xml",
    "hata": ""
   },
-  "Freedom House": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:freedomhouse.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "World Justice Project": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:worldjusticeproject.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
-  "RSF": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:rsf.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Freedom House": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:freedomhouse.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Words Without Borders": {
    "yol": "asıl",
    "asil": "https://wordswithoutborders.org/feed/",
    "hata": ""
   },
-  "Transparency International": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:transparency.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "RSF": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:rsf.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Literary Hub": {
    "yol": "asıl",
@@ -1317,10 +1452,11 @@
    "asil": "https://news.google.com/rss/search?q=site:perlentaucher.de+when:30d&hl=de&gl=DE&ceid=DE:de",
    "hata": ""
   },
-  "Human Rights Watch": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:hrw.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Los Angeles Review of Books": {
+   "yol": "yok",
+   "asil": "https://lareviewofbooks.org/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "ArabLit": {
    "yol": "asıl",
@@ -1332,35 +1468,40 @@
    "asil": "https://brittlepaper.com/feed/",
    "hata": ""
   },
-  "Af Örgütü": {
-   "yol": "yedek",
-   "asil": "https://www.amnesty.org/en/feed/",
-   "hata": "HTTP 403"
+  "Transparency International": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:transparency.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
-  "Los Angeles Review of Books": {
-   "yol": "yedek",
-   "asil": "https://lareviewofbooks.org/feed/",
-   "hata": "HTTP 403"
+  "Kirkus Reviews": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:kirkusreviews.com+when:30d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Sight and Sound": {
    "yol": "keşif",
    "asil": "https://news.google.com/rss/search?q=%22Sight+and+Sound%22+site:bfi.org.uk+when:60d&hl=en-US&gl=US&ceid=US:en",
    "hata": ""
   },
-  "King Faisal Center": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:kfcris.com+when:90d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "Kirkus Reviews": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:kirkusreviews.com+when:30d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Human Rights Watch": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:hrw.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "The Guardian Books": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://www.theguardian.com/books/rss",
-   "hata": "HTTP 403"
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "Af Örgütü": {
+   "yol": "yok",
+   "asil": "https://www.amnesty.org/en/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Altyazı": {
    "yol": "asıl",
@@ -1372,55 +1513,64 @@
    "asil": "https://www.rogerebert.com/feed",
    "hata": ""
   },
-  "Asymptote": {
-   "yol": "yedek",
-   "asil": "https://www.asymptotejournal.com/blog/feed/",
-   "hata": "HTTP 403"
-  },
   "Gorky": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://gorky.media/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   },
-  "Asian Review of Books": {
-   "yol": "yedek",
-   "asil": "https://asianreviewofbooks.com/feed/",
-   "hata": "HTTP 415"
+  "MUBI Notebook": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:mubi.com+notebook+when:30d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "The Guardian Film": {
+   "yol": "yok",
+   "asil": "https://www.theguardian.com/film+tone/reviews/rss",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "BM Haber": {
    "yol": "asıl",
    "asil": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
    "hata": ""
   },
-  "Film Comment": {
-   "yol": "yedek",
-   "asil": "https://www.filmcomment.com/feed/",
-   "hata": "beslemede yazı yok"
-  },
-  "Senses of Cinema": {
-   "yol": "yedek",
-   "asil": "https://www.sensesofcinema.com/feed/",
-   "hata": "HTTP 403"
-  },
-  "MUBI Notebook": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:mubi.com+notebook+when:30d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "The Guardian Film": {
-   "yol": "yedek",
-   "asil": "https://www.theguardian.com/film+tone/reviews/rss",
-   "hata": "HTTP 403"
-  },
-  "K24": {
-   "yol": "yedek",
-   "asil": "https://www.k24kitap.org/rss",
-   "hata": "fetch failed"
+  "Asymptote": {
+   "yol": "yok",
+   "asil": "https://www.asymptotejournal.com/blog/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Little White Lies": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://lwlies.com/feed/",
-   "hata": "fetch failed"
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "Asian Review of Books": {
+   "yol": "yok",
+   "asil": "https://asianreviewofbooks.com/feed/",
+   "hata": "HTTP 415 · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "Film Comment": {
+   "yol": "yok",
+   "asil": "https://www.filmcomment.com/feed/",
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "K24": {
+   "yol": "yok",
+   "asil": "https://www.k24kitap.org/rss",
+   "hata": "fetch failed · yedek yol: HTTP 503",
+   "ust": 1
+  },
+  "Senses of Cinema": {
+   "yol": "yok",
+   "asil": "https://www.sensesofcinema.com/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "The New York Times": {
    "yol": "asıl",
@@ -1432,15 +1582,16 @@
    "asil": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews",
    "hata": ""
   },
+  "Otros Cines": {
+   "yol": "yok",
+   "asil": "https://www.otroscines.com/feed/",
+   "hata": "beslemede yazı yok · yedek yol: HTTP 503",
+   "ust": 1
+  },
   "Financial Times": {
    "yol": "asıl",
    "asil": "https://www.ft.com/world?format=rss",
    "hata": ""
-  },
-  "Otros Cines": {
-   "yol": "yedek",
-   "asil": "https://www.otroscines.com/feed/",
-   "hata": "beslemede yazı yok"
   },
   "Le Monde": {
    "yol": "asıl",
@@ -1473,9 +1624,10 @@
    "hata": ""
   },
   "BM İnsan Hakları": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:ohchr.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "The Jakarta Post": {
    "yol": "asıl",
@@ -1517,9 +1669,9 @@
    "asil": "https://news.google.com/rss/search?q=site:mondediplo.com+when:120d&hl=en-US&gl=US&ceid=US:en",
    "hata": ""
   },
-  "UNDP": {
+  "Caixin": {
    "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:undp.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "asil": "https://www.caixinglobal.com/sitemap_news.xml",
    "hata": ""
   },
   "Nikkei Asia": {
@@ -1532,9 +1684,9 @@
    "asil": "https://www.bloomberg.com/feeds/bview/news.rss",
    "hata": ""
   },
-  "Caixin": {
+  "Project Syndicate": {
    "yol": "asıl",
-   "asil": "https://www.caixinglobal.com/sitemap_news.xml",
+   "asil": "https://www.project-syndicate.org/rss",
    "hata": ""
   },
   "London Review of Books": {
@@ -1542,20 +1694,22 @@
    "asil": "https://www.lrb.co.uk/feeds/rss",
    "hata": ""
   },
-  "Project Syndicate": {
-   "yol": "asıl",
-   "asil": "https://www.project-syndicate.org/rss",
-   "hata": ""
+  "IMF": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:imf.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "New York Review of Books": {
    "yol": "keşif",
    "asil": "https://www.nybooks.com/feed/",
    "hata": "beslemede yazı yok"
   },
-  "Dünya Bankası": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:worldbank.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "UNDP": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:undp.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Le Monde des Livres": {
    "yol": "asıl",
@@ -1567,10 +1721,11 @@
    "asil": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/babelia/portada",
    "hata": ""
   },
-  "IMF": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:imf.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "OECD": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:oecd.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Time": {
    "yol": "asıl",
@@ -1587,40 +1742,47 @@
    "asil": "https://www.fayn.press/rss/",
    "hata": ""
   },
-  "OECD": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:oecd.org+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "McKinsey Global Institute": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:mckinsey.com+%22McKinsey+Global+Institute%22+when:120d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+  "Dünya Bankası": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:worldbank.org+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "Reuters": {
-   "yol": "asıl",
+   "yol": "yok",
    "asil": "https://news.google.com/rss/search?q=site:reuters.com+when:7d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
+   "hata": "HTTP 503",
+   "ust": 1
   },
-  "The East African": {
-   "yol": "asıl",
-   "asil": "https://news.google.com/rss/search?q=site:theeastafrican.co.ke+when:7d&hl=en-US&gl=US&ceid=US:en",
-   "hata": ""
-  },
-  "Times Literary Supplement": {
-   "yol": "yedek",
-   "asil": "https://www.the-tls.com/feed/",
-   "hata": "HTTP 403"
+  "McKinsey Global Institute": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:mckinsey.com+%22McKinsey+Global+Institute%22+when:120d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
   },
   "The Bookseller": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://www.thebookseller.com/rss/news",
-   "hata": "HTTP 429"
+   "hata": "HTTP 429 · yedek yol: HTTP 429",
+   "ust": 1
+  },
+  "The East African": {
+   "yol": "yok",
+   "asil": "https://news.google.com/rss/search?q=site:theeastafrican.co.ke+when:7d&hl=en-US&gl=US&ceid=US:en",
+   "hata": "HTTP 503",
+   "ust": 1
+  },
+  "Times Literary Supplement": {
+   "yol": "yok",
+   "asil": "https://www.the-tls.com/feed/",
+   "hata": "HTTP 403 · yedek yol: HTTP 503",
+   "ust": 1
   },
   "Cahiers du Cinéma": {
-   "yol": "yedek",
+   "yol": "yok",
    "asil": "https://www.cahiersducinema.com/feed/",
-   "hata": "HTTP 404"
+   "hata": "HTTP 404 · yedek yol: HTTP 503",
+   "ust": 1
   }
  }
 }

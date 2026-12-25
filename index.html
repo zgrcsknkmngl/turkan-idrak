@@ -1518,10 +1518,10 @@ function tamAkisiGetir(){
     try{
       const veri = await akisiCek();
       if(!veri || !veri.kaynaklar) return;
-      akisiIsle(veri); S.tamGeldi = true; bellektenTopla();
+      akisiIsle(veri); S.tamGeldi = S.tamVardi = true; bellektenTopla();
       const odak = document.activeElement;
       if(!(odak && /^(INPUT|TEXTAREA|SELECT)$/.test(odak.tagName))){   // okur arama kutusuna yazıyorsa ekranı yeniden çizip bölme
-        const capa = S.ekran === "feed" ? capaBul() : null, yy = scrollY;
+        const capa = S.ekran === "feed" && scrollY >= 40 ? capaBul() : null, yy = scrollY;   // en baştaki okur başta kalır (25 Aralık 2026)
         ciz();
         const el = capa && document.querySelector('.entry[data-yid="' + CSS.escape(capa.id) + '"]');
         if(paylasilanaHizala()){}
@@ -1564,11 +1564,11 @@ async function cek(){
 
   const k = S.tamGeldi ? {veri: null} : await kucukAkisiCek();
   let alindi = false;
-  if(k.veri){ akisiIsle(k.veri); alindi = true; }
+  if(k.veri){ akisiIsle(k.veri, !!S.tamVardi); alindi = true; }   // Yenile'de elde tam arşiv varsa küçük akış üstüne eklenir: Otağ eksik adaylarla kurulmasın
   else if(k.cevapsiz) S.hata.push({ad:t("nav_idrak"), mesaj:(k.hata && k.hata.message) || "bağlantı yok"});   // hat ölü: 12 MB'lık arşivi boşuna isteme
   else try{
     const veri = await akisiCek();
-    akisiIsle(veri); S.tamGeldi = true; alindi = true; setTimeout(depoBakim, 1500);
+    akisiIsle(veri); S.tamGeldi = S.tamVardi = true; alindi = true; setTimeout(depoBakim, 1500);
   }catch(e){
     S.hata.push({ad:t("nav_idrak"), mesaj:e.message});
   }
@@ -1587,6 +1587,7 @@ async function cek(){
     if(y){ yaziyiAc(y); return; }
     paylasilaniGetir(ACILIS).then(v => { if(v && !S.acilan && !S.acilanKapandi) yaziyiAc(v); });
   }
+  if(yenileGezdi && S.ekran === "feed" && scrollY >= 40){ const capa = capaBul(), yy = scrollY; ciz(); yerindeTut(capa, yy, false); return; }
   ciz();
 }
 
@@ -1598,6 +1599,7 @@ function yenileDugmesi(metin, kapali){
   if(b){ b.textContent = metin; b.disabled = !!kapali; }
   cubuguSigdir();
 }
+let yenileGezdi = false;
 async function elleYenile(){
   if(S.yukleniyor) return;
   clearTimeout(S.yenileSayac); S.yenileMesaj = "";
@@ -1605,10 +1607,14 @@ async function elleYenile(){
   scrollTo({top:0, behavior:"smooth"});
   const once = new Set(); for(const y of S.tum.values()) once.add(y.id);
   yenileDugmesi(t("yenileniyor"), true);
+  yenileGezdi = false;                     // okur beklerken aşağı kaydırırsa iş bitince başa atılmaz (25 Aralık 2026)
+  const gezdi = () => { yenileGezdi = true; }, isaretler = ["touchmove","wheel","keydown"];
+  isaretler.forEach(o => addEventListener(o, gezdi, {passive:true}));
   S.tamGeldi = false;                      // küçük akış önce gelsin, tam arşiv arkadan
   S.otagAlindi = 0; if(S.otagDizin) S.otagDizin.alindi = 0; for(const k of Object.values(S.otagAy)) k.alindi = 0;   // Otağ da tazelensin
-  await cek();
-  scrollTo({top:0});
+  try{ await cek(); }finally{ isaretler.forEach(o => removeEventListener(o, gezdi)); }
+  const kaldi = yenileGezdi && scrollY >= 40; yenileGezdi = false;
+  if(!kaldi) scrollTo({top:0});
   let yeni = 0; const sayilan = new Set();
   for(const y of S.tum.values()) if(!once.has(y.id) && !sayilan.has(y.id)){ sayilan.add(y.id); yeni++; }
   if(!once.size) return;
@@ -3104,6 +3110,15 @@ function otagHazir(){   // seçili aralığın verisi elde mi, taze mi
           taze: Date.now() - S.otagDizin.alindi < OTAG_TAZE && aylar.every(a => S.otagAy[a] && (a < buAy || Date.now() - S.otagAy[a].alindi < OTAG_TAZE))};
 }
 let otagSuruyor = null;
+/* Pano beklerken dokunan okur (25 Aralık 2026): Android arkadaki uygulamayı kapatıp yeniden açınca pano birkaç saniye sonra geliyor;
+   okur o arada ekrana dokunursa kaldığı iğneye dönülmüyor, pano ilk iğneden açılıyordu. Kaldığı yer, pano ilk kez gelene kadar saklanır. */
+let otagDonusu = null;                                   // {git, kat, z}
+function otagYerineDon(){
+  if(!otagDonusu || !S.otag || S.ekran !== "feed" || !otagHazir().var) return false;
+  const d = otagDonusu; otagDonusu = null;
+  if(d.kat !== S.kategori || d.z !== S.otagZaman || scrollY > 300) return false;   // okur bu arada başka panoya geçti ya da ilerledi
+  d.git(); return true;
+}
 function otagGetir(zorla){
   if(otagSuruyor) return otagSuruyor;
   const canli = S.otagZaman === 1;
@@ -3136,6 +3151,7 @@ function otagGetir(zorla){
 function otagYenidenCiz(){
   const capa = capaBul(), yy = scrollY;
   cizAkis();
+  if(otagYerineDon()) return;
   try{ if(donus && !ACILIS && !okurDokundu){ yerineDon(); return; } }catch(e){}
   const el = capa && document.querySelector('.entry[data-yid="' + CSS.escape(capa.id) + '"]');
   if(el) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - capa.ust)); else scrollTo(0, yy);
@@ -3944,8 +3960,10 @@ ciz();
 if(yenidenAdim && yenidenAdim.g.tef) tefAc(yenidenAdim.g.tef, false);
 if(donus && !ACILIS && donus.tef && S.ekran === "tefekkur") tefAc(donus.tef, false);
 if(donus && !ACILIS) requestAnimationFrame(yerineDon);
+if(S.otag && !otagHazir().var && ((donus && !ACILIS) || yenidenAdim))
+  otagDonusu = {git: donus && !ACILIS ? yerineDon : () => konumaGit(yenidenAdim), kat: S.kategori, z: S.otagZaman};
 paylasilanaHizala();
-cek().then(() => { if(donus && !ACILIS && !okurDokundu) yerineDon(); if(yenidenAdim && !okurDokundu) konumaGit(yenidenAdim); paylasilanaHizala(); });
+cek().then(() => { if(otagYerineDon()) return; if(donus && !ACILIS && !okurDokundu) yerineDon(); if(yenidenAdim && !okurDokundu) konumaGit(yenidenAdim); paylasilanaHizala(); });
 addEventListener("pageshow", e => { if(e.persisted) try{ sessionStorage.removeItem("ti.donus"); }catch(_){} });
 /* Doğrudan bir Tefekkür yazısının adresiyle gelinirse (#tefekkur-...) yazı uygulamanın içinde açılır */
 { const h = location.hash.slice(1); if(/^tefekkur-[\w-]+$/.test(h)) tefAc(h + ".html", false); }

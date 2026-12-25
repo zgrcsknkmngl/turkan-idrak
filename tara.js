@@ -1,6 +1,6 @@
 /* Türkan İdrak Tefekkür — kaynak tarayıcı
-   GitHub'ın sunucusunda saatte bir çalışır. Ürettikleri:
-     akis.json          bütün yazılar (orijinal dilleriyle; çeviriyi okur kendi cihazında ister)
+   GitHub'ın sunucusunda yarım saatte bir çalışır. Ürettikleri:
+     akis.json          bütün yazılar (özgün dilleriyle; çeviriyi okur kendi cihazında ister)
      y/<kod>/index.html her yazının paylaşım sayfası (önizleme kartı + İdrak'a yönlendirme)
      sitemap.xml, robots.txt, .nojekyll, tefekkur.json (yoksa)
      otag.json, otag/   Otağ: son 72 saatin önem puanları ve her günün seçkisi (Panoya İğnelenenler)
@@ -40,7 +40,6 @@ const KAYNAKLAR = [
   { ad:"IPQ Berlin", ulke:"Almanya", tur:"dergi", url:"https://news.google.com/rss/search?q=site:ip-quarterly.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // G
   { ad:"Bruegel", ulke:"Belçika", tur:"kurum", url:"https://news.google.com/rss/search?q=site:bruegel.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                                      // G
   { ad:"SWP Berlin", ulke:"Almanya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:swp-berlin.org+when:120d&hl=en-US&gl=US&ceid=US:en" },   // G
-  { ad:"Konrad-Adenauer-Stiftung", ulke:"Almanya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:kas.de+when:30d&hl=en-US&gl=US&ceid=US:en", kesfet:true },   // 23 Aralık 2026: Hristiyan Demokratların (CDU) siyasi vakfı; 2019 Küresel Düşünce Kuruluşları Endeksi'nde 176 kuruluş içinde 15. Sosyal Demokratların vakfının dergisi IPG Journal zaten listede
   { ad:"Elcano", ulke:"İspanya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:realinstitutoelcano.org+when:120d&hl=en-US&gl=US&ceid=US:en" },                          // G
 
   // -- Türkiye --
@@ -137,7 +136,7 @@ const KAYNAKLAR = [
   { ad:"Daily Maverick", ulke:"Güney Afrika", tur:"ajans", url:"https://www.dailymaverick.co.za/rss", saatDuzelt:-120 },   // saatleri Güney Afrika saatiyle (UTC+2) yazıp "GMT" diyor                      // ✓
   { ad:"Morocco World News", ulke:"Fas", tur:"ajans", url:"https://news.google.com/rss/search?q=site:moroccoworldnews.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },     // ✓
   { ad:"Arab News", ulke:"Suudi Arabistan", tur:"ajans", url:"https://www.arabnews.com/rss.xml" },   // ✓
-  { ad:"Asharq Al-Awsat", ulke:"Suudi Arabistan", tur:"ajans", url:"https://aawsat.com/feed", yedek:"https://news.google.com/rss/search?q=site:aawsat.com+when:7d&hl=ar&gl=SA&ceid=SA:ar" },   // 23 Aralık 2026: Şarku'l-Avsat, 1978'den beri Londra merkezli pan-Arap gazetesi; Arapça asıl baskı (akışta Arapça yazan ikinci kaynak)
+  { ad:"Asharq Al-Awsat", ulke:"Suudi Arabistan", tur:"ajans", url:"https://aawsat.com/feed", yedek:"https://news.google.com/rss/search?q=site:aawsat.com+when:7d&hl=ar&gl=SA&ceid=SA:ar", arapcaEleme:true, ucSaat:6 },   // 23 Aralık 2026: Şarku'l-Avsat, 1978'den beri Londra merkezli pan-Arap gazetesi; Arapça asıl baskı (akışta Arapça yazan ikinci kaynak)
   { ad:"ThePrint", ulke:"Hindistan", tur:"ajans", url:"https://theprint.in/category/world/feed/" },                 // ✓
   { ad:"Balkan Insight", ulke:"Balkanlar", tur:"ajans", url:"https://balkaninsight.com/feed/" },                          // ✓
   { ad:"Euractiv", ulke:"Belçika", tur:"ajans", url:"https://www.euractiv.com/?feed=mcfeed", yedek:"https://news.google.com/rss/search?q=site:euractiv.com+when:120d&hl=en-US&gl=US&ceid=US:en" },                            // ✓
@@ -193,7 +192,6 @@ const KAYNAKLAR = [
   { ad:"Sasakawa Peace Foundation", ulke:"Japonya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:spf.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Tokyo Foundation", ulke:"Japonya", tur:"kurum", url:"https://news.google.com/rss/search?q=site:tokyofoundation.org+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Asan Institute", ulke:"Güney Kore", tur:"kurum", url:"https://en.asaninst.org/feed/", yedek:"https://news.google.com/rss/search?q=site:asaninst.org+when:60d&hl=en-US&gl=US&ceid=US:en" },
-  { ad:"East Asia Institute", ulke:"Güney Kore", tur:"kurum", url:"https://news.google.com/rss/search?q=site:eai.or.kr+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CCG", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ccg.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"CIIS", ulke:"Çin", tur:"kurum", url:"https://news.google.com/rss/search?q=site:ciis.org.cn+when:90d&hl=en-US&gl=US&ceid=US:en" },
   // 4 Aralık 2026: Tsinghua Üniversitesi Uluslararası Güvenlik ve Strateji Merkezi eklenmişti (aynı gün eklenen SIIS de çıkarılmıştı:
@@ -419,9 +417,9 @@ const ARSIV_SINIRI = 70;
 /* Haber ajansları ve gazeteler günde onlarca haber yayımlar; 70 yazı onlarda ancak iki-üç günü tutuyordu,
    aramada kaybolan haberler oluyordu. Ajanslarda son 72 saatin tamamı tutulur: en az 70, en çok 150 yazı. */
 const AJANS_ARSIV_SAAT = 72, AJANS_ARSIV_TAVAN = 150;
-function arsivKes(liste, tur) {
+function arsivKes(liste, tur, ucSaat) {
   if (tur !== "ajans") return liste.slice(0, ARSIV_SINIRI);
-  liste = ajansSeyrelt(liste);                                   // günde en çok 40 yazı (yukarıda, "Ajans gürültüsü")
+  liste = ajansSeyrelt(liste, ucSaat);                                   // günde en çok 40 yazı (yukarıda, "Ajans gürültüsü")
   const z = y => { const d = tarihOku(y.tarih); return d ? d.getTime() : 0; };
   const sirali = liste.map((y, i) => [z(y), i, y]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
   const sinir = Date.now() - AJANS_ARSIV_SAAT * 3600e3;
@@ -683,8 +681,31 @@ function kendiReklami(b, k) {
   const kucuk = b.toLocaleLowerCase("tr");
   return kendiAdi(k).some(a => kucuk.includes(a.toLocaleLowerCase("tr")));
 }
+/* Arapça spor ve mutfak haberi (25 Aralık 2026). Şarku'l-Avsat'ın bağlantıları yalnız numaradır (/node/5356548), bölümü
+   göstermez; eleme başlığa ve özete bakar. Yalnız listede arapcaEleme işareti olan kaynağa uygulanır. Tek başına spora
+   işaret etmeyen sözcükler (muntahab: millî takım ama "seçilmiş başkan" da; muhacim: forvet ama "saldırgan" da; müderrib:
+   antrenör ama "eğitmen" de) ancak yanında spor sözcüğü varsa sayılır. Sporun siyasete değdiği haber kalır. */
+const AR_ON = "(?<![\\p{L}\\p{N}])[وفبلك]?(?:ال|لل)?", AR_SON = "(?![\\p{L}\\p{N}])";
+const arKalip = m => new RegExp(AR_ON + "(?:" + m + ")" + AR_SON, "u");
+const arDuz = s => String(s || "").normalize("NFC").replace(/[\u064B-\u0652\u0670\u0640\u200B-\u200F\u202A-\u202E\u2060-\u2069]/g, "").replace(/\s+/g, " ");
+const AR_SPOR = arKalip("كرة (?:ال)?(?:قدم|سلة|يد|طائرة)|كرة المضرب|دوري (?:ال)?(?:إنجليزي|إسباني|إيطالي|ألماني|فرنسي|سعودي|تركي|مصري|أميركي|ممتاز|أبطال|روشن|أوروبي|مؤتمر)|" +
+  "انتقالات (?:ال)?(?:شتوية|صيفية)|سوق الانتقالات|حارس مرمى|حراسة المرمى|بلياردو|سباقات? (?:ال)?(?:خيل|هجن|سيارات)|كأس (?:ال)?(?:سعودية|عالم|آسيا|خليج|ملك|سوبر|أمم أفريقيا|أمم أوروبا)|" +
+  "مونديال|يويفا|فيفا|فورمولا ?(?:1|واحد)|بطولة (?:ويمبلدون|رولان غاروس)|غراند سلام|ملاكمة|مصارعة|شوط (?:الأول|الثاني)|ركلات? (?:ال)?(?:ترجيح|جزاء)|" +
+  "نادي (?:ال)?(?:نصر|هلال|اتحاد|أهلي|شباب|فيصلي|زمالك|ليفربول|برشلونة|ريال مدريد|تشيلسي|آرسنال|يوفنتوس|ميلان|بنفيكا)|" +
+  "ليفربول|برشلونة يتوصل|ريال مدريد|مانشستر (?:سيتي|يونايتد)|تشيلسي|آرسنال|توتنهام|يوفنتوس|بايرن ميونيخ|باريس سان جيرمان|إنتر ميلان|أتلتيكو مدريد");
+const AR_SPOR_ZAYIF = arKalip("لاعبة?|لاعبي|لاعبه|لاعبين|لاعبون|مدربة?|مدير الفني|مهاجمه?|مدافع|منتخب|مباراة|مباريات|ميدالي\\p{L}*|هدافه?|شرط جزائي");
+const AR_SPOR_BAGLAM = arKalip("ناديه?|فريقه?|فريق|إعارة|تعاقد|تعاقده|عقده?|بطولة|رياضي|رياضية|ملعب|موسمه?|تتويج\\p{L}*");
+const AR_SPOR_KALIR = arKalip("روسيا|روسية|إسرائيل|إسرائيلي|إسرائيلية|غزة|فلسطين|إيران|أوكرانيا|حرب|عقوبات|فساد|مقاطعة|تقاطع|حقوق الإنسان");
+const AR_MUTFAK_BASLIK = arKalip("مطابخ|مطبخ (?:ال)?(?!سياسي)\\p{L}+|وصفات|طهي|طبخ|حلويات|أطباق|وجبات");
+const AR_MUTFAK_OZET = arKalip("وصفة لطبق|وصفة لتحضير|وصفات|طريقة تحضير|مقادير");
+function arapcaGundelik(y) {
+  const b = arDuz(y.baslik), o = arDuz(y.ozet), hepsi = b + " | " + o;
+  if ((AR_SPOR.test(hepsi) || (AR_SPOR_ZAYIF.test(hepsi) && AR_SPOR_BAGLAM.test(hepsi))) && !AR_SPOR_KALIR.test(b)) return true;
+  return AR_MUTFAK_BASLIK.test(b) || AR_MUTFAK_OZET.test(o);
+}
 function ajansGurultusu(y, k) {
   if (!k || k.tur !== "ajans") return false;
+  if (k.arapcaEleme && arapcaGundelik(y)) return true;
   const b = String(y.baslik || "").trim(), duz = b.replace(/^[\s\/|\-–—:·•]+/, "").trim();
   let u = null; try { u = new URL(y.link); } catch (e) {}
   const gn = !!u && /(^|\.)news\.google\.com$/.test(u.hostname);
@@ -709,15 +730,21 @@ function ajansGurultusu(y, k) {
 // 15 Aralık 2026: 30'dan 40'a çıkarıldı (kurucunun kararı). soL günde 40 kadar haber yayımlıyor; 30'luk kota her gün doluyor,
 // sonradan gelen önemli haber (13 bin ton kayıp buğday) eskisi 24 saati doldurup yer açana kadar akışa giremiyordu.
 const AJANS_GUNLUK = 40;
-function ajansSeyrelt(liste) {
+/* Üç saatlik pay (25 Aralık 2026): Şarku'l-Avsat yarım saatte 20'den çok haber geçiyor; 40'lık yer üç saatte doluyor, yer ancak
+   ertesi gün aynı saatte açıldığı için günün kalanında kaynaktan yeni haber gelmiyordu (25 Aralık öğlen en yeni yazısı 20 saat
+   önceydi). Listede ucSaat yazan kaynakta herhangi üç saatlik dilime en çok o kadar yazı girer. Diğer ajanslara dokunulmaz. */
+function ajansSeyrelt(liste, ucSaat = 0) {
   const z = y => { const d = tarihOku(y.tarih); return d ? d.getTime() : null; };
   const simdi = Date.now(), gun = 86400e3;
   const pencere = liste.filter(y => { const t = z(y); return t !== null && simdi - t < gun; });
-  if (pencere.length <= AJANS_GUNLUK) { for (const y of liste) if (z(y) !== null) y.sy = 1; return liste; }
+  if (!ucSaat && pencere.length <= AJANS_GUNLUK) { for (const y of liste) if (z(y) !== null) y.sy = 1; return liste; }
   const secilen = pencere.filter(y => y.sy).map(z);
   const adaylar = pencere.filter(y => !y.sy);
   let bos = AJANS_GUNLUK - secilen.length;
+  const dolu = t => { const c = secilen.filter(x => Math.abs(x - t) < 3*3600e3).concat(t).sort((a, b) => a - b);
+    return c.some((x, i) => i + ucSaat < c.length && c[i + ucSaat] - x < 3*3600e3); };
   while (bos > 0 && adaylar.length) {
+    if (ucSaat) { for (let i = adaylar.length - 1; i >= 0; i--) if (dolu(z(adaylar[i]))) adaylar.splice(i, 1); if (!adaylar.length) break; }
     let en = -1, enUzak = -1, enYeni = -1;
     adaylar.forEach((y, i) => {
       const t = z(y), uzak = secilen.length ? Math.min(...secilen.map(x => Math.abs(x - t))) : Infinity;
@@ -2713,6 +2740,24 @@ function otagSecki(adaylar, kat, n = 13) {
   return [h, d];
 }
 
+/* Küçük akışta Otağ'ın iğneleri (25 Aralık 2026): uygulama önce akis-son.json'ı (her kaynağın en yeni yazıları), birkaç saniye
+   sonra tam arşivi alır. İğnelenen yazıların üçte biri küçük akışta yoktu; arşiv inene kadar Otağ eksik adaylarla kuruluyor,
+   arşiv gelince iğnelerin sırası değişip okurun ekranı oynuyordu. Günün iğneleri küçük akışa da konur. */
+function kucugeOtagEkle(kucuk, sonuc) {
+  const puan = JSON.parse(fs.readFileSync("otag.json", "utf8")), istenen = new Set();
+  for (const [id, v] of Object.entries(puan.y || {})) if (v[5]) istenen.add(id);
+  const g = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  try { const r = JSON.parse(fs.readFileSync(`otag/${g.slice(0, 7)}.json`, "utf8")).gunler[g];
+    for (const id of [...(r.h || []), ...(r.d || []), ...Object.values(r.s || {}).flat()]) istenen.add(id); } catch (e) {}
+  let n = 0;
+  for (const [ad, k] of Object.entries(kucuk.kaynaklar)) {
+    const var_ = new Set(k.yazilar.map(y => y.id));
+    const ek = ((sonuc.kaynaklar[ad] || {}).yazilar || []).filter(y => istenen.has(y.id) && !var_.has(y.id)).map(({ ara, ...y }) => y);
+    if (ek.length) { k.yazilar = k.yazilar.concat(ek); n += ek.length; }
+  }
+  if (n) fs.writeFileSync("akis-son.json", JSON.stringify(kucuk));
+  console.log(`Küçük akışa ${n} iğne eklendi`);
+}
 function otagYaz(sonuc) {
   const simdi = Date.now(), SAAT = 3600000, GUN = 24 * SAAT, IST = 3 * SAAT;   // İstanbul: UTC+3, yaz saati yok
   const r2 = v => Math.round(v * 100) / 100;
@@ -2916,7 +2961,7 @@ function otagYaz(sonuc) {
       birlesik.length = 0; birlesik.push(...tekil);
 
       sonuc.kaynaklar[k.ad] = Object.assign({
-        yazilar: arsivKes(ortakOzetleriAyikla(profilKumesiniAyikla(birlesik, k.ad)), k.tur),
+        yazilar: arsivKes(ortakOzetleriAyikla(profilKumesiniAyikla(birlesik, k.ad)), k.tur, k.ucSaat),
         tarandi: new Date().toISOString(),
         durum: "tamam"
       }, yol === "yedek" ? { yol: "yedek" } : {}, (dil || eskiKayit.dil) ? { dil: dil || eskiKayit.dil } : {}, kimlikBilgisi);
@@ -3043,6 +3088,7 @@ function otagYaz(sonuc) {
   const toplam = Object.values(sonuc.kaynaklar).reduce((n, k) => n + k.yazilar.length, 0);
   console.log(`\nakis.json yazıldı — ${toplam} yazı`);
   try { otagYaz(sonuc); } catch (e) { console.log("Otağ atlandı: " + e.message); }
+  try { kucugeOtagEkle(kucuk, sonuc); } catch (e) { console.log("Küçük akışa Otağ eklenemedi: " + e.message); }
 
   try { DONUSTURME = await donusturmeDurumu(); } catch (e) { console.log("Paylaşım görseli denemesi atlandı: " + e.message); }
   try { await bskyDonusumDene(sonuc); } catch (e) { BSKY_DONUSUR = false; }

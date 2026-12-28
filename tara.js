@@ -137,7 +137,7 @@ const KAYNAKLAR = [
   { ad:"Morocco World News", ulke:"Fas", tur:"ajans", url:"https://news.google.com/rss/search?q=site:moroccoworldnews.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },     // ✓
   { ad:"Arab News", ulke:"Suudi Arabistan", tur:"ajans", url:"https://www.arabnews.com/rss.xml" },   // ✓
   { ad:"Asharq Al-Awsat", ulke:"Suudi Arabistan", tur:"ajans", url:"https://aawsat.com/feed", yedek:"https://news.google.com/rss/search?q=site:aawsat.com+when:7d&hl=ar&gl=SA&ceid=SA:ar", arapcaEleme:true, ucSaat:6 },   // 23 Aralık 2026: Şarku'l-Avsat, 1978'den beri Londra merkezli pan-Arap gazetesi; Arapça asıl baskı (akışta Arapça yazan ikinci kaynak)
-  { ad:"ThePrint", ulke:"Hindistan", tur:"ajans", url:"https://theprint.in/category/world/feed/" },                 // ✓
+  { ad:"ThePrint", ulke:"Hindistan", tur:"ajans", url:"https://theprint.in/category/world/feed/", yedek:"https://news.google.com/rss/search?q=site:theprint.in/world+when:3d&hl=en-US&gl=US&ceid=US:en" },                 // ✓
   { ad:"Balkan Insight", ulke:"Balkanlar", tur:"ajans", url:"https://balkaninsight.com/feed/" },                          // ✓
   { ad:"Euractiv", ulke:"Belçika", tur:"ajans", url:"https://www.euractiv.com/?feed=mcfeed", yedek:"https://news.google.com/rss/search?q=site:euractiv.com+when:120d&hl=en-US&gl=US&ceid=US:en" },                            // ✓
   { ad:"Kommersant", ulke:"Rusya", tur:"ajans", url:"https://www.kommersant.ru/RSS/main.xml", yedek:"https://news.google.com/rss/search?q=site:kommersant.ru+when:7d&hl=ru&gl=RU&ceid=RU:ru" },
@@ -173,6 +173,14 @@ const KAYNAKLAR = [
   { ad:"The Young Turks", ulke:"ABD", tur:"ajans", url:"https://www.youtube.com/feeds/videos.xml?channel_id=UC1yBKRuGpC1tSM73A0ZjYjQ" },   // Cenk Uygur; yazılı yayını ve açık beslemesi yok, YouTube kanalının kendi beslemesi
   { ad:"Politico Europe", ulke:"Belçika", tur:"ajans", url:"https://www.politico.eu/feed/", yedek:"https://news.google.com/rss/search?q=site:politico.eu+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"AA Analiz", ulke:"Türkiye", tur:"ajans", url:"https://www.aa.com.tr/tr/rss/default?cat=analiz" },
+  // 29 Aralık 2026: kurucunun isteğiyle Anadolu Ajansı'nın, TRT World'ün ve Cumhuriyet'in haberleri. Üçü de günde yüzü aşkın haber geçtiği
+  // için üç saatlik pay (ucSaat) var; şirket bülteni, galeri, video, resmî ilan gibi haber olmayan bölümler yasakYol ile dışarıda kalır.
+  { ad:"Anadolu Ajansı", ulke:"Türkiye", tur:"ajans", alan:"aa.com.tr", url:"https://www.aa.com.tr/tr/rss/default?cat=guncel", yedek:"https://news.google.com/rss/search?q=site:aa.com.tr/tr+when:1d&hl=tr&gl=TR&ceid=TR:tr", yalnizTurkce:true, ucSaat:6,
+    yasakYol:/^\/(?:(?!tr\/)[a-z]{2,3}\/|tr\/(?:analiz|sirkethaberleri|info|pg|vg|foto-?galeri|video-?galeri|spor|yasam|saglik|yesilhat|teyithatti|ayrimcilikhatti|gunun-basliklari)(?:\/|$))/i },
+  { ad:"TRT World", ulke:"Türkiye", tur:"ajans", url:"https://news.google.com/rss/search?q=site:trtworld.com+when:7d&hl=en-US&gl=US&ceid=US:en", kesfet:true, ucSaat:6,
+    yasakAlan:/^(?:research\w*|www\.research\w*)\./i, yasakYol:/^\/(?:video|listen|podcasts?|live|sport|lifestyle|topics?|author)(?:\/|$)/i },
+  { ad:"Cumhuriyet", ulke:"Türkiye", tur:"ajans", url:"https://www.cumhuriyet.com.tr/rss", yedek:"https://news.google.com/rss/search?q=site:cumhuriyet.com.tr+when:1d&hl=tr&gl=TR&ceid=TR:tr", yalnizTurkce:true, ucSaat:6,
+    yasakYol:/^\/(?:foto-?galeri|galeri|video|cumhuriyet-tv|astroloji|gurme|moda|otomotiv|oyun|yasam|spor|magazin|resmi-ilan\w*|hava-durumu|namaz-vakitleri|e-?gazete|haberleri|haber-kaynagi|is-dunyasi|kesfet)(?:\/|$)/i },
   { ad:"BirGün", ulke:"Türkiye", tur:"ajans", url:"https://www.birgun.net/rss/home", yalnizTurkce:true, yedek:"https://news.google.com/rss/search?q=site:birgun.net+when:1d&hl=tr&gl=TR&ceid=TR:tr" },
   // 15 Aralık 2026: Google Haberler soL'un haberlerinin bir kısmını hiç getirmiyordu (13 bin ton kayıp buğday haberi gibi) ve saatleri
   // üç saat erken veriyordu (sayfanın kendi yayın etiketi de üç saat erken). Kendi beslemesi yok; artık sitenin kendi haritasından:
@@ -396,7 +404,7 @@ const KAYNAKLAR = [
   { ad:"Le Monde Diplomatique", ulke:"Fransa", tur:"dergi", ucretli:true, url:"https://news.google.com/rss/search?q=site:mondediplo.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
   // 15 Aralık 2026: 14 Aralık'ta Caixin'in yayımladığı 20 yazının 9'u Google Haberler'den hiç gelmedi; artık kendi haber site haritasından (Google yedekte)
   { ad:"Caixin", ulke:"Çin", tur:"dergi", ucretli:true, url:"https://www.caixinglobal.com/sitemap_news.xml", harita:true, yedek:"https://news.google.com/rss/search?q=site:caixinglobal.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },   // geri alındı
-  { ad:"Nikkei Asia", ulke:"Japonya", tur:"dergi", ucretli:true, url:"https://asia.nikkei.com/rss/feed/nar", yedek:"https://news.google.com/rss/search?q=site:asia.nikkei.com+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
+  { ad:"Nikkei Asia", ulke:"Japonya", tur:"dergi", ucretli:true, ilkGorulme:true, url:"https://asia.nikkei.com/rss/feed/nar", yedek:"https://news.google.com/rss/search?q=site:asia.nikkei.com+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"Bloomberg Opinion", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://www.bloomberg.com/feeds/bview/news.rss", yedek:"https://news.google.com/rss/search?q=site:bloomberg.com/opinion+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"Project Syndicate", ulke:"Çekya", tur:"dergi", ucretli:true, url:"https://www.project-syndicate.org/rss", yedek:"https://news.google.com/rss/search?q=site:project-syndicate.org+when:120d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
   { ad:"London Review of Books", ulke:"İngiltere", tur:"kitap", ucretli:true, url:"https://www.lrb.co.uk/feeds/rss", yedek:"https://news.google.com/rss/search?q=site:lrb.co.uk+when:60d&hl=en-US&gl=US&ceid=US:en" },   // geri alındı
@@ -409,6 +417,10 @@ const KAYNAKLAR = [
   { ad:"Time", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://time.com/feed/", yedek:"https://news.google.com/rss/search?q=site:time.com+when:14d&hl=en-US&gl=US&ceid=US:en" },   // yeni; kendi beslemesi açılmazsa yedek yol
   { ad:"Bloomberg", ulke:"ABD", tur:"ajans", ucretli:true, url:"https://feeds.bloomberg.com/politics/news.rss", yedek:"https://news.google.com/rss/search?q=site:bloomberg.com/news+when:7d&hl=en-US&gl=US&ceid=US:en" },   // ✓ yeni; siyaset beslemesi
   { ad:"Fayn", ulke:"Türkiye", tur:"dergi", ucretli:true, url:"https://www.fayn.press/rss/", yedek:"https://news.google.com/rss/search?q=site:fayn.press+when:30d&hl=tr&gl=TR&ceid=TR:tr" },   // ✓ yeni; Ghost beslemesi, yazıların bir kısmı abonelere özel
+  // 29 Aralık 2026: kurucunun isteğiyle Aposto (2025'ten beri Paribu'nun). Yalnız imzalı yazılar (/s/ adresleri); numaralı kısa notlar,
+  // günlük bültenler (/i/) ve piyasa kapanışları alınmaz. Bağlantısı henüz çözülmemiş kayıtta aynı eleme başlıktan yapılır.
+  { ad:"Aposto", ulke:"Türkiye", tur:"dergi", ucretli:true, url:"https://news.google.com/rss/search?q=site:aposto.com/s+when:30d&hl=tr&gl=TR&ceid=TR:tr", kesfet:true, yalnizTurkce:true, baslikImza:true,
+    yalnizYol:/^\/(?:[a-z-]+\/)?s\/(?![0-9a-f]{24}\/?$)[^/]+\/?$/i, yasakBaslik:/^📮|piyasa kapanışı|^.{170,}$|\|\s*\d{1,2} \p{L}+ 20\d\d/iu },
 
   // -- Türkiye'den kültür ve edebiyat dergileri (7 Kasım 2026) --
 ];
@@ -468,6 +480,27 @@ function tarihOku(x) {
   if (!isNaN(d)) return d;
   d = new Date(String(x).trim().replace(" ", "T"));
   return isNaN(d) ? null : d;
+}
+/* 29 Aralık 2026: Crisis Group beslemesi tarihi "Friday, December 18, 2026 - 17:40" diye, Arapça yazılarda "الجمعة, ديسمبر 18, 2026 - 17:42"
+   diye yazıyor. Okunamadığı için kaynağın 70 yazısının hepsi akışın en dibinde kalıyordu. Bu biçim standart tarihe çevrilir (Brüksel saati). */
+const AY_ADLARI = { january:1, february:2, march:3, april:4, may:5, june:6, july:7, august:8, september:9, october:10, november:11, december:12,
+  "يناير":1, "فبراير":2, "مارس":3, "أبريل":4, "ابريل":4, "إبريل":4, "مايو":5, "يونيو":6, "يوليو":7, "أغسطس":8, "اغسطس":8, "سبتمبر":9, "أكتوبر":10, "اكتوبر":10, "نوفمبر":11, "ديسمبر":12 };
+function tarihDuzle(x) {
+  if (!x || tarihOku(x)) return x;
+  const m = /^[^,،]+[,،]\s*([\p{L}\p{M}]+)\s+(\d{1,2})[,،]\s*(\d{4})\s*-\s*(\d{1,2}):(\d{2})$/u.exec(String(x).trim());
+  const ay = m && AY_ADLARI[m[1].toLowerCase()];
+  if (!ay) return x;
+  const yaz = +ay > 3 && +ay < 11 ? 2 : 1;
+  return new Date(Date.UTC(+m[3], ay - 1, +m[2], +m[4] - yaz, +m[5])).toUTCString();
+}
+/* Kaynağa özel eleme (29 Aralık 2026): yasakAlan ve yasakYol'a uyan, yalnizYol'a uymayan adres; başlıkta yasakBaslik. Google Haberler
+   bağlantısı çözülene kadar adrese bakılamaz, o yazı kalır; çözülünce son elemede yeniden bakılır. */
+function kaynakElemesi(y, k) {
+  if (!k || !(k.yasakYol || k.yalnizYol || k.yasakBaslik || k.yasakAlan)) return false;
+  if (k.yasakBaslik && k.yasakBaslik.test(String(y.baslik || ""))) return true;
+  let u = null; try { u = new URL(y.link); } catch (e) { return false; }
+  if (/(^|\.)news\.google\.com$/.test(u.hostname)) return false;
+  return !!((k.yasakAlan && k.yasakAlan.test(u.hostname)) || (k.yasakYol && k.yasakYol.test(u.pathname)) || (k.yalnizYol && !k.yalnizYol.test(u.pathname)));
 }
 /* Bazı beslemeler yerel saati "GMT" diye yazıyor: Daily Maverick'te yazılar 2 saat ileride görünüp akışın en üstüne
    "az önce" diye çıkıyordu. Kaynağın saatDuzelt değeri (dakika) kadar kaydırılır. Düzeltilen yazı "sd" ile işaretlenir:
@@ -831,7 +864,7 @@ function ayikla(xml, kaynakAd) {
       yazar,
       gorsel: gorselBul(b),
       link,
-      tarih: temiz(etiket(b, "pubDate") || etiket(b, "published") || etiket(b, "updated") || etiket(b, "dc:date"))
+      tarih: tarihDuzle(temiz(etiket(b, "pubDate") || etiket(b, "published") || etiket(b, "updated") || etiket(b, "dc:date")))
     };
   }).filter(Boolean).filter(y => {
     if (!y.baslik) return false;
@@ -2876,6 +2909,9 @@ function otagYaz(sonuc) {
   for (const k of Object.values(onceki.kaynaklar || {})) for (const y of (k.yazilar || []))
     if (y.link && !gnMi(y.link)) ESKI_ADRESLER.set(adresAnahtari(y.link), y);
 
+  // arşivde okunamayan biçimde duran tarihler (Crisis Group) standart biçime çevrilir
+  for (const k of Object.values(onceki.kaynaklar || {})) for (const y of (k.yazilar || [])) if (y.tarih) y.tarih = tarihDuzle(y.tarih);
+
   const sonuc = { guncellendi: new Date().toISOString(), taban: TABAN, kaynaklar: {} };
   const simgeler = await simgeleriHazirla();
 
@@ -2894,7 +2930,7 @@ function otagYaz(sonuc) {
         return (!k.yolIcerir || l.includes(k.yolIcerir)) && (!k.yolHaric || !l.includes(k.yolHaric));
       })).filter(y => !(k.yalnizTurkce && ingilizceBaslik(y.baslik)));
       const tekBaslik = new Set();
-      const yeni = gelen.filter(y => !copMu(y, k.ad)).filter(y => {
+      const yeni = gelen.filter(y => !copMu(y, k.ad) && !kaynakElemesi(y, k)).filter(y => {
         const t = String(y.baslik).toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
         return tekBaslik.has(t) ? false : (tekBaslik.add(t), true);
       });
@@ -2919,6 +2955,16 @@ function otagYaz(sonuc) {
         if (e.sy) y.sy = 1;
         if (e.ara !== undefined && e.baslik === y.baslik) y.ara = e.ara;
       }
+
+      // baslikImza: başlığın sonundaki " — Ad Soyad" yazarın adıdır, " — Aposto" yayının adı
+      if (k.baslikImza) for (const y of yeni) {
+        const m = /^(.{12,}?)\s+—\s+((?:\p{Lu}[\p{L}.'’-]*\s*){1,5})$/u.exec(y.baslik);
+        if (m) { y.baslik = m[1].trim(); if (!y.yazar && !kendiAdi(k).includes(m[2].trim())) y.yazar = m[2].trim(); }
+      }
+      // ilkGorulme: beslemesi tarih vermeyen kaynakta (Nikkei Asia) yeni yazının tarihi, robotun onu ilk gördüğü andır. Tarihsiz yazılar
+      // akışın dibine düşüyordu. Arşivdeki eski yazılara dokunulmaz.
+      if (k.ilkGorulme && eskiler.size) for (const y of yeni)
+        if (!y.tarih && !eskiler.has(y.id)) y.tarih = y.ytarih = new Date().toUTCString();
 
       // beslemede özet ya da görsel yoksa yazının kendi sayfasından tamamla (her yazı için bir kez; Google Haberler sayfasını yorma)
       // özeti olmayanlar bir kez daha denenir (zng2): artık sayfanın ilk paragrafına da bakılıyor
@@ -3057,6 +3103,7 @@ function otagYaz(sonuc) {
     const once0 = kayit.yazilar.length;
     kayit.yazilar = kayit.yazilar.filter(y => !guardianBolumu(y, k.ad));
     bolum += once0 - kayit.yazilar.length;
+    kayit.yazilar = kayit.yazilar.filter(y => !kaynakElemesi(y, k));
     if (k.tur !== "ajans") continue;
     const once = kayit.yazilar.length;
     kayit.yazilar = kayit.yazilar.filter(y => !ajansGurultusu(y, k));

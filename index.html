@@ -1963,25 +1963,39 @@ function paylasimAdresi(y){
   if(y.tef) return taban + y.tef + "#ac";
   return y.pay ? taban+"y/"+y.pay+"/" : taban+"?y="+encodeURIComponent(y.id);
 }
+/* 28 Aralık 2026: paylaşılan başlık tırnak içinde gider. Başlığın kendi çift tırnakları teke iner; başlık baştan sona zaten
+   tırnaklıysa ikinci kat eklenmez. İbranice kısaltmaların içindeki işaret (iki harf arasında) tırnak değildir, ona dokunulmaz. */
+function tirnakla(b){
+  let s = String(b||"").trim();
+  const tam = s.match(/^["\u201C\u201D\u201E]([^"\u201C\u201D\u201E\u201F]+)["\u201C\u201D]$/);
+  if(tam) s = tam[1].trim();
+  const ibr = c => c >= "\u0590" && c <= "\u05FF";
+  s = s.replace(/["\u201C\u201D\u201E\u201F]/g, (c,i) =>
+    c === '"' ? (i > 0 && i < s.length-1 && ibr(s[i-1]) && ibr(s[i+1]) ? c : "'")
+    : c === "\u201C" ? "\u2018" : c === "\u201D" ? "\u2019" : c === "\u201E" ? "\u201A" : "\u201B");
+  return '"' + s + '"';
+}
 async function paylas(id, dugme){
   const y = [...S.otagEk, ...S.yazilar, ...S.kayitli, S.acilan, ...tefOgeleri()].filter(Boolean).find(x=>x.id===id);
   if(!y) return;
   const c = trOf(y);
   const baslik = c ? c.baslik : y.baslik;
   // 4 Aralık 2026: okur yazıyı çevirdiyse özet de çevrildiği dilde mesaja yazılır (önceden yalnız başlık çevrili gidiyordu,
-  // önizlemedeki özet yayıncının dilinde kalıyordu). Çevrilmemiş yazının paylaşımı bugünkü gibi: başlık, kaynak, bağlantı.
+  // önizlemedeki özet yayıncının dilinde kalıyordu). Çevrilmemiş yazıda yalnız başlık ve bağlantı gider.
   const ozet = !y.tef && c && c.ozet ? tamOzet(c.ozet) : "";
   const adres = paylasimAdresi(y);
   try{
-    const imza = y.tef ? y.yazar + " · Türkan İdrak Tefekkür" : kaynakAdi(y.kaynak);
-    const metin = baslik + " — " + imza + (ozet ? "\n\n" + ozet : "");
+    // 28 Aralık 2026: kaynağın adı önizleme kartında yazdığı için metinden çıktı. Tefekkür'de yazarın adı kalır; önizleme
+    // sayfası olmayan yazıda da kaynak kalır, çünkü orada kart kaynağı göstermez.
+    const imza = y.tef ? y.yazar + " · Türkan İdrak Tefekkür" : y.pay ? "" : kaynakAdi(y.kaynak);
+    const metin = tirnakla(baslik) + (imza ? " — " + imza : "") + (ozet ? "\n\n" + ozet : "");
+    const mesaj = metin + (ozet ? "\n\n" : "\n") + adres;
     if(navigator.share){
-      // özetli mesajda bağlantı metnin sonunda ayrı satırda; ayrıca url olarak da verilirse bazı uygulamalar onu iki kez yazıyor
-      if(ozet) await navigator.share({title:baslik, text:metin + "\n\n" + adres});
-      else await navigator.share({title:baslik, text:metin, url:adres});
+      // bağlantı metnin sonunda ayrı satırda; ayrıca url olarak da verilirse bazı uygulamalar onu iki kez yazıyor
+      await navigator.share({title:baslik, text:mesaj});
       return;
     }
-    await navigator.clipboard.writeText(metin + (ozet ? "\n\n" : "\n") + adres);
+    await navigator.clipboard.writeText(mesaj);
     if(dugme){ const e=dugme.lastElementChild; e.textContent=t("kopyalandi"); setTimeout(()=>e.textContent=t("paylas"),1600); }
   }catch(e){ /* kullanici vazgecti */ }
 }

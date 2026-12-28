@@ -63,6 +63,10 @@
   .buyuk-foto img{width:min(86vw,420px);height:auto;border-radius:50%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
   .giris{font-size:1.08em;line-height:1.75;margin:20px 0 8px}
   .kapanis{font-style:italic;text-align:center;opacity:.85;margin:34px 0 4px}
+  .paylas-satir{text-align:center;margin:18px 0 4px}
+  .paylas-satir button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;background:none;color:var(--gold);font:500 15px var(--sans);cursor:pointer}
+  .paylas-satir svg{width:18px;height:18px;flex:none}
+  .paylas-satir button:focus-visible{outline:2px solid #3CC6D0;outline-offset:2px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -92,6 +96,7 @@
 <p><a href="mailto:turkanidraktefekkur@gmail.com">turkanidraktefekkur@gmail.com</a></p>
 <p>Yayıncılar, düzeltmeler ve öneriler için: <a href="iletisim.html">İletişim sayfası</a></p>
 <p class="kapanis">Türkan hazır hüküm dağıtmaz; dünyanın sesini ve okurun aklını yan yana koyar. Son söz her zaman okurundur.</p>
+<p class="paylas-satir"><button type="button" data-turkan-paylas data-ok="Bağlantı kopyalandı"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2"/></svg><span aria-live="polite">Türkan'ı paylaş</span></button></p>
 </section>
 
 <section id="en" lang="en" class="ayrac">
@@ -116,6 +121,7 @@
 <p><a href="mailto:turkanidraktefekkur@gmail.com">turkanidraktefekkur@gmail.com</a></p>
 <p>For publishers, corrections and suggestions: <a href="iletisim.html">Contact page</a></p>
 <p class="kapanis">Türkan hands out no ready-made verdicts; it sets the world’s voices beside the reader’s own mind. The last word always belongs to the reader.</p>
+<p class="paylas-satir"><button type="button" data-turkan-paylas data-ok="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2"/></svg><span aria-live="polite">Share Türkan</span></button></p>
 </section>
 <div class="alt"><a href="./">Türkan İdrak Tefekkür</a><a href="hakkinda.html">Hakkında · About</a><a href="iletisim.html">İletişim · Contact</a><a href="gizlilik.html">Gizlilik · Privacy</a></div>
 </main>
@@ -130,6 +136,17 @@
     });
     document.addEventListener("keydown", function(e){ if (e.key === "Escape") k.hidden = true; });
   })();
+  /* Türkan'ı paylaş: telefonun kendi paylaşım penceresi açılır; o yoksa bağlantı kopyalanır. Hiçbir kayıt tutulmaz. */
+  document.addEventListener("click", async function(e){
+    var d = e.target.closest("[data-turkan-paylas]"); if (!d) return;
+    var adres = new URL("./", location.href).href, metin = "Türkan İdrak Tefekkür\n" + adres;
+    try {
+      if (navigator.share) { await navigator.share({title:"Türkan İdrak Tefekkür", text:metin}); return; }
+      await navigator.clipboard.writeText(metin);
+      var y = d.querySelector("span"), eski = d.dataset.ad || (d.dataset.ad = y.textContent);
+      y.textContent = d.dataset.ok; setTimeout(function(){ y.textContent = eski; }, 1800);
+    } catch (_) { /* okur vazgeçti */ }
+  });
 </script>
 </body>
 </html>

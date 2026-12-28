@@ -783,11 +783,11 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     :is(#feed,#saved,#tefekkur) > .entry:nth-of-type(2n+1){scroll-snap-align:start;scroll-snap-stop:always}
   }
   /* Alçak bilgisayar penceresinde (yüksekliği 760'ın altında, iş yeri ekranı gibi) manzara pencerenin %35'ini geçmez (25 Aralık 2026).
-     Önce alttaki su kırpılır; yetmezse manzara soldan sağa yayılı kalıp dikey olarak basıklaşır, hiçbir yapının tepesi kesilmez.
-     En çok %30 basıklaşır, daha alçak pencerede orada durur. Geniş ekran, telefon ve tablet bu kuralın dışında. */
+     Manzara hiç kırpılmaz: deniz ve Kız Kulesi tam görünür, resim soldan sağa yayılı kalıp dikey olarak basıklaşır (28 Aralık 2026;
+     önceden alttaki su kesiliyordu). Doğal boyunun %57'sinden aşağı inmez, daha alçak pencerede orada durur. Geniş ekran, telefon ve tablet bu kuralın dışında. */
   @media (orientation:landscape) and (min-width:700px) and (max-height:759.98px) and (pointer:fine){
     .manzara{--dogal:calc(100vw * 512 / 2064);--boy:min(var(--dogal), max(35vh, calc(var(--dogal) * .574)));
-      height:var(--boy)!important;background-size:100% min(var(--dogal), calc(var(--boy) / .82))!important;background-position:50% 0%!important}
+      height:var(--boy)!important;background-size:100% 100%!important}
   }
   /* Geniş ve yüksek bilgisayar ekranında (en az 1600×760) manzaranın altında tek sıra, yan yana sekiz kart (22 Aralık 2026).
      Kart daraldığı için kaynak adı ile saat bir satırda, düğmeler alt satırda. Tefekkür dört sütun kalır: az sayıdaki yazı sola sıkışmasın.

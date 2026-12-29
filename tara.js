@@ -180,7 +180,8 @@ const KAYNAKLAR = [
   { ad:"TRT World", ulke:"Türkiye", tur:"ajans", url:"https://news.google.com/rss/search?q=site:trtworld.com+when:7d&hl=en-US&gl=US&ceid=US:en", kesfet:true, ucSaat:6,
     yasakAlan:/^(?:research\w*|www\.research\w*)\./i, yasakYol:/^\/(?:video|listen|podcasts?|live|sport|lifestyle|topics?|author)(?:\/|$)/i },
   { ad:"Cumhuriyet", ulke:"Türkiye", tur:"ajans", url:"https://www.cumhuriyet.com.tr/rss", yedek:"https://news.google.com/rss/search?q=site:cumhuriyet.com.tr+when:1d&hl=tr&gl=TR&ceid=TR:tr", yalnizTurkce:true, ucSaat:6,
-    yasakYol:/^\/(?:foto-?galeri|galeri|video|cumhuriyet-tv|astroloji|gurme|moda|otomotiv|oyun|yasam|spor|magazin|resmi-ilan\w*|hava-durumu|namaz-vakitleri|e-?gazete|haberleri|haber-kaynagi|is-dunyasi|kesfet)(?:\/|$)/i },
+    yasakYol:/^\/(?:foto-?galeri|galeri|video|cumhuriyet-tv|astroloji|gurme|moda|otomotiv|oyun|yasam|spor|magazin|resmi-ilan\w*|hava-durumu|namaz-vakitleri|e-?gazete|haberleri|haber-kaynagi|is-dunyasi|kesfet|tv-rehberi)(?:\/|$)/i,
+    yasakBaslik:/deprem mi oldu|son dakika deprem|doluluk oran|yüzde kaç oldu|saat kaçta|hangi kanalda|ne zaman,? nerede|nerede,? ne zaman|masterchef|survivor|cesedi bulundu|burç yorum|çekiliş sonuç|şans topu|sayısal loto|milli piyango sonuç|on numara|yeni bölüm|fragman/iu },
   { ad:"BirGün", ulke:"Türkiye", tur:"ajans", url:"https://www.birgun.net/rss/home", yalnizTurkce:true, yedek:"https://news.google.com/rss/search?q=site:birgun.net+when:1d&hl=tr&gl=TR&ceid=TR:tr" },
   // 15 Aralık 2026: Google Haberler soL'un haberlerinin bir kısmını hiç getirmiyordu (13 bin ton kayıp buğday haberi gibi) ve saatleri
   // üç saat erken veriyordu (sayfanın kendi yayın etiketi de üç saat erken). Kendi beslemesi yok; artık sitenin kendi haritasından:
@@ -417,10 +418,7 @@ const KAYNAKLAR = [
   { ad:"Time", ulke:"ABD", tur:"dergi", ucretli:true, url:"https://time.com/feed/", yedek:"https://news.google.com/rss/search?q=site:time.com+when:14d&hl=en-US&gl=US&ceid=US:en" },   // yeni; kendi beslemesi açılmazsa yedek yol
   { ad:"Bloomberg", ulke:"ABD", tur:"ajans", ucretli:true, url:"https://feeds.bloomberg.com/politics/news.rss", yedek:"https://news.google.com/rss/search?q=site:bloomberg.com/news+when:7d&hl=en-US&gl=US&ceid=US:en" },   // ✓ yeni; siyaset beslemesi
   { ad:"Fayn", ulke:"Türkiye", tur:"dergi", ucretli:true, url:"https://www.fayn.press/rss/", yedek:"https://news.google.com/rss/search?q=site:fayn.press+when:30d&hl=tr&gl=TR&ceid=TR:tr" },   // ✓ yeni; Ghost beslemesi, yazıların bir kısmı abonelere özel
-  // 29 Aralık 2026: kurucunun isteğiyle Aposto (2025'ten beri Paribu'nun). Yalnız imzalı yazılar (/s/ adresleri); numaralı kısa notlar,
-  // günlük bültenler (/i/) ve piyasa kapanışları alınmaz. Bağlantısı henüz çözülmemiş kayıtta aynı eleme başlıktan yapılır.
-  { ad:"Aposto", ulke:"Türkiye", tur:"dergi", ucretli:true, url:"https://news.google.com/rss/search?q=site:aposto.com/s+when:30d&hl=tr&gl=TR&ceid=TR:tr", kesfet:true, yalnizTurkce:true, baslikImza:true,
-    yalnizYol:/^\/(?:[a-z-]+\/)?s\/(?![0-9a-f]{24}\/?$)[^/]+\/?$/i, yasakBaslik:/^📮|piyasa kapanışı|^.{170,}$|\|\s*\d{1,2} \p{L}+ 20\d\d/iu },
+  // Aposto 29 Aralık 2026'da eklendi, aynı gün kurucunun kararıyla çıkarıldı: Google Haberler yazıyla kısa notu ayırt ettirmiyor.
 
   // -- Türkiye'den kültür ve edebiyat dergileri (7 Kasım 2026) --
 ];
@@ -484,7 +482,15 @@ function tarihOku(x) {
 /* 29 Aralık 2026: Crisis Group beslemesi tarihi "Friday, December 18, 2026 - 17:40" diye, Arapça yazılarda "الجمعة, ديسمبر 18, 2026 - 17:42"
    diye yazıyor. Okunamadığı için kaynağın 70 yazısının hepsi akışın en dibinde kalıyordu. Bu biçim standart tarihe çevrilir (Brüksel saati). */
 const AY_ADLARI = { january:1, february:2, march:3, april:4, may:5, june:6, july:7, august:8, september:9, october:10, november:11, december:12,
-  "يناير":1, "فبراير":2, "مارس":3, "أبريل":4, "ابريل":4, "إبريل":4, "مايو":5, "يونيو":6, "يوليو":7, "أغسطس":8, "اغسطس":8, "سبتمبر":9, "أكتوبر":10, "اكتوبر":10, "نوفمبر":11, "ديسمبر":12 };
+  "يناير":1, "فبراير":2, "مارس":3, "أبريل":4, "ابريل":4, "إبريل":4, "مايو":5, "يونيو":6, "يوليو":7, "أغسطس":8, "اغسطس":8, "سبتمبر":9, "أكتوبر":10, "اكتوبر":10, "نوفمبر":11, "ديسمبر":12,
+  // aynı beslemede Fransızca ("Vendredi, décembre 18, 2026 - 14:29"), Çince ("星期二, 十二月 22, 2026 - 11:11") ve öbür dillerin yazıları
+  janvier:1, "février":2, mars:3, avril:4, mai:5, juin:6, juillet:7, "août":8, septembre:9, octobre:10, novembre:11, "décembre":12,
+  enero:1, febrero:2, marzo:3, abril:4, mayo:5, junio:6, julio:7, agosto:8, septiembre:9, setiembre:9, octubre:10, noviembre:11, diciembre:12,
+  janeiro:1, fevereiro:2, "março":3, maio:5, junho:6, julho:7, setembro:9, outubro:10, novembro:11, dezembro:12,
+  "январь":1, "февраль":2, "март":3, "апрель":4, "май":5, "июнь":6, "июль":7, "август":8, "сентябрь":9, "октябрь":10, "ноябрь":11, "декабрь":12,
+  "января":1, "февраля":2, "марта":3, "апреля":4, "мая":5, "июня":6, "июля":7, "августа":8, "сентября":9, "октября":10, "ноября":11, "декабря":12,
+  "січня":1, "лютого":2, "березня":3, "квітня":4, "травня":5, "червня":6, "липня":7, "серпня":8, "вересня":9, "жовтня":10, "листопада":11, "грудня":12,
+  "一月":1, "二月":2, "三月":3, "四月":4, "五月":5, "六月":6, "七月":7, "八月":8, "九月":9, "十月":10, "十一月":11, "十二月":12 };
 function tarihDuzle(x) {
   if (!x || tarihOku(x)) return x;
   const m = /^[^,،]+[,،]\s*([\p{L}\p{M}]+)\s+(\d{1,2})[,،]\s*(\d{4})\s*-\s*(\d{1,2}):(\d{2})$/u.exec(String(x).trim());
@@ -2956,15 +2962,20 @@ function otagYaz(sonuc) {
         if (e.ara !== undefined && e.baslik === y.baslik) y.ara = e.ara;
       }
 
-      // baslikImza: başlığın sonundaki " — Ad Soyad" yazarın adıdır, " — Aposto" yayının adı
-      if (k.baslikImza) for (const y of yeni) {
-        const m = /^(.{12,}?)\s+—\s+((?:\p{Lu}[\p{L}.'’-]*\s*){1,5})$/u.exec(y.baslik);
-        if (m) { y.baslik = m[1].trim(); if (!y.yazar && !kendiAdi(k).includes(m[2].trim())) y.yazar = m[2].trim(); }
+      // ilkGorulme: beslemesi tarih vermeyen kaynakta (Nikkei Asia) yeni yazı bir önceki taramayla bu tarama arasında çıkmıştır; tarihi o
+      // aralığın başı sayılır. Tarama anı yazılınca kaynağın yazıları her seferinde akışın en üstüne oturuyordu. Nikkei aynı yazıyı başka
+      // bölümün adresiyle yeniden koyuyor: başlığı arşivde olan yazı yeni sayılmaz, eski kaydının tarihi ve paylaşım kodu sürer.
+      // Arşivdeki tarihsiz eski yazılara dokunulmaz.
+      if (k.ilkGorulme && eskiler.size) {
+        const eskiBas = new Map(eskiKayit.yazilar.map(y => [String(y.baslik).toLocaleLowerCase("tr").trim(), y]));
+        const son = Date.parse(onceki.guncellendi || ""), an = new Date(son > Date.now() - 6*3600e3 && son < Date.now() ? son : Date.now()).toUTCString();
+        for (const y of yeni) {
+          if (y.tarih || eskiler.has(y.id)) continue;
+          const e = eskiBas.get(String(y.baslik).toLocaleLowerCase("tr").trim());
+          if (!e) { y.tarih = y.ytarih = an; continue; }
+          for (const a of ["id", "link", "tarih", "ytarih", "pay", "gorsel", "gb", "ozet", "zng", "zng2", "ara", "yazar"]) if (e[a] !== undefined && e[a] !== "") y[a] = e[a];
+        }
       }
-      // ilkGorulme: beslemesi tarih vermeyen kaynakta (Nikkei Asia) yeni yazının tarihi, robotun onu ilk gördüğü andır. Tarihsiz yazılar
-      // akışın dibine düşüyordu. Arşivdeki eski yazılara dokunulmaz.
-      if (k.ilkGorulme && eskiler.size) for (const y of yeni)
-        if (!y.tarih && !eskiler.has(y.id)) y.tarih = y.ytarih = new Date().toUTCString();
 
       // beslemede özet ya da görsel yoksa yazının kendi sayfasından tamamla (her yazı için bir kez; Google Haberler sayfasını yorma)
       // özeti olmayanlar bir kez daha denenir (zng2): artık sayfanın ilk paragrafına da bakılıyor

@@ -1033,7 +1033,68 @@ const ARSIV_SAYFA = /\barchiv(?:e|es|o|os)\b.{0,60}\b(?:page|página|pagina|sayf
 const ARSIV_ETIKET = /^(?:[^\s:|]+\s+){0,10}archiv(?:es|os)(?:\s*[-–|]\s*[^-–|]{1,40})?$|^archives (?:des?|du|de la|de l['’])\s?\S|^(?:monthly |daily |yearly )?archives?:\s|^news archives for\b|^tag\/\w+:/i;
 const arsivSayfasi = y => { const b = String(y.baslik || "").trim(); return ARSIV_SAYFA.test(b) || (ARSIV_ETIKET.test(b) && String(y.ozet || "").length < 60); };
 
+/* ---------- Yazı olmayan sayfalar ve kurum logoları (30 Aralık 2026) ----------
+   Google Haberler kurum sitelerinin arama sonucu, etiket, yazar, bölüm, dosya ve kaynak gösterme sayfalarını da haber diye veriyor
+   ("working groups - Center For Global Development", "Ecology - Knowable Magazine", "values.php", "Tag: Axios", "APA - Ipea").
+   Yalnız adresinden ya da başlığının biçiminden kesin anlaşılanlar elenir; kısa ama gerçek başlıklara dokunulmaz. */
+const SAYFA_YOLU = new RegExp("/citationstylelanguage/|/(?:site-)?search(?:-jobs)?(?:/|$)|/(?:buscar|like|latest_more|values|export_values|forgot_password)\\.php|/login(?:/|$)|/test-impact-page|" +
+  "/(?:authors?|contributors?|yazar|etiket(?:ler)?|tags?|tagged|keywords|our-experts|experts?|personas?|person|people|staff|mots-cles-thematiques|download-category|category)/[^/]+/?$|" +
+  "/yazarlar/[^/]+\\.html$|/page/\\d{1,4}/?$|\\.(?:xlsx?|csv|docx?|pptx?|zip)$", "i");
+const SAYFA_BASLIGI = new RegExp("(?:^|[-–—|]\\s*)Page:?\\s\\d+$|^Page: \\d+|\\s\\d+ Page$|^Laman \\d+$|^(?:Tag|Etiqueta|Author|Autor|Etiket): |^Palavras-chave |[-–] (?:Language|Place|Genre|Author|Translator)\\(s\\)$|" +
+  "• (?:Personen|Veranstaltungsorte)$|\\[Biblioteca Lima ?\\]$|\\.(?:csv|xlsx?|docx?|pptx?|php)(?: - .{2,60})?$|^[0-9a-f]{24,}$|^image-[0-9a-f]{6,}$|^PptxGenJS Presentation$|^Presentación de PowerPoint$|^PowerPoint Presentation$|" +
+  "^(?:www\\.)?[a-z0-9-]+(?:\\.[a-z]{2,4}){1,2}$|^Forgotten password$|^Inicio de sesión$", "i");
+const BOLUM_BASLIGI = new Set(("home news events event publications publication podcast podcasts topics contributors newsroom statistics gallery noticias prensa pdf xls csv research posts headlines encuesta testimonies " +
+  "publikationen actividades revista comunicado society audio authors investigaciones news-information events-events news-events").split(" "));
+/* Başlığın sonundaki kurum adı: "… - Knowable Magazine", "… – SAIIA", "… - Center For Global Development" (CGD). Varsa [başlık, ek] döner. */
+function kurumEki(baslik, kaynakAd) {
+  const m = String(baslik || "").trim().match(/^(.+?)\s+[|–—-]\s+([^|–—]{2,60})$/);
+  if (!m) return null;
+  const son = m[2].replace(/^.*\s-\s/, ""), bas = m[2] === son ? m[1] : String(baslik).trim().slice(0, -son.length).replace(/\s+-\s+$/, "");
+  const sade = x => baslikAnahtari(x).replace(/^the /, "").trim(), ek = sade(son), ad = sade(kaynakAd);
+  if (!ek || !ad || !bas.trim()) return null;
+  const basHarf = ek.split(" ").map(w => w[0]).join(""), basHarfB = ek.split(" ").filter(w => !/^(for|of|the|and|on|in|de|del|la)$/.test(w)).map(w => w[0]).join("");
+  const kelime = (a, b) => (" " + a + " ").includes(" " + b + " ");
+  const uyar = ek === ad || (ad.length >= 3 && kelime(ek, ad) && ek.split(" ").length <= ad.split(" ").length + 4) || (ek.length >= 4 && kelime(ad, ek)) ||
+    (ad.length >= 3 && ad.indexOf(" ") < 0 && ek.indexOf(" ") > 0 && (basHarf === ad || basHarfB === ad));
+  return uyar ? [bas.trim(), son] : null;
+}
+function sayfaMi(y, kaynakAd) {
+  const b = String(y.baslik || "").trim();
+  let u = null; try { u = new URL(y.link); } catch (e) {}
+  if (u && !/(^|\.)news\.google\.com$/.test(u.hostname)) {
+    if (SAYFA_YOLU.test(u.pathname)) return true;
+    if (/[?&]f(?:%5B|\[)\d+(?:%5D|\])=/i.test(u.search)) return true;                    // süzgeçli liste
+  }
+  const e = kurumEki(b, kaynakAd), bas = e ? e[0] : b;
+  if (SAYFA_BASLIGI.test(b) || SAYFA_BASLIGI.test(bas) || /\\u00[0-9a-f]{2}/i.test(b)) return true;    // sayfa kodu başlığa karışmış
+  if (y.ozet) return false;
+  if (BOLUM_BASLIGI.has(bas.toLowerCase())) return true;
+  return !!e && !/[\d?!:]/.test(bas) && bas.split(/\s+/).length <= 3;                     // "Ecology - Knowable Magazine", "Virginie Efira – Notebook"
+}
+/* Fotoğraf yerine gelen kurum logosu ve genel paylaşım resmi: kart boş logo göstermesin, ankalar uçsun. Adından anlaşılanlar (yeni yüklenmiş haber görselleri hariç);
+   ayrıca bir kaynağın sekiz ve daha çok yazısında aynı duran, son ayların yüklemesi olmayan resim. Bulunanlar kaynağın kaydında (genelResim) saklanır. */
+const LOGO_RESMI = new RegExp("(?:^|[_.-])logo(?:[_.-]?[a-z0-9@]+)*\\.(?:png|jpe?g|svg|webp)$|^logo[^/]*$|^no-?image|placeholder|^(?:opengraph|og-image|og-card[\\w-]*|og-logo|social|social-share|social-image|default|default-meta-image|default_image|imagen-default[\\w-]*|metaimage)\\.|" +
+  "_default_image|facebook-default|identificador_vertical", "i");
+const resimAnahtari = g => String(g || "").split("?")[0];
+function genelResimleriAyikla(sonuc, onceki) {
+  let silinen = 0;
+  const yil = t => new Date(t).getFullYear(), taze = new RegExp("/(?:" + yil(Date.now()) + "|" + yil(Date.now() - 120 * 864e5) + ")(?:[-/_]|\\d{2}/)");
+  for (const [ad, k] of Object.entries(sonuc.kaynaklar)) {
+    const bilinen = new Set([...((onceki.kaynaklar[ad] || {}).genelResim || []), ...(k.genelResim || [])]), say = new Map();
+    for (const y of k.yazilar || []) if (y.gorsel) { const g = resimAnahtari(y.gorsel); say.set(g, (say.get(g) || 0) + 1); }
+    for (const [g, n] of say) if (n >= 8 && !taze.test(g)) bilinen.add(g);
+    for (const y of k.yazilar || []) {
+      if (!y.gorsel) continue;
+      const g = resimAnahtari(y.gorsel);
+      if (bilinen.has(g) || (!taze.test(g) && LOGO_RESMI.test(g.slice(g.lastIndexOf("/") + 1)))) { y.gorsel = ""; delete y.gb; silinen++; }
+    }
+    if (bilinen.size) k.genelResim = [...bilinen].slice(-20);
+  }
+  return silinen;
+}
+
 function copMu(y, kaynakAd) {
+  if (sayfaMi(y, kaynakAd)) return true;                                                      // liste, etiket, dosya ve bölüm sayfaları
   let yol = null; try { yol = new URL(y.link).pathname; } catch (e) {}
   if (YAZI_DEGIL.test(String(y.baslik || "").trim())) return true;                          // iş ilanı, ihale, kayıt, arşiv sayfası
   if (arsivSayfasi(y)) return true;                                                           // etiket, yazar ve ay dizini
@@ -3125,7 +3186,7 @@ function otagYaz(sonuc) {
         !gelenler.has(y.id) && !basliklar.has(String(y.baslik).toLocaleLowerCase("tr")) && !copMu(y, k.ad) &&
         !(k.yalnizTurkce && ingilizceBaslik(y.baslik))));
       if (k.saatDuzelt) for (const y of birlesik) if (!y.sd) saatiDuzelt(y, k.saatDuzelt);
-      for (const y of birlesik) { sayiBasligi(y); ahramKuyrugu(y, k.ad); if (!y.pay) y.pay = payKodu(y); if (!y.yazar) { const a = onEkYazar(y.ozet); if (a) y.yazar = a; } y.ozet = ozetDuzelt(y.ozet, y.baslik, y.yazar); }
+      for (const y of birlesik) { sayiBasligi(y); ahramKuyrugu(y, k.ad); { const e = kurumEki(y.baslik, k.ad); if (e && e[0].length >= 12) y.baslik = e[0]; } if (!y.pay) y.pay = payKodu(y); if (!y.yazar) { const a = onEkYazar(y.ozet); if (a) y.yazar = a; } y.ozet = ozetDuzelt(y.ozet, y.baslik, y.yazar); }
       const gorulen = new Set();
       const tekil = birlesik.filter(y => (gorulen.has(y.pay) ? false : (gorulen.add(y.pay), true)) && !ajansGurultusu(y, k));
       birlesik.length = 0; birlesik.push(...tekil);
@@ -3137,7 +3198,7 @@ function otagYaz(sonuc) {
       }, yol === "yedek" ? { yol: "yedek" } : {}, (dil || eskiKayit.dil) ? { dil: dil || eskiKayit.dil } : {}, kimlikBilgisi);
       console.log(`✓ ${k.ad} — ${yeni.length} yeni, toplam ${birlesik.length}${yol === "yedek" ? " (yedek yoldan)" : ""}`);
     } catch (e) {
-      for (const y of eskiKayit.yazilar) { sayiBasligi(y); ahramKuyrugu(y, k.ad); if (!y.pay) y.pay = payKodu(y); if (!y.yazar) { const a = onEkYazar(y.ozet); if (a) y.yazar = a; } y.ozet = ozetDuzelt(y.ozet, y.baslik, y.yazar); }
+      for (const y of eskiKayit.yazilar) { sayiBasligi(y); ahramKuyrugu(y, k.ad); { const e = kurumEki(y.baslik, k.ad); if (e && e[0].length >= 12) y.baslik = e[0]; } if (!y.pay) y.pay = payKodu(y); if (!y.yazar) { const a = onEkYazar(y.ozet); if (a) y.yazar = a; } y.ozet = ozetDuzelt(y.ozet, y.baslik, y.yazar); }
       const gorulen = new Set();
       const yazilar = ortakOzetleriAyikla(profilKumesiniAyikla(eskiKayit.yazilar, k.ad).filter(y => !copMu(y, k.ad) && !ajansGurultusu(y, k) && (gorulen.has(y.pay) ? false : (gorulen.add(y.pay), true))));
       const h = hataSabri(eskiKayit, e.message, yazilar.length);
@@ -3173,6 +3234,7 @@ function otagYaz(sonuc) {
 
   // Görseli eksik yazılar yayıncının haber site haritasından tamamlanır (Google Haberler çözücüsünden önce:
   // başlıktan eşleşen bağlantılar onun sınırlı hakkını harcamasın)
+  try { console.log(`Kurum logosu: ${genelResimleriAyikla(sonuc, onceki)} yazıdan çıkarıldı`); } catch (e) { console.log("Kurum logosu ayıklama atlandı: " + e.message); }
   try { await haritaGorselleri(sonuc); } catch (e) { console.log("Haber site haritaları atlandı: " + e.message); }
 
   // Google Haberler baglantilarini yayincinin adresine cevir: butun kaynaklardan, en yeni yazilar once.
@@ -3238,6 +3300,7 @@ function otagYaz(sonuc) {
   // Sitesi sunucuya kapalı, beslemesi fotoğrafsız kaynaklar: görsel yayının kendi Bluesky kartından
   try { await blueskyGorselleri(sonuc); } catch (e) { console.log("Bluesky görselleri atlandı: " + e.message); }
 
+  try { genelResimleriAyikla(sonuc, onceki); } catch (e) {}      // sonradan bulunan resimler için bir kez daha
   try { await gorselleriBuyut(sonuc); } catch (e) { console.log("Görsel büyütme atlandı: " + e.message); }
 
   try { numaraSirasi(sonuc); } catch (e) { console.log("Numara sırası atlandı: " + e.message); }

@@ -1610,6 +1610,58 @@ function paylasimSayfalariniYaz(sonuc) {
   console.log(`paylaşım sayfaları: ${yeni} yeni, ${guncel} güncellendi${ertelenen ? `, ${ertelenen} sonraki taramalara kaldı` : ""}${eskiKaldi ? `, ${eskiKaldi} eski sayfa olduğu gibi bırakıldı` : ""}`);
 }
 
+/* ---------- Tefekkür paylaşım kartları (30 Aralık 2026) ----------
+   Tefekkür yazısının paylaşım kartı İdrak'taki haberin kartıyla aynıdır: başlık; "yazar · Türkan İdrak Tefekkür — özet"; üstte
+   Türkan bandı, altında yazının kapak resmi. Bilgiler tefekkur.json'dan alınır, elle ayar gerekmez: listedeki eski ve yeni bütün
+   yazılar her taramada denetlenir, yalnız eksik ya da farklı olan etiketler düzeltilir. Yazının kendisine dokunulmaz.
+   Kapağı olmayan yazı, görselsiz haberdeki gibi paylas2.jpg ile çıkar. Bantlı görsel sayfaya yazılmadan önce gerçekten açılıp
+   ölçüsüne bakılır; tutmazsa eski görsel kalır, sonraki taramada yeniden denenir. */
+async function bantliGorselSaglam(u) {
+  try {
+    const r = await fetch(u, { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "user-agent": TARAYICI } });
+    if (!r.ok || !/^image\/jpe?g/i.test(r.headers.get("content-type") || "") || /err=/i.test(r.headers.get("cf-resized") || "")) return false;
+    const o = jpegOlcu(Buffer.from(await r.arrayBuffer()));
+    return !!o && o.w === 1200 && o.h === 630;
+  } catch (e) { return false; }
+}
+function ogEtiketi(sayfa, ad, deger) {
+  const yeni = `<meta property="${ad}" content="${kacis(deger)}">`;
+  const eski = new RegExp(`<meta property="${ad}" content="[^"]*">`);
+  if (eski.test(sayfa)) return sayfa.replace(eski, () => yeni);
+  return sayfa.replace("</head>", () => yeni + "\n</head>");
+}
+async function tefekkurKartlari() {
+  let liste = [];
+  try { liste = JSON.parse(fs.readFileSync("tefekkur.json", "utf8")); } catch (e) { return; }
+  let duzelen = 0, bekleyen = 0;
+  for (const t of Array.isArray(liste) ? liste : []) {
+    try {
+      const dosya = String((t && t.yol) || "");
+      if (!/^tefekkur-[\w-]+\.html$/.test(dosya) || !t.baslik || !fs.existsSync(dosya)) continue;
+      const eski = fs.readFileSync(dosya, "utf8");
+      const kafa = eski.indexOf("</head>");
+      if (kafa < 0) continue;
+      let ust = eski.slice(0, kafa + 7);
+      ust = ogEtiketi(ust, "og:title", t.baslik);
+      ust = ogEtiketi(ust, "og:description", [t.yazar, AD].filter(Boolean).join(" · ") + (t.ozet ? " — " + t.ozet : ""));
+      let resim = "";
+      if (!t.gorsel) resim = TABAN + "paylas2.jpg";
+      else if (DONUSTURME && MUHUR) {
+        const kapak = /^https?:\/\//.test(t.gorsel) ? t.gorsel : TABAN + String(t.gorsel).replace(/^\/+/, "");
+        resim = TABAN + "cdn-cgi/image/" + muhurAyar() + "/" + kapak;
+        if (!ust.includes(`content="${kacis(resim)}"`) && !(await bantliGorselSaglam(resim))) { resim = ""; bekleyen++; }
+      }
+      if (resim) {
+        ust = ogEtiketi(ust, "og:image", resim);
+        ust = ogEtiketi(ust, "og:image:width", "1200");
+        ust = ogEtiketi(ust, "og:image:height", "630");
+      }
+      if (degistiyseYaz(dosya, ust + eski.slice(kafa + 7))) duzelen++;
+    } catch (e) { console.log(`Tefekkür kartı atlandı: ${(t && t.yol) || "?"} (${e.message})`); }
+  }
+  console.log(`Tefekkür paylaşım kartları: ${duzelen} düzeltildi${bekleyen ? `, ${bekleyen} yazının bantlı görseli henüz açılmadı, sonraki taramada denenecek` : ""}`);
+}
+
 /* ---------- site dosyaları ---------- */
 function degistiyseYaz(dosya, icerik) {
   let eski = null;
@@ -3151,5 +3203,6 @@ function otagYaz(sonuc) {
   try { DONUSTURME = await donusturmeDurumu(); } catch (e) { console.log("Paylaşım görseli denemesi atlandı: " + e.message); }
   try { await bskyDonusumDene(sonuc); } catch (e) { BSKY_DONUSUR = false; }
   paylasimSayfalariniYaz(sonuc);
+  try { await tefekkurKartlari(); } catch (e) { console.log("Tefekkür kartları atlandı: " + e.message); }
   siteDosyalari(onceki.taban || PAGES_ADRESI);
 })();

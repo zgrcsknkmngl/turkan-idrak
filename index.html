@@ -486,6 +486,8 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .tef-kart::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:8px;background:linear-gradient(90deg,var(--ember) 0 50%,var(--turkuaz) 50% 100%)}
   /* Tefekkür yazısı uygulamanın içinde okunur: başlık, panorama ve kaydırma şeridi yerinde kalır */
   .tef-oku{padding:18px 0 8px}
+  /* Tefekkür yazıları seçilip kopyalanmaz (30 Aralık 2026); paylaş düğmesi, bağlantılar, çeviri ve ekran okuyucu etkilenmez */
+  .tef-oku,.tef-oku *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .tef-entry .yazi{cursor:pointer}
   .tef-oku .tef-acts{margin:4px 0 22px;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
   .tef-oku .tef-metin > .tef-acts:last-child{margin-top:26px}
@@ -2448,6 +2450,11 @@ function kalkanKur(){
   const g = gorunum();
   if(yazili) adimEkle(yazili, "kalkan", g, ustGorunum(g), g);
 }
+/* Tefekkür yazısı kopyalanmaz, sürüklenip alınmaz, resmine uzun basınca indirme listesi açılmaz (30 Aralık 2026). Bağlantılar serbest. */
+["copy","cut","dragstart","selectstart","contextmenu"].forEach(ad => document.addEventListener(ad, e => {
+  const el = e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement);
+  if(el && el.closest(".tef-oku") && !(ad === "contextmenu" && el.closest("a"))) e.preventDefault();
+}, true));
 document.addEventListener("click", e => { if(!e.isTrusted) return; adimAtildi = false; geriTutuldu = false; setTimeout(() => { kalkanKur(); geriBekciGuncelle(); }, 0); }, true);
 try{ history.scrollRestoration = "manual"; }catch(_){}
 try{ if(/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem("ti.uygulama", "1"); }catch(_){}

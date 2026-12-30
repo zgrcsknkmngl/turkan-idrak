@@ -1630,6 +1630,17 @@ function ogEtiketi(sayfa, ad, deger) {
   if (eski.test(sayfa)) return sayfa.replace(eski, () => yeni);
   return sayfa.replace("</head>", () => yeni + "\n</head>");
 }
+/* Yazının kendi sayfasında da metin seçilip kopyalanmaz (30 Aralık 2026); bağlantılar, çeviri ve ekran okuyucu etkilenmez.
+   Eski ve yeni bütün yazılara robot ekler; burası değişirse sayfalardaki bölüm de kendiliğinden yenilenir. */
+const TEF_KORUMA = `<!--tef-koruma--><style>article,article *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>` +
+  `<script>["copy","cut","dragstart","selectstart","contextmenu"].forEach(function(ad){document.addEventListener(ad,function(e){` +
+  `var el=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);` +
+  `if(el&&el.closest("article")&&!(ad==="contextmenu"&&el.closest("a")))e.preventDefault()},true)})</script><!--/tef-koruma-->`;
+function korumaEkle(ust) {
+  const var_ = /<!--tef-koruma-->[\s\S]*?<!--\/tef-koruma-->/;
+  if (var_.test(ust)) return ust.replace(var_, () => TEF_KORUMA);
+  return ust.replace("</head>", () => TEF_KORUMA + "\n</head>");
+}
 async function tefekkurKartlari() {
   let liste = [];
   try { liste = JSON.parse(fs.readFileSync("tefekkur.json", "utf8")); } catch (e) { return; }
@@ -1641,7 +1652,7 @@ async function tefekkurKartlari() {
       const eski = fs.readFileSync(dosya, "utf8");
       const kafa = eski.indexOf("</head>");
       if (kafa < 0) continue;
-      let ust = eski.slice(0, kafa + 7);
+      let ust = korumaEkle(eski.slice(0, kafa + 7));
       ust = ogEtiketi(ust, "og:title", t.baslik);
       ust = ogEtiketi(ust, "og:description", [t.yazar, AD].filter(Boolean).join(" · ") + (t.ozet ? " — " + t.ozet : ""));
       let resim = "";

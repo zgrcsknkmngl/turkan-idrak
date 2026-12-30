@@ -1489,8 +1489,8 @@ const DONUSTURME_AYAR = "width=1200,height=630,fit=cover,gravity=auto,quality=80
 
 /* ---------- Mühür (4 Aralık 2026) ----------
    Fotoğraflı yazının paylaşım görseli: en üstte Türkan'ın lacivert bandı (amblem, "Türkan İdrak Tefekkür", slogan), altında üç
-   renkli ince çizgi, onun altında yazının fotoğrafı. Bant fotoğrafın üstüne binmez: fotoğraf 1200×498'e kırpılır, üstüne 132
-   piksellik lacivert pay eklenir, bant (paylas-bant3.png; 30 Aralık 2026'dan beri yuvarlak ankalı ve kısa, önceden 154 pikseldi) o paya çizilir. Hepsini Cloudflare'in görsel dönüştürmesi yapar; dosya
+   renkli ince çizgi, onun altında yazının fotoğrafı. Bant fotoğrafın üstüne binmez: fotoğraf 1200×486'ya kırpılır, üstüne 144
+   piksellik lacivert pay eklenir, bant (paylas-bant4.png; 30 Aralık 2026'dan beri yuvarlak ankalı ve kısa, önceden 154 pikseldi. WhatsApp görselin üstünden ve altından ~10'ar piksel kırpıyor: ankanın üstünde 14 piksel pay bu yüzden var, daha da kısaltılmaz) o paya çizilir. Hepsini Cloudflare'in görsel dönüştürmesi yapar; dosya
    üretilmez, depo büyümez.
    Kaynağın adı görsele yazılmaz: Cloudflare'in yazı katmanı bağlantıyla verilen yazı boyutunu kabul etmiyor (hata 9401, Aralık
    2026), WhatsApp'ın küçülttüğü görselde zaten okunmaz; ad önizlemenin yazısında ve paylaşım mesajında var.
@@ -1510,8 +1510,8 @@ let MUHUR = false;
 let KIRPMA = "auto";
 const KIRPMA_SIRASI = ["face", "(x=0.5,y=0.33)"];          // önce yüz, sonra üstten üçte bir
 function muhurAyar(kirpma = KIRPMA) {
-  return "width=1200,height=498,fit=cover,gravity=" + kirpma + ",border=(color=%230A1628,top=132,right=0,bottom=0,left=0)," +
-    "draw=((url=/paylas-bant3.png,top=0,left=0)),quality=82,format=jpeg";
+  return "width=1200,height=486,fit=cover,gravity=" + kirpma + ",border=(color=%230A1628,top=144,right=0,bottom=0,left=0)," +
+    "draw=((url=/paylas-bant4.png,top=0,left=0)),quality=82,format=jpeg";
 }
 // JPEG'in ölçüsünü başlığından okur (SOF bölümü; düz ve aşamalı JPEG)
 function jpegOlcu(b) {

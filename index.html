@@ -2272,7 +2272,7 @@ async function tefYaziyiCevir(yol){
 async function tefAc(yol, gecmiseYaz = true){
   const ac = () => { S.tefAcik = yol; S.ekran = "tefekkur"; S.tefCeviriAcik = false; };
   if(gecmiseYaz) gez("ic", ac);
-  else { ac(); ciz(); scrollTo({top:0}); }
+  else { ac(); ciz(); scrollTo({top:0}); geriBekciGuncelle(); }
   if(S.tefMetin[yol] !== undefined) return;
   try{
     const sayfa = new DOMParser().parseFromString(await yedekliGetir(yol, "metin"), "text/html");
@@ -2299,6 +2299,10 @@ const GORUNUM_ALANI = Object.keys(EV);
 const esitGorunum = (a, b) => !!a && !!b && GORUNUM_ALANI.every(k => (a[k] ?? EV[k]) === (b[k] ?? EV[k]));
 let adimAtildi = false, kendiGeri = false;
 var geriBekci = null, geriTutuldu = false, sonAdim = null;   // ana sayfada iki kez geri (17 Aralık 2026, aşağıda)
+/* Bir ekranın üstü (30 Aralık 2026): Tefekkür yazısının üstü Tefekkür listesi, öbür ekranların üstü İdrak · Tümü. Uygulama kaldığı yerden
+   ya da paylaşılan bağlantıyla açılınca geçmişte dönülecek adım yoktur; geri tuşu çıkmak yerine buraya döner. */
+const ustGorunum = g => g.tef ? {...EV, e:"tefekkur"} : EV;
+const tabanGorunumu = s => s.b || EV;                // en alttaki adımın gösterdiği ekran
 const bizimAdim = s => !!s && s.ti === 1;
 const simdikiAdim = () => bizimAdim(history.state) ? history.state : null;
 const dokunusVar = () => navigator.userActivation ? navigator.userActivation.isActive : true;
@@ -2334,18 +2338,22 @@ function konumaGit(s){
   if(el && el.offsetParent) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - c.ust));
   else scrollTo(0, (s && s.y) || 0);
 }
-function adimEkle(s, tur, g){
+function adimEkle(s, tur, g, taban, once){
   adimAtildi = true;
+  if(s.d === 0){
+    s = {...s, b: taban || EV};
+    if(once && !esitGorunum(once, s.b)) s = {...s, c:null, y:0, gs:40};   // altına başka bir ekran konuyor: baştan açılsın
+  }
   try{
     if(s.d === 0) history.replaceState(s, "", location.pathname);   // en alttaki adım hep yalın adreste: İdrak · Tümü
-    history.pushState({ti:1, d:s.d + 1, k:tur, g, o: s.d === 0 ? EV : s.g, oc:s.c, oy:s.y, ogs:s.gs}, "", adresi(g));
+    history.pushState({ti:1, d:s.d + 1, k:tur, g, o: s.d === 0 ? s.b : s.g, oc:s.c, oy:s.y, ogs:s.gs}, "", adresi(g));
   }catch(_){}
 }
 /* Bir dokunuşun ekranı değiştirmesinden sonra geçmiş ne olacak: geri mi gidilir, adım mı eklenir, adım mı güncellenir */
 function adimYaz(tur, s, yeni, once){
   const adres = adresi(yeni);
   if(s.d >= 1 && esitGorunum(yeni, s.o)){          // bir alttaki ekrana dönülüyor (aynı kaynak adına ikinci dokunuş, ×, ← Tefekkür…)
-    if(s.d >= 2 || !uygulamada()){ adimAtildi = true; kendiGeri = true; history.back(); return "geri"; }
+    if(s.d >= 2 || !uygulamada() || !esitGorunum(yeni, EV)){ adimAtildi = true; kendiGeri = true; history.back(); return "geri"; }
     yerDegistir({ti:1, d:1, k:"kalkan", g:yeni, o:s.o, oc:s.oc, oy:s.oy, ogs:s.ogs}, adres);   // ana ekrana dokunarak dönüldü; ilk geri basış yine tutulur
     return {c:s.oc, y:s.oy, gs:s.ogs};
   }
@@ -2358,7 +2366,7 @@ function adimYaz(tur, s, yeni, once){
     if(s.d === 0){ yerDegistir(s, adres); return null; }
     yerDegistir({ti:1, d:s.d, k: bosKalkan ? tur : s.k, g:yeni, o:s.o, oc:s.oc, oy:s.oy, ogs:s.ogs}, adres); return null;
   }
-  adimEkle(s, tur, yeni);
+  adimEkle(s, tur, yeni, !once || tur === "sekme" || esitGorunum(yeni, ustGorunum(once)) ? EV : {...once, pen:""}, once);
   return null;
 }
 /* Ekranı değiştiren dokunuşlar bunun içinden geçer: tur "sekme" (kategori çipi, alt şerit) ya da "ic" (kaynak, yazı, arama…) */
@@ -2383,7 +2391,7 @@ function pencereAcildi(){
   const g = gorunum();
   if(s.d >= 1 && s.g && s.g.pen){ yerDegistir({...s, g}, adresi(g)); return; }   // pencereden pencereye
   if(!dokunusVar()) return;
-  adimEkle(s, "pencere", g);
+  adimEkle(s, "pencere", g, {...g, pen:""});
   } finally { geriBekciGuncelle(); }
 }
 function pencereKapandi(){                           // okur pencereyi kapattı (boşluk, ×, Esc, dil seçimi)
@@ -2412,7 +2420,7 @@ function gorunumuKur(g){
 }
 function gorunumeDon(s, zorla){
   pencereleriKapat();
-  const hedef = {...(s.d === 0 ? EV : s.g), pen:""};
+  const hedef = {...(s.d === 0 ? tabanGorunumu(s) : s.g), pen:""};
   if(zorla || !esitGorunum({...gorunum(), pen:""}, hedef)){   // zorla: dokunuşla geri gidildi, durum önceden değişti ama ekran çizilmedi
     gorunumuKur(hedef);
     S.goster = Math.max(40, s.gs || 40);
@@ -2425,7 +2433,7 @@ function gorunumeDon(s, zorla){
 addEventListener("popstate", e => {
   const s = e.state, kendi = kendiGeri, onceki = sonAdim; kendiGeri = false;
   // ana sayfanın kendi adımından (kalkan ya da İdrak · Tümü'yü gösteren başka bir adım) ana sayfaya dönüldüyse ilk geri basış tutulmuş demektir
-  if(bizimAdim(s) && s.d === 0) geriTutuldu = !!(onceki && onceki.d >= 1 && esitGorunum(onceki.g, EV));
+  if(bizimAdim(s) && s.d === 0) geriTutuldu = !!(onceki && onceki.d >= 1 && esitGorunum(onceki.g, EV) && esitGorunum(tabanGorunumu(s), EV));
   if(bizimAdim(s)){ gorunumeDon(s, kendi); geriBekciGuncelle(); return; }
   if(s && s.tef){ tefAc(s.tef, false); geriBekciGuncelle(); return; }     // önceki sürümün eklediği Tefekkür adımı
   const h = location.hash.slice(1);
@@ -2437,7 +2445,8 @@ function kalkanKur(){
   if(adimAtildi || !uygulamada()) return;
   const s = simdikiAdim(); if(!s || s.d !== 0 || !dokunusVar()) return;
   const yazili = konumuYaz();
-  if(yazili) adimEkle(yazili, "kalkan", gorunum());
+  const g = gorunum();
+  if(yazili) adimEkle(yazili, "kalkan", g, ustGorunum(g), g);
 }
 document.addEventListener("click", e => { if(!e.isTrusted) return; adimAtildi = false; geriTutuldu = false; setTimeout(() => { kalkanKur(); geriBekciGuncelle(); }, 0); }, true);
 try{ history.scrollRestoration = "manual"; }catch(_){}
@@ -2449,19 +2458,36 @@ if(!simdikiAdim()) yerDegistir({ti:1, d:0, k:"taban", g:EV}, location.href);
    ilk basış uygulamayı kapatıyordu. Bu durumlar için Chrome'un geri tuşu dinleyicisi (CloseWatcher) kurulur: dokunuş istemez, geri
    basışı bir kez karşılar. Yalnız ana sayfada, altında uygulama içi adım yokken (d: 0) ve ilk basış henüz tutulmamışken kurulur;
    kalkan ya da ana sayfanın kendi adımı ilk basışı zaten tuttuysa kurulmaz, böylece hiçbir durumda üç basış gerekmez.
-   Ana sayfa dışındaki ekranlarda, tarayıcıda, faresi olan cihazlarda ve açılış videosu sürerken hiçbir şey değişmez. */
+   Ana sayfa dışında da (30 Aralık 2026) altında dönülecek adım yoksa kurulur: kaldığı yerden ya da bağlantıyla açılan ekrandan
+   geri basınca uygulama kapanmaz, bir üst ekrana dönülür. Tarayıcıda, faresi olan cihazlarda ve açılış videosu sürerken hiçbir şey değişmez. */
 function anaSayfada(){ return esitGorunum(gorunum(), EV); }
+/* Açık ekrana geçmişe adım eklenmeden gelindi mi: en alttaki adımda ana sayfadan başka ekran ya da uygulama açıkken gelen bağlantı */
+function adimsizEkran(s){
+  const g = gorunum();
+  return s.d === 0 ? !esitGorunum(g, EV) : !!g.tef && !!s.g && s.g.tef !== g.tef;
+}
+function usteDon(){
+  const s = simdikiAdim(), hedef = {...ustGorunum(gorunum()), pen:""};
+  pencereleriKapat(); gorunumuKur(hedef); S.goster = 40; okurDokundu = true; geriTutuldu = false;
+  if(s) yerDegistir(s.d === 0 ? {...s, b:hedef, c:null, y:0, gs:40} : {...s, g:hedef, c:null, y:0, gs:40}, s.d === 0 ? location.pathname : adresi(hedef));
+  ciz(); scrollTo(0, 0);
+}
 function geriBekciGuncelle(){
   let gerek = false;
   try{
     sonAdim = simdikiAdim();
-    gerek = typeof CloseWatcher === "function" && !geriTutuldu && !!sonAdim && sonAdim.d === 0 && anaSayfada()
+    gerek = typeof CloseWatcher === "function" && !!sonAdim && (adimsizEkran(sonAdim) || (!geriTutuldu && sonAdim.d === 0 && anaSayfada()))
       && uygulamada() && !matchMedia("(pointer:fine)").matches && !document.documentElement.classList.contains("acilis-var");
   }catch(_){ gerek = false; }
   if(gerek && !geriBekci){
     try{
       const b = new CloseWatcher();
-      b.onclose = () => { if(geriBekci === b){ geriBekci = null; geriTutuldu = true; } };   // ilk basış tutuldu; ikincisi uygulamayı kapatır
+      b.onclose = () => {
+        if(geriBekci !== b) return;
+        geriBekci = null; const s = simdikiAdim();
+        if(s && adimsizEkran(s)){ usteDon(); setTimeout(geriBekciGuncelle, 0); return; }
+        geriTutuldu = true;                            // ilk basış tutuldu; ikincisi uygulamayı kapatır
+      };
       geriBekci = b;
     }catch(_){ geriBekci = null; }
   } else if(!gerek && geriBekci){

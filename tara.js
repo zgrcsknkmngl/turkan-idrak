@@ -574,6 +574,36 @@ function varlikTemizle(y) {
   for (const a of ["baslik", "ozet", "yazar"]) if (y[a] && VARLIK_IZI.test(y[a])) y[a] = coz(y[a]).replace(/\s+/g, " ").trim();
 }
 
+/* ---------- Ajansın iç notları (30 Aralık 2026) ----------
+   Ajanslar başlığın başına kendi haber merkezleri için not koyuyor: Yonhap "(LEAD)", "(2nd LD)", "(URGENT)"; Xinhua "1st LD Writethru:",
+   "Urgent:"; Reuters "UPDATE 2-". Haberin kaçıncı kez yazıldığını ya da o an acele geçildiğini söyler, okura bir şey anlatmaz ve
+   çeviriyi de bozar. Başlığın başından atılır; başlığın kendisine dokunulmaz.
+   "Son dakika:", "BREAKING:" gibi acele sözleri yalnız ajanslardan atılır: başka yayında başlığın, bazen şakanın parçasıdır (Fayn). "LIVE", "Interview", "Explainer",
+   "(EDITORIAL …)" gibi yazının türünü söyleyen sözler kalır. Not atılınca aynı kaynaktan aynı başlıkla kalan yazıların yenisi tutulur. */
+const AN_PARANTEZ = /^[(\[]\s*(?:URGENT|LEAD|\d+(?:st|nd|rd|th)\s+LD|UPDATED?|CORRECTED|CORRECTION|REFILE|RECAST|WRAPUP|FLASH|ALERT)\s*[)\]]\s*[-:–—]?\s*/i;
+const AN_LD = /^\d+(?:st|nd|rd|th)\s+LD(?:[\s-]*Writethru)?\s*[-:–—]?\s*|^Writethru\s*[-:–—]\s*/;
+const AN_ACELE = new RegExp("^(?:URGENT|Urgent|UPDATED?(?: \\d+)?|Updated?|WRAPUP(?: \\d+)?|RPT|REFILE|CORRECTED|BREAKING(?: NEWS)?|Breaking(?: [Nn]ews)?|FLASH|" +
+  "SON DAKİKA|Son [Dd]akika|EILMELDUNG|Eilmeldung|URGENTE|Urgente|ÚLTIMA HORA|Última hora|ULTIM['’]ORA|Ultim['’]ora|СРОЧНО|Срочно|МОЛНИЯ|Молния|عاجل|突发|速報)" +
+  "\\s*(?:[:：|]|\\s[-–—]\\s|-(?=[A-Z]))\\s*");
+function ajansNotuAt(b, ajans) {
+  let x = String(b || "").trim();
+  for (let i = 0; i < 4; i++) {
+    let y = x.replace(AN_PARANTEZ, "").replace(AN_LD, "");
+    if (ajans) y = y.replace(AN_ACELE, "");
+    if (y === x) break;
+    x = y;
+  }
+  if (x.length < 8 || !/\p{L}/u.test(x)) return b;             // geriye başlık kalmıyorsa dokunulmaz
+  return x === String(b || "").trim() ? b : x.replace(/^[a-z](?=[a-z])/, h => h.toUpperCase());
+}
+function ajansNotlariniAt(yazilar, k) {
+  const anahtar = y => String(y.baslik).toLocaleLowerCase("tr").replace(/\s+/g, " ").trim(), degisen = new Set(), enYeni = new Map();
+  for (const y of yazilar) { const t = ajansNotuAt(y.baslik, k.tur === "ajans"); if (t !== y.baslik) { y.baslik = t; degisen.add(anahtar(y)); } }
+  if (!degisen.size) return yazilar;
+  for (const y of yazilar) { const e = enYeni.get(anahtar(y)); if (!e || zaman(y) > zaman(e)) enYeni.set(anahtar(y), y); }
+  return yazilar.filter(y => !degisen.has(anahtar(y)) || enYeni.get(anahtar(y)) === y);
+}
+
 /* Google Haberler yoluyla gelen yazilarda "ozet", basligin tekrari ve kaynak
    adindan ibaret. Ozet basligi tekrar ediyorsa bos sayilir. */
 /* Bazı kurumların beslemesi özete künye koyar: "Expert comment jon.wallace 5 November 2026 …" (Chatham House).
@@ -1459,8 +1489,8 @@ const DONUSTURME_AYAR = "width=1200,height=630,fit=cover,gravity=auto,quality=80
 
 /* ---------- Mühür (4 Aralık 2026) ----------
    Fotoğraflı yazının paylaşım görseli: en üstte Türkan'ın lacivert bandı (amblem, "Türkan İdrak Tefekkür", slogan), altında üç
-   renkli ince çizgi, onun altında yazının fotoğrafı. Bant fotoğrafın üstüne binmez: fotoğraf 1200×476'ya kırpılır, üstüne 154
-   piksellik lacivert pay eklenir, bant (paylas-bant2.png; 30 Aralık 2026'dan beri yuvarlak ankalı) o paya çizilir. Hepsini Cloudflare'in görsel dönüştürmesi yapar; dosya
+   renkli ince çizgi, onun altında yazının fotoğrafı. Bant fotoğrafın üstüne binmez: fotoğraf 1200×498'e kırpılır, üstüne 132
+   piksellik lacivert pay eklenir, bant (paylas-bant3.png; 30 Aralık 2026'dan beri yuvarlak ankalı ve kısa, önceden 154 pikseldi) o paya çizilir. Hepsini Cloudflare'in görsel dönüştürmesi yapar; dosya
    üretilmez, depo büyümez.
    Kaynağın adı görsele yazılmaz: Cloudflare'in yazı katmanı bağlantıyla verilen yazı boyutunu kabul etmiyor (hata 9401, Aralık
    2026), WhatsApp'ın küçülttüğü görselde zaten okunmaz; ad önizlemenin yazısında ve paylaşım mesajında var.
@@ -1480,8 +1510,8 @@ let MUHUR = false;
 let KIRPMA = "auto";
 const KIRPMA_SIRASI = ["face", "(x=0.5,y=0.33)"];          // önce yüz, sonra üstten üçte bir
 function muhurAyar(kirpma = KIRPMA) {
-  return "width=1200,height=476,fit=cover,gravity=" + kirpma + ",border=(color=%230A1628,top=154,right=0,bottom=0,left=0)," +
-    "draw=((url=/paylas-bant2.png,top=0,left=0)),quality=82,format=jpeg";
+  return "width=1200,height=498,fit=cover,gravity=" + kirpma + ",border=(color=%230A1628,top=132,right=0,bottom=0,left=0)," +
+    "draw=((url=/paylas-bant3.png,top=0,left=0)),quality=82,format=jpeg";
 }
 // JPEG'in ölçüsünü başlığından okur (SOF bölümü; düz ve aşamalı JPEG)
 function jpegOlcu(b) {
@@ -3005,6 +3035,7 @@ function otagYaz(sonuc) {
 
   async function tek(k){
     const eskiKayit = onceki.kaynaklar[k.ad] || { yazilar: [] };
+    eskiKayit.yazilar = ajansNotlariniAt(eskiKayit.yazilar || [], k);
     const kimlikBilgisi = Object.assign({ tur: k.tur, ulke: k.ulke || "" },
                                         simgeler[k.ad] ? { simge: simgeler[k.ad] } : {},
                                         k.ucretli ? { ucretli: true } : {});
@@ -3013,10 +3044,10 @@ function otagYaz(sonuc) {
       BESLEME_DURUMU[k.ad] = { yol, asil: k.url, hata: asilHata || "" };
       // yolIcerir: genel beslemeden yalnız o bölümün yazıları alınır; yolHaric: o bölüm dışarıda bırakılır
       // (yedek yol zaten o bölüme göre aranıyor)
-      const gelen = (yol === "yedek" ? gelenHam : gelenHam.filter(y => {
+      const gelen = ajansNotlariniAt((yol === "yedek" ? gelenHam : gelenHam.filter(y => {
         const l = String(y.link || "");
         return (!k.yolIcerir || l.includes(k.yolIcerir)) && (!k.yolHaric || !l.includes(k.yolHaric));
-      })).filter(y => !(k.yalnizTurkce && ingilizceBaslik(y.baslik)));
+      })).filter(y => !(k.yalnizTurkce && ingilizceBaslik(y.baslik))), k);
       const tekBaslik = new Set();
       const yeni = gelen.filter(y => !copMu(y, k.ad) && !kaynakElemesi(y, k)).filter(y => {
         const t = String(y.baslik).toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();

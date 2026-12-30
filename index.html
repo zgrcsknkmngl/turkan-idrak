@@ -339,30 +339,34 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   /* Resmini alamadığımız yazılar (8 Aralık 2026): üstte Türkan bandı, simgemiz ve adımız; altında açılış videomuzun iki ankası,
      kırmızı ve turkuaz, yüz yüze, suyun üstünde (manzarasız). Koyu temada gece ve hilal (resimsiz-gece.jpg), açık temada gündüz,
      ay ve yıldız yok (resimsiz-gunduz.jpg); ikisi de yalnızca resimsiz kart göründüğünde iner. Kaynağın simgesi beyaz kutusuz, sol alt köşede, kartın kırmızı kaynak adının tam üstünde;
-     kaynağın adı kapakta ikinci kez yazılmaz. Koyu temada bant paylaşım görsellerindeki bandın kendisi (paylas-bant2.png),
-     açık temada aynı bandın açık renkli eşi. Bant resmi yalnızca resimsiz kartta görünür ve ancak o zaman yüklenir.
-     Yalnızca resmi olmayan ya da resmi yüklenemeyen kartlarda; resimli kartlar olduğu gibi kalır. */
+     kaynağın adı kapakta ikinci kez yazılmaz. Koyu temada bant paylaşım görsellerindeki bandın kendisi (paylas-bant3.png),
+     açık temada aynı bandın açık renkli eşi. 30 Aralık 2026'dan beri bant kısa (ankanın boyu kadar)
+     ve bütün kartlarda; ankaların uçtuğu alan yalnız resmi olmayan ya da resmi yüklenemeyen kartlarda. */
   .kapak-alan .kad,.kapak-alan .bant{display:none}
   .kapak-alan.resimsiz{display:flex;flex-direction:column;background:#0F1E3A}
-  .kapak-alan:is(.resimsiz,.muhurlu) .bant{display:block;flex:none;position:relative;aspect-ratio:1200/154;
-      background:#0A1628 url(paylas-bant2.png?v=20261230) center/100% 100% no-repeat}
+  .kapak-alan:is(.resimsiz,.muhurlu) .bant{display:block;flex:none;position:relative;aspect-ratio:1200/132;
+      background:#0A1628 url(paylas-bant3.png?v=20261230) center/100% 100% no-repeat}
   .kapak-alan:is(.resimsiz,.muhurlu) .bant-acik{display:none}
   .kapak-alan.resimsiz .yer{position:relative;inset:auto;flex:1 1 auto;min-height:0;display:block;
       background:#1A3358 url(resimsiz-gece.jpg?v=20261208) center/cover no-repeat}
   .kapak-alan.resimsiz .rozet{position:absolute;inset-inline-start:9px;bottom:9px;width:auto;height:min(34px,calc(100% - 14px));aspect-ratio:1;
       background:none;border-radius:7px;box-shadow:0 2px 10px rgba(0,0,0,.40)}
   .kapak-alan.resimsiz .rozet img{width:100%;height:100%;object-fit:contain;border-radius:7px}
-  /* Tefekkür yazısının kendi kapağı da Türkan mührüyle çıkar (30 Aralık 2026): aynı bant üstte, yazının resmi altında */
+  /* Resmi olan her kart da Türkan mührüyle çıkar (30 Aralık 2026): aynı bant üstte, yazının resmi altında. Karta sığmayacak kadar
+     uzun resim (tam) kırpılmaz; bandın altında bütün görünür, yanları kendi bulanık kopyasıyla dolar. */
   .kapak-alan.muhurlu:not(.resimsiz){display:flex;flex-direction:column}
-  .kapak-alan.muhurlu:not(.resimsiz) :is(.yer,.bulanik){display:none}
-  .kapak-alan.muhurlu:not(.resimsiz) .kapak{position:relative;inset:auto;flex:1 1 0;height:0;min-height:0;object-fit:cover;object-position:50% 28%}
+  .kapak-alan.muhurlu:not(.resimsiz) .yer,.kapak-alan.muhurlu:not(.resimsiz):not(.tam) .bulanik{display:none}
+  .kapak-alan.muhurlu .bant{z-index:2}
+  .kapak-alan.muhursuz:not(.resimsiz) .bant{display:none}
+  .kapak-alan.muhurlu:not(.resimsiz) .kapak{position:relative;inset:auto;flex:1 1 0;height:0;min-height:0;z-index:1;object-fit:cover;object-position:50% 28%}
+  .kapak-alan.muhurlu.tam:not(.resimsiz) .kapak{object-fit:contain;object-position:50% 50%}
   .kapak-alan.resimsiz .harf{position:absolute;inset-inline-start:12px;bottom:6px;font-size:30px;color:#EEF3FA}
   :root[data-tema="acik"] .kapak-alan.resimsiz{background:#E6F0F8}
   :root[data-tema="acik"] .kapak-alan:is(.resimsiz,.muhurlu) .bant{background:linear-gradient(90deg,#F7FAFE,#E6EFF8);container-type:inline-size}
   :root[data-tema="acik"] .kapak-alan:is(.resimsiz,.muhurlu) .bant::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
       background:linear-gradient(90deg,#2FB8C6,#2F7FC1 50%,#E0343A)}
-  :root[data-tema="acik"] .kapak-alan:is(.resimsiz,.muhurlu) .bant-acik{display:flex;align-items:center;gap:9px;gap:2.5cqw;height:100%;padding:0 4%}
-  .bant-acik img{height:36px;height:10cqw;max-height:80%;width:auto;flex:none}
+  :root[data-tema="acik"] .kapak-alan:is(.resimsiz,.muhurlu) .bant-acik{display:flex;align-items:center;gap:9px;gap:2.5cqw;height:100%;padding:0 4% 2px;box-sizing:border-box}
+  .bant-acik img{height:36px;height:10cqw;max-height:98%;width:auto;flex:none}
   .bant-acik b{display:block;font:600 17px/1 var(--serif);font-size:4.8cqw;color:#0B1E36;white-space:nowrap}
   .bant-acik i{font-style:normal;color:#2F7FC1}
   .bant-acik em{font-style:normal;color:#C8102E}
@@ -2675,7 +2679,7 @@ function rozetHata(img){
   if(r) r.outerHTML = `<span class="harf">${kac(img.dataset.h || "")}</span>`;
 }
 function kapakAlani(y, ad, ek){
-  // Resimsiz kartın üstündeki Türkan bandı: koyu temada paylas-bant2.png (CSS arka planı), açık temada aynı bandın açık renkli eşi
+  // Her kartın üstündeki Türkan bandı: koyu temada paylas-bant3.png (CSS arka planı), açık temada aynı bandın açık renkli eşi
   const BANT = `<div class="bant" aria-hidden="true" dir="ltr" lang="tr"><span class="bant-acik"><img src="anka-yuvarlak.webp?v=20261230" alt="" loading="lazy">` +
     `<span><b>Türkan <i>İdrak</i> <em>Tefekkür</em></b><small>Dilde ve düşüncede renkliliğin ve üniversalitenin temsilcisi</small></span></span></div>`;
   const harf = kac(ad.trim()[0] || "İ");
@@ -2690,7 +2694,7 @@ function kapakAlani(y, ad, ek){
   const adaylar = gorselAdaylari(y.gorsel);
   const gorsel = adaylar.length
     ? `<img class="bulanik" ${gorselOznitelik(adaylar)} alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="gorselSonraki(this)||this.remove()"><img class="kapak" ${gorselOznitelik(adaylar)} alt="" loading="lazy" referrerpolicy="no-referrer" onload="kapakCercevele(this)" onerror="kapakHata(this)">` : "";
-  return `<div class="kapak-alan${adaylar.length ? "" : " resimsiz"}">${BANT}${zemin}${gorsel}${ek || ""}</div>`;
+  return `<div class="kapak-alan ${adaylar.length ? "muhurlu" : "resimsiz"}">${BANT}${zemin}${gorsel}${ek || ""}</div>`;
 }
 
 /* Yazarın adı: kaynağın kendi adı, kurum hesabı ya da genel bir imzaysa gösterilmez */
@@ -2829,11 +2833,17 @@ function kartlariSigdir(){
 /* Haber fotoğrafında yüzler çoğunlukla resmin üst yarısında, yüksekliğin kabaca %12-48'i arasında durur.
    Kartın altındaki kaynak ve düğme şeritleri resmin alt kısmını örttüğü için bu bant, şeritlerin üstünde kalan
    açık alanın ortasına getirilir. Açık alan bandı almaya yetmiyorsa resim hiç kırpılmaz, bütün olarak görünür. */
+/* Kartın üstündeki Türkan bandının yüksekliği. Fotoğrafa 44 pikselden az yer kalacaksa (yan çevrilmiş telefon gibi basık kartlar) bant
+   o kartta çekilir, fotoğraf bütün alanı alır (muhursuz). */
+function bantBoyu(k){ return k ? k.clientWidth * 132 / 1200 : 0; }
 function kapakCercevele(img){
   const k = img && img.parentElement;
   if (!k || !img.naturalWidth || !img.naturalHeight) return;
-  const w = k.clientWidth, h = k.clientHeight;
-  if (!w || !h) return;
+  const w = k.clientWidth, tum = k.clientHeight;
+  if (!w || !tum) return;
+  const bantsiz = tum - bantBoyu(k) < 44;
+  k.classList.toggle("muhursuz", bantsiz);
+  const h = bantsiz ? tum : tum - bantBoyu(k);   // resme kalan alan: bandın altı
   const oran = img.naturalWidth / img.naturalHeight;
   img.style.objectPosition = "";
   if (oran >= w / h) { k.classList.remove("tam"); img.style.objectPosition = "50% 50%"; return; }   // yanlardan kırpılır, yüz kesilmez
@@ -2876,7 +2886,7 @@ function kartiSigdir(e, sabit){
       let ilk = "";
       for (let i = 0; i < parca.length; i++) { ilk = birlestir(ilk, parca[i]); if (i === parca.length - 1 || !/(…|\.\.\.)["'”’»)\]]*$/.test(ilk)) break; }
       s.textContent = ilk; s.style.display = "";
-      const kh = k.getBoundingClientRect().height, enAz = e.getBoundingClientRect().height * 0.35;
+      const kh = k.getBoundingClientRect().height, enAz = Math.max(e.getBoundingClientRect().height * 0.35, k.classList.contains("resimsiz") ? 0 : bantBoyu(k) + 64);   // fotoğraf bandın altında incecik kalmasın
       const asim = s.getBoundingClientRect().bottom - alt();
       if (asim > 0 && kh - asim - 2 >= enAz) { k.style.height = (kh - asim - 2) + "px"; k.style.flex = "none"; ok = ilk; }
     }

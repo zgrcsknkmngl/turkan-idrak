@@ -13,7 +13,7 @@
 <meta property="og:title" content="Türkan İdrak Tefekkür">
 <meta property="og:description" content="Düşünce kuruluşları, dergiler ve haber ajansları tek akışta. Think tanks, magazines and news agencies in one feed.">
 <meta property="og:url" content="https://turkanidrak.com/">
-<meta property="og:image" content="https://turkanidrak.com/paylas2.jpg?v=20261213">
+<meta property="og:image" content="https://turkanidrak.com/paylas2.jpg?v=20261230">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="tr_TR">
@@ -70,7 +70,6 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     .masthead .dil-dugme{height:28px!important;padding:0 7px 0 6px!important;font-size:11px!important}
     .masthead img.mark{width:24px!important;height:31px!important}
     .masthead .wordmark{font-size:16.5px!important}
-    .masthead .alan-adi{font-size:10px!important}
     .masthead .marka{gap:3px!important}
     .manzara{margin:-8px -10px 0!important}
     /* Manzaranın üst kenarı 6 pikselde başlığın arkasına karışır; arada çizgi görünmez (8 Aralık 2026) */
@@ -340,13 +339,13 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   /* Resmini alamadığımız yazılar (8 Aralık 2026): üstte Türkan bandı, simgemiz ve adımız; altında açılış videomuzun iki ankası,
      kırmızı ve turkuaz, yüz yüze, suyun üstünde (manzarasız). Koyu temada gece ve hilal (resimsiz-gece.jpg), açık temada gündüz,
      ay ve yıldız yok (resimsiz-gunduz.jpg); ikisi de yalnızca resimsiz kart göründüğünde iner. Kaynağın simgesi beyaz kutusuz, sol alt köşede, kartın kırmızı kaynak adının tam üstünde;
-     kaynağın adı kapakta ikinci kez yazılmaz. Koyu temada bant paylaşım görsellerindeki bandın kendisi (paylas-bant.png),
+     kaynağın adı kapakta ikinci kez yazılmaz. Koyu temada bant paylaşım görsellerindeki bandın kendisi (paylas-bant2.png),
      açık temada aynı bandın açık renkli eşi. Bant resmi yalnızca resimsiz kartta görünür ve ancak o zaman yüklenir.
      Yalnızca resmi olmayan ya da resmi yüklenemeyen kartlarda; resimli kartlar olduğu gibi kalır. */
   .kapak-alan .kad,.kapak-alan .bant{display:none}
   .kapak-alan.resimsiz{display:flex;flex-direction:column;background:#0F1E3A}
   .kapak-alan:is(.resimsiz,.muhurlu) .bant{display:block;flex:none;position:relative;aspect-ratio:1200/154;
-      background:#0A1628 url(paylas-bant.png?v=20261213) center/100% 100% no-repeat}
+      background:#0A1628 url(paylas-bant2.png?v=20261230) center/100% 100% no-repeat}
   .kapak-alan:is(.resimsiz,.muhurlu) .bant-acik{display:none}
   .kapak-alan.resimsiz .yer{position:relative;inset:auto;flex:1 1 auto;min-height:0;display:block;
       background:#1A3358 url(resimsiz-gece.jpg?v=20261208) center/cover no-repeat}
@@ -553,6 +552,12 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   :root[data-tema="acik"] .masthead .wordmark em{color:#0E5FB8}
   :root[data-tema="acik"] .masthead .wordmark .tef{color:#C21F28}
   img.mark{object-fit:contain}
+  /* Yuvarlak anka (30 Aralık 2026): uygulamanın içindeki simge de Play'deki turkuaz kızıl simge. Başlıktaki
+     boyu düğmelere göre ölçülüdür, aşağıda "Başlık ankası" bölümünde. */
+  .masthead img.mark{filter:drop-shadow(0 1px 2px rgba(0,8,24,.35))}
+  .masthead .marka-metin{position:relative;z-index:1}
+  .ust-serit img.mark{filter:drop-shadow(0 1px 3px rgba(0,8,24,.35))}
+  .state img.mark{opacity:1;filter:drop-shadow(0 3px 10px rgba(0,8,24,.3))}
   .mini.secili{border-color:var(--gold);color:var(--vellum);background:color-mix(in srgb,var(--gold) 14%,transparent)}
   .yz-isaret{color:var(--gold);margin-inline-end:4px;font-size:.85em}
   .yildiz-dugme{flex:none;width:34px;height:34px;border:none;background:none;color:var(--gold);font-size:20px;line-height:1;cursor:pointer;margin-inline-end:4px}
@@ -621,19 +626,9 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .dil-liste button span{display:flex;flex-direction:column;gap:2px;min-width:0}
   .dil-liste button small{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dil-bos{margin:16px 2px 0;font:14px var(--sans);color:var(--dim)}
-  /* Başlık ankası, ekran izin verdikçe büyür: sola, tanıtım düğmesiyle arasındaki boşluğa taşar; başlığın yeri ve satır yüksekliği değişmez.
-     En dar telefonlarda (372 pikselin altı) o boşluk yok, anka eski boyunda kalır. */
-  @media (orientation:portrait) and (min-width:372px){ .masthead img.mark{width:30px!important;height:38px!important;margin-inline-start:-6px!important;margin-block:-3.5px!important} }
-  /* Manzarada Eyfel tam ankanın altına düşüyor; anka onu taçlandırıyormuş gibi durmasın diye ekran genişliğine göre sola kayar
-     (sağ kenarı Eyfel'in sivri ucunun soluna gelir) ve biraz yukarıda durur, kulenin ucunu örtmez. */
-  @media (orientation:portrait) and (min-width:388px){ .masthead img.mark{width:34px!important;height:43px!important;margin-inline-start:-10px!important;margin-block:-6px!important;
-    position:relative;top:-6px;inset-inline-start:calc(-1 * clamp(0px, 50vw - 186px, 22px))} }
-  /* Yazının altında site adı; marka bloğu birkaç piksel yukarıda */
+  /* Manzaranın üstünde yalnız anka ve ad durur; site adresi Hakkında ve İletişim sayfalarında (30 Aralık 2026) */
   .masthead{padding-top:9px}
   .masthead .marka{display:flex;flex-direction:column;align-items:center;gap:5px}
-  .masthead .alan-adi{font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:.06em;line-height:1;
-    color:#E6C46B;text-shadow:0 1px 5px rgba(0,10,30,.5)}
-  :root[data-tema="acik"] .masthead .alan-adi{color:#6F4E08;text-shadow:none}
   @media (max-width:430px){
     .masthead .bas-dugmeler{gap:6px}
     .masthead .bas-dugmeler > .tema-dugme{width:32px;height:32px}
@@ -708,6 +703,17 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .masthead .kose-sol{justify-self:start} .masthead .kose-sag{justify-self:end}
   .masthead .marka{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;min-width:0;padding-top:2px}
   .masthead .marka-metin{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+  /* Başlık ankası (30 Aralık 2026, kurucunun seçtiği 3. seçenek): düğmelerden bir tık büyük (düğme 28 ise anka 32), adın hemen
+     yanında; anka ile ad birlikte ortada, telefonda azıcık sağda, her ekranda 4 piksel yukarıda durur. Sağa kayma, ad dil
+     düğmesine en az 8 piksel kalacak kadardır. Dar telefonlarda (388 pikselin altı) yer olmadığından anka küçülür, sağa kaymaz. */
+  .masthead .marka{position:relative;top:-4px}
+  @media (orientation:portrait){ .masthead .marka{top:-5px} }   /* dikey ekranda adın orta çizgisi düğmelerinkinden 1 piksel aşağıda */
+  .masthead img.mark{width:34px!important;height:34px!important}
+  @media (orientation:portrait){ .masthead img.mark{width:24px!important;height:24px!important;margin-block:3.5px!important} }
+  @media (orientation:portrait) and (min-width:352px){ .masthead img.mark{width:26px!important;height:26px!important;margin-block:2.5px!important;margin-inline-start:-2px!important} }
+  @media (orientation:portrait) and (min-width:372px){ .masthead img.mark{width:30px!important;height:30px!important;margin-block:.5px!important;margin-inline-start:-6px!important} }
+  @media (orientation:portrait) and (min-width:388px){ .masthead img.mark{width:32px!important;height:32px!important;margin:-.5px 0!important}
+    .masthead .marka{gap:7px!important;inset-inline-start:clamp(0px,50vw - 198px,6px)} }
   /* Simgelerin içi gökyüzü camı: arkadaki gökyüzü buzlu camdan görünür, gece de gündüz de manzarayla bir olur */
   .masthead .kose .tema-dugme,.masthead .kose .tanitim-dugme,.masthead .kose .dil-dugme{position:relative;left:auto;top:auto;transform:none;margin:0;flex:none;
     width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:50%;cursor:pointer;
@@ -721,15 +727,11 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   .masthead .kose .dil-dugme{width:auto;min-width:30px;padding:0 7px;display:inline-flex;align-items:center;gap:3px;border-radius:999px;font:700 11px/1 var(--sans);letter-spacing:.04em}
   .masthead .kose .dil-dugme svg{width:14px;height:14px}
   :root{--bes-element:linear-gradient(135deg,#5BC48A 0%,#F0475A 28%,#E6C46B 52%,#F4F1E8 74%,#3CC6D0 100%);--kose-cam:rgba(30,72,130,.28)}
-  .masthead .alan-adi{background-image:linear-gradient(90deg,#5BC48A 0%,#F0475A 28%,#E6C46B 52%,#F4F1E8 74%,#3CC6D0 100%);
-    background-clip:text;-webkit-background-clip:text;color:transparent!important;text-shadow:none!important;font-weight:600!important;
-    filter:drop-shadow(0 1px 3px rgba(0,10,30,.55))}
   /* Gece halka yarı parlaklıkta: beş element kimliği kalsın, göz yorulmasın (gündüz aynen) */
   :root:not([data-tema="acik"]) .masthead .kose .tema-dugme::before,:root:not([data-tema="acik"]) .masthead .kose .tanitim-dugme::before,:root:not([data-tema="acik"]) .masthead .kose .dil-dugme::before{opacity:.45}
   :root[data-tema="acik"]{--bes-element:linear-gradient(135deg,#2E8B57 0%,#C8102E 28%,#B8860B 52%,#8A8F98 74%,#00838F 100%)}
   :root[data-tema="acik"]{--kose-cam:rgba(255,255,255,.30)}
   :root[data-tema="acik"] .masthead .kose .tema-dugme,:root[data-tema="acik"] .masthead .kose .tanitim-dugme,:root[data-tema="acik"] .masthead .kose .dil-dugme{color:#13243B}
-  :root[data-tema="acik"] .masthead .alan-adi{background-image:linear-gradient(90deg,#2E8B57 0%,#C8102E 28%,#B8860B 52%,#6B7079 74%,#00838F 100%);filter:none}
   /* Ara düğmesi araç çubuğunda, Gözdeler'in yanında; satırdaki diğer düğmelerle aynı görünüm */
   .cubuk .ara-mini{display:inline-grid;place-items:center;padding-left:11px;padding-right:11px}
   .cubuk .ara-mini svg{width:15px;height:15px}
@@ -822,7 +824,7 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
 </div>
 </div>
 <div class="ust-serit" id="ustSerit" role="button" tabindex="-1" aria-label="başa dön">
-  <img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+  <img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
   <div class="wordmark">Türkan <em>İdrak</em> <i class="tef">Tefekkür</i></div>
 </div>
 <div class="ust-blok" id="ustBlok">
@@ -833,10 +835,9 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     <button class="tanitim-dugme" data-tanitim="1" aria-label="Tanıtım videosu" title="Tanıtım videosu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z" fill="currentColor"/></svg></button>
     </div>
     <div class="marka">
-      <img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+      <img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
       <div class="marka-metin">
         <div class="wordmark">Türkan <em>İdrak</em> <i class="tef">Tefekkür</i></div>
-        <div class="alan-adi">turkanidrak.com</div>
       </div>
     </div>
     <div class="kose kose-sag">
@@ -1563,7 +1564,7 @@ async function cek(){
   if(!vardi && S.ekran==="feed"){
     cizSerit();
     $("#feed").innerHTML=`<div class="state">
-      <img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+      <img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
       <p>${t("akis_aliniyor")}</p></div>`;
   }
   const g=$("#tazele"); if(g) g.textContent="…";
@@ -2532,7 +2533,7 @@ function cizTefekkur(){
     ? `<div class="state"><p>${t("yukleniyor")}</p></div>`
     : liste.length
       ? liste.map(x => tefKart(tefOge(x), true)).join("")
-      : `<div class="state"><img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+      : `<div class="state"><img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
           <h3>${t("tef_yakinda")}</h3><p>${t("tef_yakinda_aciklama")}</p></div>`;
   $("#tefekkur").classList.add("tef-liste");
   $("#tefekkur").innerHTML = giris + govde + altBaglantilar();
@@ -2674,8 +2675,8 @@ function rozetHata(img){
   if(r) r.outerHTML = `<span class="harf">${kac(img.dataset.h || "")}</span>`;
 }
 function kapakAlani(y, ad, ek){
-  // Resimsiz kartın üstündeki Türkan bandı: koyu temada paylas-bant.png (CSS arka planı), açık temada aynı bandın açık renkli eşi
-  const BANT = `<div class="bant" aria-hidden="true" dir="ltr" lang="tr"><span class="bant-acik"><img src="logo-seffaf.png?v=20261213" alt="" loading="lazy">` +
+  // Resimsiz kartın üstündeki Türkan bandı: koyu temada paylas-bant2.png (CSS arka planı), açık temada aynı bandın açık renkli eşi
+  const BANT = `<div class="bant" aria-hidden="true" dir="ltr" lang="tr"><span class="bant-acik"><img src="anka-yuvarlak.webp?v=20261230" alt="" loading="lazy">` +
     `<span><b>Türkan <i>İdrak</i> <em>Tefekkür</em></b><small>Dilde ve düşüncede renkliliğin ve üniversalitenin temsilcisi</small></span></span></div>`;
   const harf = kac(ad.trim()[0] || "İ");
   const bilgi = S.bilgi[y.kaynak] || y.kb || {};
@@ -2776,16 +2777,37 @@ document.addEventListener("click", e => { if (e.target.closest("[data-tanitim]")
 document.addEventListener("keydown", e => { if (e.key === "Escape") tanitimKapat(); });
 
 /* Kart metni: başlık her zaman tam; özet yalnızca tamamlanmış cümlelerle ve sığdığı kadar. Yarım cümle, üç nokta yok. */
+/* Kısaltmanın noktası cümle bitirmez (30 Aralık 2026): "Ms. Lee searched…" özeti "Ms." diye kesiliyordu. Unvanlar ve tek harfli
+   adlar (J. Mohammed) hiçbir zaman, "No. 18", "Dec. 29" gibi kısaltmalar rakam gelince, "U.S. Department", "Inc. Magazine" gibi
+   ikili olanlar arkasından yeni cümle başlatan bir kelime (The, It, But…) gelmedikçe cümle sonu sayılmaz.
+   index.html ile tara.js'te aynıdır (birinde değişirse ötekinde de değişmeli). */
+const KS_UNVAN = new Set(("Mr Mrs Ms Mx Dr Prof St Ste Sen Rep Gov Gen Lt Col Maj Capt Cpt Sgt Cpl Brig Adm Cmdr Rev Hon Pres Supt Insp Msgr Mt Messrs vs Vs " +
+  "Doç Yrd Öğr Gör Av Sn Hz Op Uzm Alb Org Korg Tümg Tuğg Yzb Bşk Dra Sra Srta Lic Ing Dña Gral Exmo Mgr Hr Nr Sig Dott św проф акад им св ул ген Св Проф Dz Hj").split(" "));
+const KS_RAKAM = new Set("No Nos Art Arts Vol Fig Sec Ch pp p art vol núm No Jan Feb Mar Apr Jun Jul Aug Sep Sept Oct Nov Dec ст стр".split(" "));
+const KS_IKILI = new Set("Jr Sr Inc Ltd Co Corp Bros Int Ave Blvd".split(" "));
+const KS_BASLAR = /^["'“‘«(\[]*(The|A|An|In|On|At|It|Its|He|She|His|Her|They|Their|We|Our|You|I|But|And|So|Yet|As|If|For|This|That|These|Those|There|What|When|Where|Why|How|Who|While|With|After|Before|Since|Not|No|Now|One|Many|Some|Most|From|By|To|Is|Are|Was|Can|Will|Despite|Although|However|Instead|Meanwhile|According)(?![\p{L}\p{N}])/u;
+function kisaltmaNoktasi(once, sonra){     // once: noktaya kadar olan metin (nokta hariç); sonra: noktadan sonrası
+  const m = /(?:^|[\s"'“”‘’«»(\[\u2010-\u2015-])((?:\p{L}{1,3}\.)*\p{L}{1,6})$/u.exec(String(once).slice(-24));
+  if (!m) return false;
+  const k = m[1], s = String(sonra).trimStart();
+  if (KS_UNVAN.has(k)) return true;
+  if (KS_RAKAM.has(k) && /^\d/.test(s)) return true;
+  if (KS_IKILI.has(k)) return !KS_BASLAR.test(s);
+  if (k.includes(".")) return !KS_BASLAR.test(s);                    // U.S., J.P., L.A., a.m.
+  return /^\p{Lu}$/u.test(k) && k !== "I" && !KS_BASLAR.test(s);     // tek büyük harf: Tracy L. Barnett
+}
 function cumleler(metin){
   const m = String(metin || "").replace(/\s+/g, " ").trim(); const out = []; let bas = 0, x;
   const re = /[.!?…؟।]+["'”’»)\]]*(?=\s+(\S))|[。！？]+["'”’」』)\]]*/gu;
   while ((x = re.exec(m))) {
     if (x[1] !== undefined && /\p{Ll}/u.test(x[1])) continue;   // arkasından küçük harf geliyorsa ("U.S. said") cümle bitmemiştir
+    if (x[0][0] === "." && x[0].length === 1 && kisaltmaNoktasi(m.slice(0, x.index), m.slice(x.index + 1))) continue;   // "Ms. Lee"
     const son = x.index + x[0].length; out.push(m.slice(bas, son).trim()); bas = son;
   }
   const kalan = m.slice(bas).trim();
   if (kalan) {
-    const yarim = /(…|\.\.\.)$/.test(kalan);
+    const sonKelime = /([^\s"'“‘(]+)\.$/.exec(kalan);
+    const yarim = /(…|\.\.\.)$/.test(kalan) || !!(sonKelime && KS_UNVAN.has(sonKelime[1]) && sonKelime[1] !== "St");   // "… und Dr." diye kesilmiş özet
     if (!yarim && /[.!?؟।。！？]["'”’»)\]」』]*$/.test(kalan)) out.push(kalan);
     else if (!out.length && !yarim) out.push(kalan);            // noktasız ama kesilmemiş tek ifade
   }
@@ -3291,7 +3313,7 @@ function otagHazirla(liste){
 }
 function otagDurumu(ot){
   if(ot.durum === "yukleniyor") return `<div class="state"><p>${t("yukleniyor")}</p></div>`;
-  const isaret = `<img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">`;
+  const isaret = `<img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">`;
   if(ot.durum === "hata") return `<div class="state">${isaret}<h3>${t("otag_hata")}</h3><p>${t("hic_aciklama")}</p>
       <button class="go" data-otag-yenile="1">${t("yeniden_dene")}</button></div>`;
   if(ot.yazilar.length) return "";
@@ -3359,7 +3381,7 @@ function cizAkis(){
     if(S.zaman && S.yazilar.length){
       const sonraki = S.zaman===1 ? 7 : S.zaman===7 ? 30 : 0;
       $("#feed").innerHTML = `<div class="state">
-        <img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+        <img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
         <h3>${kac(t("zaman_bos", t("zaman_"+S.zaman)))}</h3>
         <button class="go" data-zaman="${sonraki}">${sonraki ? kac(t("zaman_genislet", t("zaman_"+sonraki))) : t("tum_akisa_don")}</button></div>`;
       return;
@@ -3375,7 +3397,7 @@ function cizAkis(){
     if(S.ara.trim() || S.etiket){
       const e = ETIKETLER.find(x=>x.kod===S.etiket);
       $("#feed").innerHTML = `<div class="state">
-        <img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+        <img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
         <h3>${t("sonuc_yok")}</h3>
         <p>${e ? kac(t("etiket_eslesmedi", etiketAdi(e))) : kac(t("arama_eslesmedi", S.ara))}</p>
         <button class="go" data-sifirla="1">${t("aramayi_temizle")}</button></div>`;
@@ -3384,14 +3406,14 @@ function cizAkis(){
     // Akış dolu ama seçili bölüm boşsa: bağlantı hatası değil, bölüm henüz boş
     if(S.kategori!=="hepsi" && S.suzgec==="hepsi" && S.yazilar.length){
       $("#feed").innerHTML = `<div class="state">
-        <img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+        <img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
         <h3>${t("kategori_bos")}</h3><p>${t("kategori_bos_aciklama")}</p>
         <button class="go" data-kat="hepsi">${t("tum_akisa_don")}</button></div>`;
       return;
     }
     const tekKaynak = S.suzgec!=="hepsi";
     $("#feed").innerHTML = `<div class="state">
-      <img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+      <img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
       <h3>${tekKaynak ? kac(t("kaynak_acilmadi", kaynakAdi(S.suzgec))) : (YEREL ? t("yerel_acildi") : t("hic_acilmadi"))}</h3>
       <p>${tekKaynak ? t("kaynak_acilmadi_aciklama") : (YEREL ? t("yerel_aciklama") : t("hic_aciklama"))}</p>
       <button class="go" data-yeni="1">${t("yeniden_dene")}</button>
@@ -3459,7 +3481,7 @@ function cizKayitli(){
   if (S.otoCeviri && !S.topluCeviri && cevrilmemis) setTimeout(hepsiniCevir, 0);
   $("#count").textContent = S.kayitli.length ? t("kayit_sayisi", sayi(S.kayitli.length)) : "";
   let govde;
-  if (!S.kayitli.length) govde = `<div class="state"><img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+  if (!S.kayitli.length) govde = `<div class="state"><img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
        <h3>${t("kayit_yok")}</h3>
        <p>${t("kayit_yok_aciklama")}</p>
        <button class="go" data-git="feed">${t("idrake_don")}</button></div>`;
@@ -3467,7 +3489,7 @@ function cizKayitli(){
      ? `<div class="state"><svg class="mark" aria-hidden="true"><use href="#anka"/></svg>
        <h3>${t("gozde_yok")}</h3><p>${t("gozde_nasil")}</p>
        <button class="go" data-ksifirla="1">${t("suzgecleri_temizle")}</button></div>`
-     : `<div class="state"><img class="mark" src="logo-seffaf.png?v=20261213" alt="" aria-hidden="true">
+     : `<div class="state"><img class="mark" src="anka-yuvarlak.webp?v=20261230" alt="" aria-hidden="true">
        <h3>${t("kayit_suzgec_bos")}</h3>
        <button class="go" data-ksifirla="1">${t("suzgecleri_temizle")}</button></div>`;
   else govde = liste.map(y => y.tef ? tefKart(y, false) : kart(y)).join("");

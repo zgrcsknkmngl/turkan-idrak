@@ -437,10 +437,29 @@ function arsivKes(liste, tur, ucSaat) {
   return sirali.slice(0, Math.min(AJANS_ARSIV_TAVAN, Math.max(ARSIV_SINIRI, taze)));
 }
 /* Özet: tamamlanmış son cümlede kesilir; ilk cümle uzunsa onu bitirecek kadar ileri gidilir. Yarım cümle bırakılmaz. */
+/* Kısaltmanın noktası cümle bitirmez (30 Aralık 2026): "Ms. Lee searched…" özeti "Ms." diye kesiliyordu. Unvanlar ve tek harfli
+   adlar (J. Mohammed) hiçbir zaman, "No. 18", "Dec. 29" gibi kısaltmalar rakam gelince, "U.S. Department", "Inc. Magazine" gibi
+   ikili olanlar arkasından yeni cümle başlatan bir kelime (The, It, But…) gelmedikçe cümle sonu sayılmaz.
+   index.html ile tara.js'te aynıdır (birinde değişirse ötekinde de değişmeli). */
+const KS_UNVAN = new Set(("Mr Mrs Ms Mx Dr Prof St Ste Sen Rep Gov Gen Lt Col Maj Capt Cpt Sgt Cpl Brig Adm Cmdr Rev Hon Pres Supt Insp Msgr Mt Messrs vs Vs " +
+  "Doç Yrd Öğr Gör Av Sn Hz Op Uzm Alb Org Korg Tümg Tuğg Yzb Bşk Dra Sra Srta Lic Ing Dña Gral Exmo Mgr Hr Nr Sig Dott św проф акад им св ул ген Св Проф Dz Hj").split(" "));
+const KS_RAKAM = new Set("No Nos Art Arts Vol Fig Sec Ch pp p art vol núm No Jan Feb Mar Apr Jun Jul Aug Sep Sept Oct Nov Dec ст стр".split(" "));
+const KS_IKILI = new Set("Jr Sr Inc Ltd Co Corp Bros Int Ave Blvd".split(" "));
+const KS_BASLAR = /^["'“‘«(\[]*(The|A|An|In|On|At|It|Its|He|She|His|Her|They|Their|We|Our|You|I|But|And|So|Yet|As|If|For|This|That|These|Those|There|What|When|Where|Why|How|Who|While|With|After|Before|Since|Not|No|Now|One|Many|Some|Most|From|By|To|Is|Are|Was|Can|Will|Despite|Although|However|Instead|Meanwhile|According)(?![\p{L}\p{N}])/u;
+function kisaltmaNoktasi(once, sonra){     // once: noktaya kadar olan metin (nokta hariç); sonra: noktadan sonrası
+  const m = /(?:^|[\s"'“”‘’«»(\[\u2010-\u2015-])((?:\p{L}{1,3}\.)*\p{L}{1,6})$/u.exec(String(once).slice(-24));
+  if (!m) return false;
+  const k = m[1], s = String(sonra).trimStart();
+  if (KS_UNVAN.has(k)) return true;
+  if (KS_RAKAM.has(k) && /^\d/.test(s)) return true;
+  if (KS_IKILI.has(k)) return !KS_BASLAR.test(s);
+  if (k.includes(".")) return !KS_BASLAR.test(s);                    // U.S., J.P., L.A., a.m.
+  return /^\p{Lu}$/u.test(k) && k !== "I" && !KS_BASLAR.test(s);     // tek büyük harf: Tracy L. Barnett
+}
 function kisalt(o, sinir = 320){
   if (!o || o.length <= sinir) return o;
   const re = /[.!?…؟।]+["'”’»)\]]*(?=\s+\S)|[。！？]+/gu; let x, son = -1, ilk = -1;
-  while ((x = re.exec(o))) { const e = x.index + x[0].length; if (ilk < 0) ilk = e; if (e <= sinir) son = e; else break; }
+  while ((x = re.exec(o))) { if (x[0] === "." && kisaltmaNoktasi(o.slice(0, x.index), o.slice(x.index + 1))) continue; const e = x.index + x[0].length; if (ilk < 0) ilk = e; if (e <= sinir) son = e; else break; }
   if (son >= 80) return o.slice(0, son).trim();
   if (ilk > 0 && ilk <= 600) return o.slice(0, ilk).trim();
   return o.slice(0, sinir).replace(/\s+\S*$/, "") + "…";
@@ -1441,7 +1460,7 @@ const DONUSTURME_AYAR = "width=1200,height=630,fit=cover,gravity=auto,quality=80
 /* ---------- Mühür (4 Aralık 2026) ----------
    Fotoğraflı yazının paylaşım görseli: en üstte Türkan'ın lacivert bandı (amblem, "Türkan İdrak Tefekkür", slogan), altında üç
    renkli ince çizgi, onun altında yazının fotoğrafı. Bant fotoğrafın üstüne binmez: fotoğraf 1200×476'ya kırpılır, üstüne 154
-   piksellik lacivert pay eklenir, bant (paylas-bant.png) o paya çizilir. Hepsini Cloudflare'in görsel dönüştürmesi yapar; dosya
+   piksellik lacivert pay eklenir, bant (paylas-bant2.png; 30 Aralık 2026'dan beri yuvarlak ankalı) o paya çizilir. Hepsini Cloudflare'in görsel dönüştürmesi yapar; dosya
    üretilmez, depo büyümez.
    Kaynağın adı görsele yazılmaz: Cloudflare'in yazı katmanı bağlantıyla verilen yazı boyutunu kabul etmiyor (hata 9401, Aralık
    2026), WhatsApp'ın küçülttüğü görselde zaten okunmaz; ad önizlemenin yazısında ve paylaşım mesajında var.
@@ -1462,7 +1481,7 @@ let KIRPMA = "auto";
 const KIRPMA_SIRASI = ["face", "(x=0.5,y=0.33)"];          // önce yüz, sonra üstten üçte bir
 function muhurAyar(kirpma = KIRPMA) {
   return "width=1200,height=476,fit=cover,gravity=" + kirpma + ",border=(color=%230A1628,top=154,right=0,bottom=0,left=0)," +
-    "draw=((url=/paylas-bant.png,top=0,left=0)),quality=82,format=jpeg";
+    "draw=((url=/paylas-bant2.png,top=0,left=0)),quality=82,format=jpeg";
 }
 // JPEG'in ölçüsünü başlığından okur (SOF bölümü; düz ve aşamalı JPEG)
 function jpegOlcu(b) {

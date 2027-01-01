@@ -9,6 +9,12 @@
 const fs = require("fs");
 const crypto = require("crypto");
 
+/* YouTube kanalı (2 Ocak 2027): kanalın yalnız uzun yayınları (kanal kimliğinin UC'si yerine UULF: YouTube'un kendi "Videolar" listesi);
+   kısa yayınlar (Shorts) akışı doldurmasın. O liste açılmazsa kanalın bütün yüklemelerinden kısalar ayıklanarak alınır. */
+function ytKanal(kimlik) {
+  const b = "https://www.youtube.com/feeds/videos.xml?";
+  return { url: b + "playlist_id=UULF" + kimlik.slice(2), yedek: b + "channel_id=" + kimlik, yasakYol: /^\/shorts\//i };
+}
 const KAYNAKLAR = [
   /* ===================== DÜŞÜNCE KURULUŞLARI =====================
      ✓ = besleme adresi kurumun kendi sitesinden veya RSS dizininden doğrulandı
@@ -101,6 +107,8 @@ const KAYNAKLAR = [
   { ad:"Insight Turkey", ulke:"Türkiye", tur:"dergi", url:"https://news.google.com/rss/search?q=site:insightturkey.com+when:90d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Perspektif", ulke:"Türkiye", tur:"dergi", url:"https://news.google.com/rss/search?q=site:perspektif.online+when:30d&hl=tr&gl=TR&ceid=TR:tr", coz:true },
   { ad:"Daktilo1984", ulke:"Türkiye", tur:"dergi", url:"https://daktilo1984.com/feed/", yedek:"https://news.google.com/rss/search?q=site:daktilo1984.com+when:30d&hl=tr&gl=TR&ceid=TR:tr" },
+  // 2 Ocak 2027: davranışsal ekonomi yazıları; sitenin İngilizce ve Korece kopyaları (en., ko.) alınmaz
+  { ad:"Cemre Yoldaş", ulke:"Türkiye", tur:"dergi", dil:"tr", url:"https://www.cemreyoldas.com/blog-feed.xml", yasakAlan:/^(?!www\.)[a-z]{2}\.cemreyoldas\.com$/i, yedek:"https://news.google.com/rss/search?q=site:cemreyoldas.com+when:365d&hl=tr&gl=TR&ceid=TR:tr" },
   { ad:"Al Majalla", ulke:"Suudi Arabistan", tur:"dergi", url:"https://news.google.com/rss/search?q=site:en.majalla.com+when:30d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"China-US Focus", ulke:"Çin", tur:"dergi", url:"https://news.google.com/rss/search?q=site:chinausfocus.com+when:30d&hl=en-US&gl=US&ceid=US:en", coz:true },
   { ad:"Sixth Tone", ulke:"Çin", tur:"dergi", url:"https://news.google.com/rss/search?q=site:sixthtone.com+when:14d&hl=en-US&gl=US&ceid=US:en", coz:true },
@@ -148,6 +156,10 @@ const KAYNAKLAR = [
   { ad:"EDAM", ulke:"Türkiye", tur:"kurum", url:"https://edam.org.tr/feed/", yedek:"https://news.google.com/rss/search?q=site:edam.org.tr+when:120d&hl=tr&gl=TR&ceid=TR:tr" },
   // 15 Kasım 2026: okurun isteğiyle; Mavi Vatan doktrininin kurucusu E. Koramiral Cem Gürdeniz'in yayını. İdrak'taki ilk tek kişilik ses
   { ad:"Mavi Vatan Geopolitics", ulke:"Türkiye", tur:"kurum", url:"https://mavivatan.substack.com/feed", yedek:"https://news.google.com/rss/search?q=site:mavivatan.substack.com+when:120d&hl=en-US&gl=US&ceid=US:en", coz:true },
+  { ad:"Cem Gürdeniz", ulke:"Türkiye", tur:"kurum", dil:"tr", ...ytKanal("UCmMpujTO6BSWTAicQFdXdOg") },   // Mavi Vatan'ın yazılı yayınının yanında kendi kanalı
+  { ad:"Fehim Taştekin", ulke:"Türkiye", tur:"kurum", dil:"tr", ...ytKanal("UCOWQEzp21AMWY1J-6Gf33CQ") },   // dış politika, Orta Doğu, Kafkasya
+  { ad:"Hediye Levent", ulke:"Türkiye", tur:"kurum", dil:"tr", ...ytKanal("UCkPEaoS5O3E8fMFqI1K7Brw") },   // Orta Doğu ve Arap coğrafyası
+  { ad:"Boğaziçi Türk Araştırmaları", ulke:"Türkiye", tur:"kurum", dil:"tr", ...ytKanal("UCyl3ywUmhpq3ppQSXC3tegg") },   // üniversite kulübünün konferansları
   { ad:"Politico", ulke:"ABD", tur:"ajans", url:"https://rss.politico.com/politics-news.xml", yedek:"https://news.google.com/rss/search?q=site:politico.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Middle East Eye", ulke:"İngiltere", tur:"ajans", url:"https://www.middleeasteye.net/rss", yedek:"https://news.google.com/rss/search?q=site:middleeasteye.net+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Haaretz", ulke:"Yafa", tur:"ajans", ucretli:true, url:"https://www.haaretz.com/srv/haaretz-latest-headlines", yedek:"https://news.google.com/rss/search?q=site:haaretz.com+when:120d&hl=en-US&gl=US&ceid=US:en" },   // 27 Ekim 2026: okurun isteğiyle geri alındı (23 Ekim'de ücretliler arasında çıkarılmıştı)
@@ -171,6 +183,10 @@ const KAYNAKLAR = [
   { ad:"China Daily", ulke:"Çin", tur:"ajans", url:"https://news.google.com/rss/search?q=site:chinadaily.com.cn+when:7d&hl=en-US&gl=US&ceid=US:en", coz:true, kesfet:true },
   { ad:"Kyiv Independent", ulke:"Ukrayna", tur:"ajans", url:"https://kyivindependent.com/news-archive/rss/", yedek:"https://news.google.com/rss/search?q=site:kyivindependent.com+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"The Young Turks", ulke:"ABD", tur:"ajans", url:"https://www.youtube.com/feeds/videos.xml?channel_id=UC1yBKRuGpC1tSM73A0ZjYjQ" },   // Cenk Uygur; yazılı yayını ve açık beslemesi yok, YouTube kanalının kendi beslemesi
+  // 2 Ocak 2027: Kırım Türkü gazeteci Gülsüm Halilova'nın kurduğu, Kiev merkezli Türk dünyası yayını; yazılı yayını yok, YouTube kanalının kendi beslemesi
+  { ad:"Tercüman", ulke:"Ukrayna", tur:"ajans", dil:"tr", ...ytKanal("UCk7oJ2gFRZhW1oQEV1b2QCA") },
+  // 2 Ocak 2027: kurucunun seçtiği YouTube kanalları; her biri içeriğinin bölümünde (ajans: bunlar, kurum, dergi ve kitap aşağıda)
+  { ad:"Oksijen TV", ulke:"Türkiye", tur:"ajans", dil:"tr", ...ytKanal("UCPKFFLAjURTjAq4pdE3cRTg") },
   { ad:"Politico Europe", ulke:"Belçika", tur:"ajans", url:"https://www.politico.eu/feed/", yedek:"https://news.google.com/rss/search?q=site:politico.eu+when:120d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"AA Analiz", ulke:"Türkiye", tur:"ajans", url:"https://www.aa.com.tr/tr/rss/default?cat=analiz" },
   // 29 Aralık 2026: kurucunun isteğiyle Anadolu Ajansı'nın, TRT World'ün ve Cumhuriyet'in haberleri. Üçü de günde yüzü aşkın haber geçtiği
@@ -362,6 +378,14 @@ const KAYNAKLAR = [
   { ad:"Brittle Paper", ulke:"Nijerya", tur:"kitap", url:"https://brittlepaper.com/feed/", yedek:"https://news.google.com/rss/search?q=site:brittlepaper.com+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Asian Review of Books", ulke:"Hong Kong", tur:"kitap", url:"https://asianreviewofbooks.com/feed/", yedek:"https://news.google.com/rss/search?q=site:asianreviewofbooks.com+when:90d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"K24", ulke:"Türkiye", tur:"kitap", url:"https://www.k24kitap.org/rss", yedek:"https://news.google.com/rss/search?q=site:k24kitap.org+when:60d&hl=tr&gl=TR&ceid=TR:tr" },
+  { ad:"TRT 2", ulke:"Türkiye", tur:"kitap", dil:"tr", ...ytKanal("UC2r8FIjCvkYbcbxVe5koa_g") },
+  { ad:"İş Sanat", ulke:"Türkiye", tur:"kitap", dil:"tr", ...ytKanal("UCBVs-53x7CRhmHpdfEqABwg") },
+  { ad:"Ayhan Sicimoğlu", ulke:"Türkiye", tur:"kitap", dil:"tr", ...ytKanal("UCND8226Fwoc5OJJRhpeHOSw") },   // gezi, müzik, kültür
+  { ad:"Pelin Dilara Çolak", ulke:"Türkiye", tur:"kitap", dil:"tr", ...ytKanal("UCLUyXhgymG9MRSV56yPUQ2g") },   // felsefe
+  { ad:"Ayşe Eser", ulke:"Almanya", tur:"kitap", dil:"tr", ...ytKanal("UCQazR7nSTkGcSUY4gKgVvbw") },   // felsefe, psikoloji, popüler kültür; ülke kanalın kendi kaydından
+  { ad:"Asri Tarih", ulke:"Türkiye", tur:"kitap", dil:"tr", ...ytKanal("UCU71VgPWpl_qhGpyA2zyv2Q") },   // tarih belgeselleri
+  { ad:"Bir Aile Meselesi", ulke:"Türkiye", tur:"kitap", dil:"tr", ...ytKanal("UCA2kUCHP4uaqjW_tiVzjWFQ") },   // aile, psikoloji; sitesindeki blogun son yazısı 2019'dan, alınmadı
+  { ad:"İris ile GökRuh", ulke:"Türkiye", tur:"kitap", dil:"tr", ...ytKanal("UClE9oytrkHiNvQra0fEwriw") },   // gökbilgi (astroloji); Otağ'a aday olmaz (OTAG_DISI)
   // --- Kültür Sanat / sinema ve dizi eleştirisi: yalnızca eleştiri ağırlıklı, ciddi yayınlar (magazin ve gişe siteleri bilerek dışarıda) ---
   { ad:"Sight and Sound", ulke:"İngiltere", tur:"kitap", url:"https://news.google.com/rss/search?q=%22Sight+and+Sound%22+site:bfi.org.uk+when:60d&hl=en-US&gl=US&ceid=US:en" },
   { ad:"Film Comment", ulke:"ABD", tur:"kitap", url:"https://www.filmcomment.com/feed/", yedek:"https://news.google.com/rss/search?q=site:filmcomment.com+when:90d&hl=en-US&gl=US&ceid=US:en" },
@@ -874,7 +898,7 @@ function temizUrl(u) {
 function ytAciklama(b) {
   const m = b.match(/<media:description[^>]*>([\s\S]*?)<\/media:description>/i); if (!m) return "";
   const ilk = m[1].split(/\r?\n/).map(s => s.trim()).find(s => s && !/https?:\/\//i.test(s)) || "";
-  return /^(subscribe|join|follow|watch|support|help support|become a member|\*{3}|☞)/i.test(ilk) ? "" : ilk;
+  return /^(subscribe|join|follow|watch|support|help support|become a member|abone ol|kat[ıi]l[ıi]n|bizi (?:takip|destekle)|destek ol|takip et|kanal[ıi]m[ıi]za|\*{3}|☞)/i.test(ilk) ? "" : ilk;
 }
 /* Google Haberler araması sonuçları yeniliğe göre değil ilgiye göre dizer; ilk 20'yi almak günde onlarca haber
    yayımlayan kaynakta yeni haberlerin çoğunu dışarıda bırakıyordu. Orada sonuçlar en yeniden başlayarak dizilir
@@ -905,10 +929,12 @@ function ayikla(xml, kaynakAd) {
     yazar = yazar.replace(/\s*\([^)]*\)\s*$/, "").replace(/^[^@\s]+@[^\s]+\s*/, "").trim();
     if (yazar.length > 70) yazar = "";
     if (!yazar) yazar = onEkYazar(ozetHam);
+    if (yazar && normAd(yazar) === normAd(kaynakAd)) yazar = "";      // kişisel sitede kaynağın adı zaten yazarın adı
     // Google Haberler basliga " - Yayin Adi" ekler; kaynak zaten gosterildigi icin temizle
     const kaynakEt = temiz(etiket(b, "source"));
     let bas = baslik;
     if (kaynakEt && bas.endsWith(" - " + kaynakEt)) bas = bas.slice(0, -(kaynakEt.length + 3)).trim();
+    else if (/youtube\.com\//i.test(link)) bas = bas.replace(/(?:\s*[|–-]?\s*(?:@[\p{L}\p{N}_.]+|#\p{L}[\p{L}\p{N}_]*))+\s*$/u, "").trim() || baslik;   // "Konuk - Konu" başlığının konusu kesilmesin; sondaki @kanal ve #etiket atılır
     else bas = bas.replace(/\s+-\s+[^-]{2,40}$/, (m) => (/\d/.test(m) ? m : "")).replace(/^[\s\-–—|:·•]+/, "").trim() || baslik;
 
     return {
@@ -1285,7 +1311,7 @@ async function cek(kaynak, deneme = 0) {
   if (kaynak.harita && !gn && /<(urlset|sitemapindex)[\s>]/i.test(metin)) return haritaYazilari(kaynak, metin);
   try {
     const yazilar = ayikla(metin, kaynak.ad);
-    yazilar.dil = ((metin.match(/<language>\s*([^<\s]+)\s*<\/language>/i) || [])[1] || "").toLowerCase();
+    yazilar.dil = ((metin.match(/<language>\s*([^<\s]+)\s*<\/language>/i) || [])[1] || kaynak.dil || "").toLowerCase();   // YouTube beslemesi dilini söylemez
     return yazilar;
   } catch (e) {
     // Google Haberler besleme yerine "olağandışı trafik" sayfası döndürdüyse bir kez daha dene
@@ -1402,7 +1428,7 @@ async function tazeCek(k, url) {
 }
 
 async function cekYedekli(k) {
-  const alan = alanBul(k), kesif = alan && KESIFLER[alan] && KESIFLER[alan].url;
+  const alan = alanBul(k).replace(/^(?:.+\.)?youtube\.com$/, ""), kesif = alan && KESIFLER[alan] && KESIFLER[alan].url;
   // Daha önce keşfedilmiş besleme yalnızca Google Haberler'in yerine geçer. Kaynağın elle seçilmiş kendi beslemesi varsa
   // (ör. The Hindu'nun yalnız dünya haberleri) önce o denenir; keşif ancak o açılmazsa devreye girer. 19 Kasım'da bir
   // aksaklıkta bulunan ana sayfa beslemesi, The Hindu'nun seçilmiş beslemesinin yerine kalıcı olarak geçmişti.
@@ -1492,6 +1518,9 @@ function buyukAdaylar(u) {
       a.push(m[1]);
     } else if (/(^|\.)nautil\.us$/.test(h) && +q.get("w") > 0 && +q.get("w") < 1000) {
       a.push(ayarla({ w: 1200 }));
+    } else if (/^i\d?\.ytimg\.com$/.test(h) && (m = url.pathname.match(/^\/vi\/([\w-]{11})\/hqdefault\.jpg$/))) {
+      // YouTube'un beslemedeki resmi 4:3, üstünde ve altında siyah şerit var; şeritsiz 16:9 kopyası alınır (sonuncusu her filmde bulunur)
+      for (const b of ["maxresdefault", "hq720", "mqdefault"]) a.push(`https://i.ytimg.com/vi/${m[1]}/${b}.jpg`);
     } else if ((m = url.pathname.match(/^(.+)-(\d{2,4})x(\d{2,4})(\.(?:jpe?g|png|webp))$/i)) && +m[2] < 600 && +m[3] < 600) {
       a.push(url.origin + m[1] + m[4] + url.search);      // WordPress: boyut ekini atınca özgün resim
     }
@@ -2590,6 +2619,7 @@ const OTAG_GOZDELER = new Set(["AEI", "Al Jazeera", "Asia Times", "BBC Dünya", 
   "Politico Europe", "Prensa Latina", "Quanta Magazine", "Reuters", "Russia in Global Affairs", "Sarkaç", "soL Haber",
   "Tehran Times", "The Diplomat", "The Economist", "The Guardian", "The New York Times", "The Wall Street Journal",
   "The Young Turks", "Time", "UNDP", "World Justice Project", "World Politics Review"]);
+const OTAG_DISI = new Set(["İris ile GökRuh"]);      // öngörü yayını günün panosuna haber ya da değerlendirme diye iğnelenmez
 const OTAG_DUR = new Set(`ve ile bir bu şu o da de ki için gibi daha en çok az ne mi mu mı mü olarak olan oldu olur olacak
 değil var yok ama fakat ancak veya ya yani hem kadar sonra önce üzerine üzerinde karşı arasında arasındaki göre
 yeni ilk son büyük her bütün tüm diye dedi açıkladı söyledi neden nasıl kim hangi bunu bunun bunlar onun onlar
@@ -2739,6 +2769,7 @@ function otagAyniKonu(a, b) {
 function otagPuanla(sonuc, ref, gecmis, sabitler, dun) {
   const yazilar = [];
   for (const [ad, k] of Object.entries(sonuc.kaynaklar || {})) {
+    if (OTAG_DISI.has(ad)) continue;
     for (const y of (k.yazilar || [])) {
       const t = zaman(y); if (!t || !y.id) continue;
       const yas = (ref - t) / 3600000;

@@ -1635,9 +1635,84 @@ async function donusturmeDurumu() {
   }
   return calisti || onceki;
 }
+
+/* ---------- resmini vermeyen siteler (1 Ocak 2027) ----------
+   Mührü Cloudflare basar; bunun için haberin fotoğrafını kendisi alır. Bazı siteler onu kapıdan çeviriyor (Euractiv'in resimleri
+   rapporteur.com'da: "ERROR 9408 … 403 Forbidden"); fotoğraf uygulamada görünüyor ama WhatsApp kartı resimsiz, mühürsüz çıkıyordu.
+   Her resim sitesi, en yeni yazısının paylaşım sayfasındaki adresin aynısıyla denenir. İki ayrı resmi de alınamayan site kapalı
+   sayılır: o sitenin yazıları mühürlü, ankalı kendi resmimizle (paylas-anka.jpg) paylaşılır. Uygulamadaki fotoğrafa dokunulmaz.
+   Kapalı site günde bir, açık site on günde bir yeniden denenir; kapısını açan ya da kapatan kendiliğinden anlaşılır. Cloudflare'in
+   aylık ücretsiz dönüştürme hakkı boşa gitmesin diye daha sık denenmez. Bağlantı kopması, süre aşımı, Cloudflare'in kendi hatası
+   ya da hakkın dolması siteyi kapalı saydırmaz; o durumda eski kayıt geçerli kalır. Kayıt: muhur-siteler.json */
+const SITE_DOSYASI = "muhur-siteler.json", KAPALI_ARA = 864e5, ACIK_ARA = 10 * 864e5;
+let RESIM_SITELERI = { "www.rapporteur.com": { acik: false, hata: "9408", tarih: "2027-01-01T20:02:00.000Z" } };   // kurucu telefonda gördü
+const siteAdi = u => { try { return new URL(u).hostname.toLowerCase(); } catch (e) { return ""; } };
+function resimSitesiKapali(u) { const k = RESIM_SITELERI[siteAdi(u)]; return !!k && k.acik === false; }
+// "acik": mühürlü resim geldi; "94xx": kaynak resmi vermedi; "": belli değil (bizim ya da Cloudflare'in aksaması)
+async function resimDene(u) {
+  try {
+    const r = await fetch(TABAN + "cdn-cgi/image/" + (MUHUR ? muhurAyar() : DONUSTURME_AYAR) + "/" + u,
+      { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "user-agent": TARAYICI } });
+    const tur = r.headers.get("content-type") || "";
+    let hata = ((r.headers.get("cf-resized") || "").match(/err=(\d{4})/i) || [])[1] || "";
+    if (r.ok && !hata && /^image\//i.test(tur)) { try { if (r.body) await r.body.cancel(); } catch (e) {} return "acik"; }
+    if (!hata && !/^image\//i.test(tur)) hata = ((await r.text()).slice(0, 400).match(/ERROR (\d{4})/i) || [])[1] || "";
+    return /^(9402|9404|9406|9407|9408|9412|9413|9419|9420|9421|9509|9520|9522|9523|9529)$/.test(hata) ? hata : "";
+  } catch (e) { return ""; }
+}
+async function resimSiteleriniDene(sonuc) {
+  try {
+    const k = JSON.parse(fs.readFileSync(SITE_DOSYASI, "utf8"));
+    if (k && typeof k === "object" && !Array.isArray(k)) RESIM_SITELERI = k;
+  } catch (e) { /* ilk tarama */ }
+  if (!DONUSTURME) return;
+  const siteler = new Map();                       // site → en yeni yazıların resimleri
+  for (const k of Object.values(sonuc.kaynaklar))
+    for (const y of (k.yazilar || [])) {
+      const ad = /^https?:\/\//.test(y.gorsel || "") && !bskyMi(y.gorsel) ? siteAdi(y.gorsel) : "";
+      if (!ad) continue;
+      if (!siteler.has(ad)) siteler.set(ad, []);
+      siteler.get(ad).push([Date.parse(y.tarih) || 0, y.gorsel]);
+    }
+  const simdi = Date.now();
+  const sira = [...siteler.keys()].filter(ad => {
+    const k = RESIM_SITELERI[ad];
+    return !k || simdi - (Date.parse(k.tarih) || 0) > (k.acik === false ? KAPALI_ARA : ACIK_ARA);
+  }).sort((a, b) => !!RESIM_SITELERI[a] - !!RESIM_SITELERI[b]);      // hiç denenmemişler önce
+  const son = simdi + 150000;                      // taramayı uzatmasın; yetişmeyen site sonraki taramada
+  let denenen = 0, belirsiz = 0;
+  const kapanan = [], acilan = [], eskiKayit = { ...RESIM_SITELERI };
+  const isci = async () => {
+    while (sira.length && Date.now() < son) {
+      const ad = sira.shift();
+      const resimler = [...new Set(siteler.get(ad).sort((a, b) => b[0] - a[0]).map(x => x[1]))].slice(0, 2);
+      let durum = "";
+      for (const u of resimler) { durum = await resimDene(u); if (durum === "acik" || durum === "") break; }
+      denenen++;
+      if (!durum) { belirsiz++; continue; }
+      const once = RESIM_SITELERI[ad], tarih = new Date().toISOString();
+      if (durum === "acik") { if (once && once.acik === false) acilan.push(ad); RESIM_SITELERI[ad] = { acik: true, tarih }; }
+      else { if (!once || once.acik !== false) kapanan.push(ad); RESIM_SITELERI[ad] = { acik: false, hata: durum, tarih }; }
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, isci));
+  if (kapanan.length >= 10 && kapanan.length > denenen / 2) {      // yarısı birden kapanmaz: aksayan site değil, dönüştürmenin kendisidir
+    RESIM_SITELERI = eskiKayit;
+    console.log(`Mühür denetimi: ${denenen} sitenin ${kapanan.length} tanesi birden tutmadı, sonuç sayılmadı; eski kayıt geçerli`);
+    return;
+  }
+  // Artık hiçbir yazının resmi olmayan siteler kayıttan düşer
+  const duzenli = Object.fromEntries(Object.keys(RESIM_SITELERI).filter(ad => siteler.has(ad)).sort().map(ad => [ad, RESIM_SITELERI[ad]]));
+  degistiyseYaz(SITE_DOSYASI, JSON.stringify(duzenli, null, 1) + "\n");
+  const kapali = Object.keys(duzenli).filter(ad => duzenli[ad].acik === false);
+  console.log(`Mühür denetimi: ${denenen} resim sitesi denendi${belirsiz ? `, ${belirsiz} belirsiz` : ""}${sira.length ? `, ${sira.length} sonraki taramaya kaldı` : ""}; ` +
+    `resmini vermeyen ${kapali.length}${kapali.length ? ": " + kapali.map(ad => ad + " (" + duzenli[ad].hata + ")").join(", ") : ""}` +
+    `${kapanan.length ? "; yeni kapanan: " + kapanan.join(", ") : ""}${acilan.length ? "; yeniden açılan: " + acilan.join(", ") : ""}`);
+}
 function paylasimGorseli(u) {
   if (!DONUSTURME || !/^https?:\/\//.test(u || "")) return u;
   if (bskyMi(u) && !BSKY_DONUSUR) return u;
+  if (resimSitesiKapali(u)) return TABAN + "paylas-anka.jpg";      // resmini vermeyen site: mühürlü, ankalı kendi resmimiz
   if (MUHUR) return TABAN + "cdn-cgi/image/" + muhurAyar() + "/" + u;
   return TABAN + "cdn-cgi/image/" + DONUSTURME_AYAR + "/" + u;
 }
@@ -3326,6 +3401,7 @@ function otagYaz(sonuc) {
 
   try { DONUSTURME = await donusturmeDurumu(); } catch (e) { console.log("Paylaşım görseli denemesi atlandı: " + e.message); }
   try { await bskyDonusumDene(sonuc); } catch (e) { BSKY_DONUSUR = false; }
+  try { await resimSiteleriniDene(sonuc); } catch (e) { console.log("Mühür denetimi atlandı: " + e.message); }
   paylasimSayfalariniYaz(sonuc);
   try { await tefekkurKartlari(); } catch (e) { console.log("Tefekkür kartları atlandı: " + e.message); }
   siteDosyalari(onceki.taban || PAGES_ADRESI);

@@ -285,8 +285,12 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   @media (hover:hover){ button.src:hover{text-decoration:underline;text-underline-offset:2px} }
   .serit .meta .yazar{display:none}
   .serit .meta .when{color:var(--dim);flex:none}
-  .serit .acts{gap:0;flex:none;flex-wrap:nowrap}
-  .serit .act{width:34px;height:30px;justify-content:center;border-radius:999px;font-size:0;color:var(--dim)}
+  /* 1 Ocak 2027: işaretlerin arası esnek. Yer varsa 42 piksel aralıkla açılır; kaynağın adı uzunsa önce işaretler 34'e kadar toplanır,
+     ad ancak ondan sonra kısalır. Zaman ile kayıt işareti arasında hep boşluk kalır. */
+  .serit{gap:10px}
+  .serit .acts{--en-az:34px;gap:0;flex:0 100000 168px;min-width:calc(4 * var(--en-az));flex-wrap:nowrap;justify-content:flex-end;margin-inline-end:-5px}
+  .serit .acts:has(> .act:first-child:nth-last-child(3)){flex-basis:126px;min-width:calc(3 * var(--en-az))}   /* çeviri düğmesi olmayan kart */
+  .serit .act{flex:1 1 0;min-width:0;max-width:42px;height:30px;justify-content:center;border-radius:999px;font-size:0;color:var(--dim)}
   .serit .act span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .serit .act svg{width:17px;height:17px}
   .serit .act.on,.serit .act[aria-pressed="true"]{color:var(--ember)}
@@ -775,7 +779,7 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     #acilanAlan .acilan .kapak-alan{float:left;float:inline-start;width:calc((100% - 14px * (var(--sutun) - 1)) / var(--sutun));max-height:none;
       aspect-ratio:16/9;margin:2px 22px 10px 0;margin-block:2px 10px;margin-inline:0 22px}
     /* kart altındaki düğmeler biraz sık: kaynağın adına yer kalsın */
-    .serit .act{width:30px}
+    .serit .acts{--en-az:30px}
     /* Tefekkür de İdrak gibi dört sütun (kuralları ortak) */
   }
   /* Dar bilgisayar ekranında üç kart yan yana: kart telefondaki kart kadar geniş kalsın, kaynağın adı sığsın */

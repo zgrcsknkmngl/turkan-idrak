@@ -40,9 +40,6 @@ if(devam)document.documentElement.classList.add("devam");
 try{if(!devam&&!/[?&](y|ekran)=/.test(location.search)&&!(navigator.connection&&navigator.connection.saveData)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
 document.documentElement.classList.add("acilis-var");}catch(e){}})();
 
-  /* Bayram panoraması: 23 Nisan, 19 Mayıs, 30 Ağustos, 29 Ekim ve 3 Kasım'da Galata ile Kız Kulesi bayrak ışığıyla aydınlanır; ertesi gün kendiliğinden eski hâline döner */
-  try{var bg=new Date(),ay=bg.getMonth()+1,gn=bg.getDate();
-    if((ay===4&&gn===23)||(ay===5&&gn===19)||(ay===8&&gn===30)||(ay===10&&gn===29)||(ay===11&&gn===3))document.documentElement.classList.add("bayram");}catch(e){}
 </script>
 <link rel="icon" href="anka-192.png?v=20261213">
 <link rel="apple-touch-icon" href="anka-192.png?v=20261213">
@@ -323,6 +320,11 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
   /* Kart: görsel üstte ve geniş; bir ekrana iki yazı sığar */
   .govde{display:block}
   .yazi{min-width:0}
+  /* 1 Ocak 2027: Tefekkür'deki gibi, İdrak kartında da görsele, başlığa ve özete dokunan yazının aslına gider.
+     Mühür bandı ve düğme sırası bunun dışındadır; ölçüler değişmez. */
+  a.yazi{display:block;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .kapak-bag{position:absolute;inset:0;z-index:1;-webkit-tap-highlight-color:transparent}
+  .kapak-alan.resimsiz .bant{z-index:2}
   .kapak-alan{position:relative;width:100%;aspect-ratio:2.6/1;border-radius:12px;overflow:hidden;margin:0 0 11px;
     background:linear-gradient(158deg,var(--kapak1) 0%,var(--kapak2) 100%);border:1px solid var(--rule)}
   .kapak-alan .kapak{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;display:block}
@@ -541,12 +543,6 @@ document.documentElement.classList.add("acilis-var");}catch(e){}})();
     background-image:image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg"))}
   :root[data-tema="acik"] .manzara{background-image:url(dunya-gunduz.jpg?v=20261129b);background-size:100% 100%;
     background-image:image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg"))}
-  :root.bayram .manzara{background-image:url(dunya-gece-bayram.jpg),url(dunya-gece.jpg?v=20261129b);background-size:100% 100%;
-    background-image:image-set(url(dunya-gece-bayram.webp) type("image/webp"), url(dunya-gece-bayram.jpg) type("image/jpeg")),
-                     image-set(url(dunya-gece.webp?v=20261129b) type("image/webp"), url(dunya-gece.jpg?v=20261129b) type("image/jpeg"))}
-  :root.bayram[data-tema="acik"] .manzara{background-image:url(dunya-gunduz-bayram.jpg),url(dunya-gunduz.jpg?v=20261129b);background-size:100% 100%;
-    background-image:image-set(url(dunya-gunduz-bayram.webp) type("image/webp"), url(dunya-gunduz-bayram.jpg) type("image/jpeg")),
-                     image-set(url(dunya-gunduz.webp?v=20261129b) type("image/webp"), url(dunya-gunduz.jpg?v=20261129b) type("image/jpeg"))}
   /* Manzaranın altı eritilmez: denizdeki yansımalar olduğu gibi görünsün */
   .siluet,.sayaclar{display:none!important}
   .masthead .wordmark{color:#F4EFE3;text-shadow:0 1px 6px rgba(0,10,30,.35)}
@@ -1884,6 +1880,7 @@ function kartiYenile(id){
     const gecici = document.createElement("div"); gecici.innerHTML = y.tef ? tefKart(y, false) : kart(y);
     const yeni = gecici.firstElementChild; if(!yeni) return;
     for(const s of [".yazi",".acts"]){ const a=eski.querySelector(s), c=yeni.querySelector(s); if(a&&c) a.innerHTML=c.innerHTML; }
+    for(const s of ["a.yazi",".kapak-bag"]){ const a=eski.querySelector(s), c=yeni.querySelector(s); if(a&&c) a.href=c.href; }   // görsel ve yazının bağlantısı düğmeninkiyle aynı kalsın
   });
 }
 const ekrandakiler = () => {   // açık ekrandaki kartlar: İdrak'ta akış, Kayıtlı'da kaydedilenler
@@ -2737,15 +2734,15 @@ function kart(y, ek = ""){
       y.yazar ? `<span class="yazar">${kac(y.yazar)}</span>` : ""
     }<span class="when">${nezaman(y.tarih)}</span></div>`;
   return `<article class="entry${S.okunan.includes(y.id)?" okundu":""}" data-yid="${kac(String(y.id||""))}">
-    ${kapakAlani(y, ad, ek)}
+    ${kapakAlani(y, ad, ek + `<a class="kapak-bag" href="${kac(okumaAdresi(y))}" target="_blank" rel="noopener" data-oku="${y.id}" tabindex="-1" aria-hidden="true"></a>`)}
     <div class="serit">${kunye}${dugmeler}</div>
     <div class="govde">
-      <div class="yazi">
+      <a class="yazi" href="${kac(okumaAdresi(y))}" target="_blank" rel="noopener" data-oku="${y.id}">
         <h2>${kac(baslik)}</h2>
         ${yazarAdi(y, ad) ? `<p class="kyz">${kac(yazarAdi(y, ad))}</p>` : ""}
         ${c ? `<p class="orig">${kac(y.baslik)}</p>` : ""}
         ${tamOzet(ozet) ? `<p class="sum">${kac(tamOzet(ozet))}</p>` : ""}
-      </div>
+      </a>
     </div></article>`;
 }
 

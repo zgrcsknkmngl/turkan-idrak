@@ -52,6 +52,10 @@
   strong{color:var(--vellum);font-weight:600}
   a{color:var(--gold)}
   .ayrac{margin:54px 0 0;padding-top:30px;border-top:2px solid var(--rule)}
+  /* 1 Ocak 2027: "#en" ile gelen okur yalnız İngilizceyi görür, sayfa baştan açılır ("Türkçe"ye dokununca ikisi de durur) */
+  :root:has(#en:target) #tr,:root:has(#en :target) #tr{display:none}
+  :root:has(#en:target) #en,:root:has(#en :target) #en{margin:0;padding-top:0;border-top:0}
+  #en:target{scroll-margin-top:100vh}
   .alt{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--dim)}
   .alt a{color:var(--dim);margin-inline-end:14px;text-decoration:none}
   .eposta{font-size:20px;margin:0 0 12px} .eposta a{font-weight:600;word-break:break-all}
@@ -110,5 +114,15 @@
 </section>
 <div class="alt"><a href="./">Türkan İdrak Tefekkür</a><a href="hakkinda.html">Hakkında · About</a><a href="iletisim.html">İletişim · Contact</a><a href="gizlilik.html">Gizlilik · Privacy</a></div>
 </main>
+<script>
+  /* İngilizce okuyan, alttaki bağlantılarda da İngilizcede kalır (1 Ocak 2027) */
+  (function(){
+    function yaz(){
+      var en = getComputedStyle(document.getElementById("tr")).display === "none";
+      document.querySelectorAll('.alt a[href*=".html"]').forEach(function(a){ a.hash = en ? "#en" : ""; });
+    }
+    yaz(); addEventListener("load", yaz); addEventListener("hashchange", yaz);
+  })();
+</script>
 </body>
 </html>

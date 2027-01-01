@@ -52,6 +52,10 @@
   strong{color:var(--vellum);font-weight:600}
   a{color:var(--gold)}
   .ayrac{margin:54px 0 0;padding-top:30px;border-top:2px solid var(--rule)}
+  /* 1 Ocak 2027: "#en" ile gelen okur yalnız İngilizceyi görür, sayfa baştan açılır ("Türkçe"ye dokununca ikisi de durur) */
+  :root:has(#en:target) #tr,:root:has(#en :target) #tr{display:none}
+  :root:has(#en:target) #en,:root:has(#en :target) #en{margin:0;padding-top:0;border-top:0}
+  #en:target{scroll-margin-top:100vh}
   .alt{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--dim)}
   .alt a{color:var(--dim);margin-inline-end:14px;text-decoration:none}
   .kurucu{display:flex;align-items:center;gap:15px;margin:6px 0 4px}
@@ -101,6 +105,7 @@
 </section>
 
 <section id="en" lang="en" class="ayrac">
+<img class="amblem" src="anka-yuvarlak.webp?v=20261230" width="480" height="480" alt="Türkan İdrak Tefekkür emblem">
 <h1>Türkan İdrak Tefekkür</h1>
 <p class="slogan">Representing diversity and universality, in language and in thought.</p>
 <p class="tarih">Two sections, one door.</p>
@@ -121,12 +126,22 @@
 <h2>Contact</h2>
 <p><a href="https://turkanidrak.com">turkanidrak.com</a></p>
 <p><a href="mailto:turkanidraktefekkur@gmail.com">turkanidraktefekkur@gmail.com</a></p>
-<p>For publishers, corrections and suggestions: <a href="iletisim.html">Contact page</a></p>
+<p>For publishers, corrections and suggestions: <a href="iletisim.html#en">Contact page</a></p>
 <p class="kapanis">Türkan hands out no ready-made verdicts; it sets the world’s voices beside the reader’s own mind. The last word always belongs to the reader.</p>
 <p class="paylas-satir"><button type="button" data-turkan-paylas data-ok="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2"/></svg><span aria-live="polite">Share Türkan</span></button></p>
 </section>
 <div class="alt"><a href="./">Türkan İdrak Tefekkür</a><a href="hakkinda.html">Hakkında · About</a><a href="iletisim.html">İletişim · Contact</a><a href="gizlilik.html">Gizlilik · Privacy</a></div>
 </main>
+<script>
+  /* İngilizce okuyan, alttaki bağlantılarda da İngilizcede kalır (1 Ocak 2027) */
+  (function(){
+    function yaz(){
+      var en = getComputedStyle(document.getElementById("tr")).display === "none";
+      document.querySelectorAll('.alt a[href*=".html"]').forEach(function(a){ a.hash = en ? "#en" : ""; });
+    }
+    yaz(); addEventListener("load", yaz); addEventListener("hashchange", yaz);
+  })();
+</script>
 <div class="buyuk-foto" id="buyukFoto" hidden role="dialog" aria-modal="true" aria-label="Özgür Coşkun Akmanoğlu"><img src="kurucu.jpg" alt="Özgür Coşkun Akmanoğlu"></div>
 <script>
   /* Profil fotoğrafı: çembere dokununca büyür, ekrana ya da Esc'ye basınca kapanır */

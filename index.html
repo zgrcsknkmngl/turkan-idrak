@@ -1278,8 +1278,12 @@ function dilUIAdi(k){ return (S.arayuz==="tr" ? DIL_TR[k] : dilAdi(k)) || (CEVIR
 function dilSirali(){
   return [...CEVIRI_DILLERI].sort((a,b) => dilUIAdi(a[0]).localeCompare(dilUIAdi(b[0]), S.arayuz, {sensitivity:"base"}));
 }
+/* Tarayıcının tanımadığı diller ("ba", "tyv"…): İngilizce arayüzde bu sözlük, öbür dillerde dilin kendi adı (1 Ocak 2027; önceden "Ba", "Tyv" yazıyordu) */
+const DIL_EN = {"ba":"Bashkir","ber-Latn":"Berber (Tamazight)","crh":"Crimean Tatar","cv":"Chuvash","sah":"Yakut (Sakha)","tyv":"Tuvan"};
+const kodGibi = (a, kod) => { const k = kod.toLowerCase().split("-")[0]; return new RegExp("^" + k + "(\\s*\\(|$)", "i").test(a); };
 function dilAdi(kod){
-  try{ const a = new Intl.DisplayNames([S.arayuz], {type:"language"}).of(kod); if(a) return a.charAt(0).toLocaleUpperCase(S.arayuz)+a.slice(1); }catch(e){}
+  if(S.arayuz === "en" && DIL_EN[kod]) return DIL_EN[kod];
+  try{ const a = new Intl.DisplayNames([S.arayuz], {type:"language"}).of(kod); if(a && !kodGibi(a, kod)) return a.charAt(0).toLocaleUpperCase(S.arayuz)+a.slice(1); }catch(e){}
   return (CEVIRI_DILLERI.find(([k])=>k===kod) || [kod,kod])[1];
 }
 Object.assign(ULKE_EN, {"Avusturya":"Austria","Hollanda":"Netherlands","Danimarka":"Denmark","Şili":"Chile","Ekvador":"Ecuador","Peru":"Peru","Tunus":"Tunisia",
@@ -2115,7 +2119,7 @@ function arayuzuCiz(){
   const dd = $("#dilAc"); if(dd){ $("#dilKod").textContent = dilRozet(S.dil); dd.setAttribute("aria-label", t("dil_sec")); dd.title = t("dil_sec"); }
   document.querySelectorAll("[data-t]").forEach(e=>{ e.textContent = t(e.dataset.t); });
   /* Hakkında, İletişim, Gizlilik sayfaları Türkçe ve İngilizce: Türkçe dışındaki her arayüzde doğrudan İngilizce bölüm açılır */
-  document.querySelectorAll(".nav-alt a").forEach(e=>{ const yol = e.getAttribute("href").split("#")[0]; e.setAttribute("href", S.arayuz==="tr" ? yol : yol + "#en"); });
+  document.querySelectorAll(".nav-alt a, #iletisimAc").forEach(e=>{ const yol = e.getAttribute("href").split("#")[0]; e.setAttribute("href", S.arayuz==="tr" ? yol : yol + "#en"); });
   $("#q").placeholder = t("ara");
   $("#qsil").setAttribute("aria-label", t("aramayi_temizle_aria"));
   { const a = $("#aramaAc"); if(a) a.setAttribute("aria-label", t("ara_ac")); }
@@ -2228,7 +2232,7 @@ async function tefYaziyiCevir(yol){
       const kap = document.createElement("div"); kap.innerHTML = S.tefMetin[yol] || "";
       const isler = [];
       kap.querySelectorAll("h1, h2, h3, p, li, figcaption").forEach(el => {
-        if(el.classList.contains("yazar-satir") || el.classList.contains("tarih")) return;
+        if(el.classList.contains("yazar-satir") || el.textContent.trim() === "Tefekkür") return;
         if(el.classList.contains("imza")){ el.querySelectorAll("em").forEach(em => isler.push([em, em.textContent])); return; }
         if(el.classList.contains("misra")){
           const satirlar = el.innerHTML.split(/<br\s*\/?>/i).map(s => { const d = document.createElement("div"); d.innerHTML = s; return d.textContent; });
@@ -2236,6 +2240,8 @@ async function tefYaziyiCevir(yol){
           satirlar.forEach((s, i) => isler.push([kutu, s, i]));
           return;
         }
+        const ust = /^\s*Tefekkür\s*·\s*(.+)$/.exec(el.textContent);      // bölümün adı çevrilmez, yanındaki dosya adı çevrilir (1 Ocak 2027)
+        if(ust){ const s = document.createElement("span"); s.textContent = ust[1]; el.textContent = "Tefekkür · "; el.appendChild(s); isler.push([s, ust[1]]); return; }
         isler.push([el, el.textContent]);
       });
       const metinler = isler.map(([, m]) => String(m || "").replace(/\s+/g, " ").trim());
@@ -2262,6 +2268,9 @@ async function tefYaziyiCevir(yol){
       isler.forEach(([hedef]) => { if(hedef.satirlar && !hedef.yazildi){ hedef.yazildi = true;
         hedef.el.innerHTML = hedef.sonuc.map(s => kac(s || "")).join("<br>"); } });
       if(cevrilen){
+        // yazarın adı olduğu gibi kalır, yanındaki tarih okurun dilinde yazılır (1 Ocak 2027)
+        const og = tefOgeleri().find(o => o.tef === yol), ys = kap.querySelector(".yazar-satir"), sn = ys && ys.lastChild;
+        if(og && og.tarih && sn && sn.nodeType === 3){ const tr = tarihYaz(og.tarih); const saat = /,\s*(\d{1,2})[.:](\d{2})\s*$/.exec(sn.textContent); if(tr) sn.textContent = " · " + tr + (saat ? ", " + saat[1] + ":" + saat[2] : ""); }
         S.tefCeviri[anahtar] = kap.innerHTML;
         if(eksik) S.tefCeviriEksik[anahtar] = true; else delete S.tefCeviriEksik[anahtar];
       }
@@ -3047,7 +3056,7 @@ function kaynakPenceresiAc(gozdeKipi = false){
   if(!p){ p = document.createElement("div"); p.id = "kaynakPencere"; p.className = "dil-pencere"; document.body.appendChild(p);
     p.addEventListener("click", e => { if(e.target === p){ p.hidden = true; pencereKapandi(); } }); }
   const var_ = a => S.yazilar.some(y=>y.kaynak===a);
-  const ulke = k => { const u = (S.bilgi[k.ad]||{}).ulke || k.ulke || ""; return u || ""; };
+  const ulke = k => { const u = (S.bilgi[k.ad]||{}).ulke || k.ulke || ""; return kimlikYaz({ulke:u}); };   // ülke adı okurun dilinde (1 Ocak 2027; önceden her dilde Türkçe yazıyordu)
   const dugme = (suz, ad, alt, yildiz, bos) =>
     `<button data-suz="${kac(suz)}" data-ara="${kac((ad+" "+suz+" "+(alt||"")).toLocaleLowerCase("tr"))}" class="${S.suzgec===suz?"secili":""}${bos?" bos":""}"${S.suzgec===suz?' aria-current="true"':""}>`
     + `<b>${yildiz?"★":""}</b><span>${kac(ad)}${alt?`<small>${kac(alt)}</small>`:""}</span></button>`;

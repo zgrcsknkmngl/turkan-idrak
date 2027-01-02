@@ -2578,6 +2578,8 @@ function ingilizceBaslik(b) {
    Ücretsiz önem puanı, dışarıya hiçbir istek atmadan, yalnızca elimizdeki yazılardan:
      haber          aynı konuyu yazan kaynak ve ülke sayısı (son 36 saatin haber ajansı ve dergi yazıları kümelenir)
      değerlendirme  gündemin en kalabalık konularıyla bağı, başka kurumların da aynı konuyu işlemesi, özetin dolgunluğu
+   Büyük haber (2 Ocak 2027): bütün dünyanın yazdığı haber parçalara bölünmez, aynı konunun ya da kaynağın zayıf iğnesi onun yolunu
+   kesmez (otagPuanla'da üçüncü geçiş, otagSec'te soker).
    Her taramada:
      otag.json             son 72 saatin puanları {id: [puan, konu, kaynak sayısı, ülke sayısı, haber mi]}; seçimi uygulama yapar
                            (kategori, Gözdeler ve arama süzgeciyle birlikte)
@@ -2648,7 +2650,7 @@ const OTAG_HAFIF = otagIfade("auction|auctioned|açık artırma|açık artırmad
 // haberde temsilci olamayacak biçimler: bülten, canlı yayın, özet, fotoğraf/video derlemesi
 const OTAG_BULTEN = otagIfade("briefing|brifing|brifingi|newsletter|bülten|bülteni|morning report|evening report|week in review|haftanın özeti|günün özeti|live|canlı|as it happened|live updates|what we know|what to know|neler biliniyor|explainer|explained|in pictures|in photos|fotoğraflarla|quiz|podcast");
 const OTAG_PIYASA = otagIfade("stocks|dollar|yen|euro|yuan|sterling|bonds|yields|treasuries|wall street|dow|nasdaq|nikkei|kospi|futures|crude|markets|borsa|borsalar|hisse|hisseler|dolar|piyasa|piyasalar|tahvil");
-const OTAG_BULTEN_BAS = /^[^:]{0,40}\b(tonight|today|this week|this morning|daily|weekly|briefing|morning|evening|digest|roundup|recap)\s*:|[-–—]\s*video\s*$|^video\s*:/i;   // "Europe Tonight: ..."
+const OTAG_BULTEN_BAS = /^[^:]{0,40}\b(news|tonight|today|this week|this morning|daily|weekly|briefing|morning|evening|digest|roundup|recap)\s*:|[-–—]\s*video\s*$|^video\s*:/i;   // "Europe Tonight: ..."
 const OTAG_OZEL = /^(how|why|inside|what)\s|turns one|one year (on|after)|a year after|bir yıl sonra|röportaj|interview/i;
 const OTAG_YONHAP = /^\((urgent|lead|\d+(st|nd|rd|th) ld|news focus|update \d+)\)/i;
 // değerlendirme olmayan: haber kalıbı, basın açıklaması, okuma listesi
@@ -2841,6 +2843,26 @@ function otagPuanla(sonuc, ref, gecmis, sabitler, dun) {
     if (enK >= 0) birlestir.push([ka.r, koklar[enK].r]);
   });
   for (const [a, b] of birlestir) ust[bul(a)] = bul(b);
+  // üçüncü geçiş (2 Ocak 2027): bütün dünyanın yazdığı haberde adlar o kadar çok geçiyor ki "ayırt etmez" diye atlanıyor, en büyük
+  // haber parçalara bölünüyordu (ABD ve İsrail'in İran saldırısını 46 kaynak yazdı, kümeler 12-13 kaynakta kaldı). En az üç kaynaklı
+  // iki kümenin çekirdekleri (başlıkların en az yarısında geçen kökler) ikisi özel ad olmak üzere üç kök paylaşıyorsa ve bu, küçük
+  // çekirdeğin en az yarısıysa aynı haberdir
+  {
+    const gr = new Map(); haber.forEach((x, i) => otagEkle(gr, bul(i), x));
+    const cek = [];
+    for (const [r, uy] of gr) {
+      const kn = new Set(uy.map(x => x.ad)).size; if (kn < 3) continue;
+      const c = new Map(), oz = new Set();
+      for (const x of uy) { for (const t of x.j) c.set(t, (c.get(t) || 0) + 1); for (const t of x.o) oz.add(t); }
+      cek.push({ r, kn, j: new Set([...c].filter(([, n]) => n * 2 >= uy.length).map(([t]) => t)), oz });
+    }
+    cek.sort((a, b) => b.kn - a.kn);
+    for (let a = 0; a < cek.length; a++) for (let b = a + 1; b < cek.length; b++) {
+      const A = cek[a], B = cek[b]; let ortak = 0, ad = 0;
+      for (const t of A.j) if (B.j.has(t)) { ortak++; if (A.oz.has(t) && B.oz.has(t) && !OTAG_GENEL.has(t)) ad++; }
+      if (ortak >= 3 && ad >= 2 && ortak * 2 >= Math.min(A.j.size, B.j.size)) ust[bul(haber.indexOf(gr.get(B.r)[0]))] = bul(haber.indexOf(gr.get(A.r)[0]));
+    }
+  }
   const kume = new Map(); haber.forEach((x, i) => otagEkle(kume, bul(i), x));
   const kumeler = [];
   for (const uy of kume.values()) {
@@ -3022,16 +3044,32 @@ function otagSec(adaylar, n, kota, kaynak = new Map(), bit = 1, ulkeTavan = 0) {
     const uyar = a => bos(a) && !ulkeDolu(a);
     for (const a of adaylar) if ((a.sabit || 0) & bit && out.length < n && uyar(a)) ekle(a);
     const enZayif = l => l.reduce((m, x) => x.p < m.p ? x : m);
-    for (const a of adaylar) {
-      if ((a.sabit || 0) & bit) continue;
-      if (out.length < n) { if (uyar(a) && (!ulkeTavan || a.p >= OTAG_CESIT_ESIK)) ekle(a); continue; }
-      // bugünün yazısı önce dünden kalanlarla yarışır, onlardan güçlüyse yerini alır (19 Aralık 2026); yoksa en zayıf iğneden
-      // OTAG_SABIT kat güçlü olmalı
-      const dunku = a.bugun ? out.filter(x => !x.bugun) : [];
-      let zayif = dunku.length ? enZayif(dunku) : null;
-      if (!zayif || a.p <= zayif.p) { zayif = enZayif(out); if (a.p <= zayif.p * OTAG_SABIT) continue; }
-      cikar(zayif);
-      ekle(uyar(a) ? a : zayif);   // yeni yazının konusu, kaynağı ya da ülkesi panoda doluysa eski iğne kalır
+    // bugünün yazısı dünden kalan iğneyi ondan güçlü olunca, bugünün iğnesini OTAG_SABIT kat güçlü olunca söker
+    const soker = (a, z) => a.p > z.p * (a.bugun && !z.bugun ? 1 : OTAG_SABIT);
+    for (let tur2 = 0, degisti = true; degisti && tur2 < 4; tur2++) {
+      degisti = false;
+      for (const a of adaylar) {
+        if (alinan.has(a)) continue;
+        // (2 Ocak 2027) Aynı konunun ya da aynı kaynağın zayıf iğnesi güçlü yazının yolunu kesmez: önce onlar sökülür, boşalan yer
+        // sıradakiyle dolar. Önceden yolu kapalı yazı bekliyordu: İran saldırısını "Hindistan haberleri" kartı panodan düşürmüştü
+        const engel = new Set(out.filter(z => z.k === a.k));
+        if ((kaynak.get(a.ad) || 0) >= tavan) { const l = out.filter(z => z.ad === a.ad && !engel.has(z));
+          if (l.length) engel.add(enZayif(l)); else if (![...engel].some(z => z.ad === a.ad)) continue; }   // kaynağın hakkı öbür listede kullanılmış
+        if (engel.size) {
+          if (![...engel].every(z => soker(a, z))) continue;
+          const eski = [...engel]; for (const z of eski) cikar(z);
+          if (uyar(a) && out.length < n) { ekle(a); degisti = true; } else for (const z of eski) ekle(z);
+          continue;
+        }
+        if (ulkeTavan && a.p < OTAG_CESIT_ESIK) continue;
+        if (out.length < n) { if (uyar(a)) { ekle(a); degisti = true; } continue; }
+        const dunku = a.bugun ? out.filter(x => !x.bugun) : [];
+        let zayif = dunku.length ? enZayif(dunku) : null;
+        if (!zayif || a.p <= zayif.p) zayif = enZayif(out);
+        if (!soker(a, zayif)) continue;
+        cikar(zayif);
+        if (uyar(a)) { ekle(a); degisti = true; } else ekle(zayif);   // ülkesi doluysa eski iğne kalır
+      }
     }
     return out.sort((a, b) => b.p - a.p);
   }
@@ -3118,19 +3156,25 @@ function otagYaz(sonuc) {
     if (!kayit || ((kayit.v || 1) < OTAG_SURUM && simdi - son < 48 * SAAT)) isler.push([g, null, son]);
   }
   let yazilan = 0, canli = null;
+  // otag.json (2 Ocak 2027): iğne işaretleri bu taramanın seçkisinden yazılır (önceden bir önceki taramanınki yazılıyordu); uygulama
+  // sunucunun panosunu olduğu gibi kurar
+  const canliYaz = (tumu, bolum) => {
+    const y = {};
+    for (const x of canli.puanli) { const i = (tumu.has(x.id) ? 1 : 0) | (bolum.has(x.id) ? 2 : 0);
+      y[x.id] = i ? [r2(x.p), x.k, x.sn, x.un, x.n, i] : [r2(x.p), x.k, x.sn, x.un, x.n]; }
+    fs.writeFileSync("otag.json", JSON.stringify({ t: new Date(simdi).toISOString(), y }));
+  };
   for (const [g, hazir, ref] of [...isler, [gunu(simdi), null, simdi]]) {
     let p = hazir;
     if (!p && ref === simdi) {   // bugün: canlı puanlar (otag.json) geçmiş günler yeniden çıkarıldıktan sonra, dünün son hâline göre
       p = canli = otagPuanla(sonuc, simdi, false, sabitler, dunu(g));
-      const y = {};
-      for (const x of canli.puanli) y[x.id] = x.sabit ? [r2(x.p), x.k, x.sn, x.un, x.n, x.sabit] : [r2(x.p), x.k, x.sn, x.un, x.n];
-      fs.writeFileSync("otag.json", JSON.stringify({ t: new Date(simdi).toISOString(), y }));
     }
     if (!p) p = otagPuanla(sonuc, ref, true, null, dunu(g));
     const [h, d] = otagSecki(p.puanli, "hepsi");
-    if (!h.length && !d.length) continue;
+    if (!h.length && !d.length) { if (p === canli) canliYaz(new Set(), new Set()); continue; }
     const s = {};
     for (const b of OTAG_BOLUMLER) { const l = otagSecki(p.puanli, b, 8)[0]; if (l.length) s[b] = l.map(x => x.id); }
+    if (p === canli) canliYaz(new Set([...h, ...d].map(x => x.id)), new Set(Object.values(s).flat()));
     const ay = ayi(g);
     const secilen = new Map(); for (const x of [...h, ...d, ...p.puanli.filter(x => Object.values(s).some(l => l.includes(x.id)))]) secilen.set(x.id, x);
     // k: o günün konusu (aynı sayıyı taşıyanlar aynı konuyu yazmış); uygulama günleri birleştirirken her konudan tek yazı alır

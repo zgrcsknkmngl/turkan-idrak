@@ -1324,6 +1324,8 @@ function kimlikYaz(b){
   let ad = "";
   if(YER_ANAHTAR[u]) ad = t(YER_ANAHTAR[u]);
   else if(ULKE_KOD[u]){ try{ ad = new Intl.DisplayNames([S.arayuz], {type:"region", style:"short"}).of(ULKE_KOD[u]) || ""; }catch(e){} }
+  // Kısa ad başka bir ülkenin koduna benziyorsa (İspanyolca, Katalanca "RU" = Birleşik Krallık; okuyan Rusya sanır) açık adı yazılır (2 Ocak 2027)
+  if(ad && ad !== ULKE_KOD[u] && /^[A-Z]{2}$/.test(ad) && Object.values(ULKE_KOD).includes(ad)){ try{ ad = new Intl.DisplayNames([S.arayuz], {type:"region"}).of(ULKE_KOD[u]) || ""; }catch(e){ ad = ""; } }
   if(!ad || ad === ULKE_KOD[u]) ad = ULKE_EN[u] || u;
   ulkeBellek.set(anahtar, ad); return ad;
 }
